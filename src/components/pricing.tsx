@@ -1,0 +1,1229 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { executeRazorpayCheckout, applyCouponApi, getAuthToken, CouponResult } from "@/lib/checkout";
+import { GATEWAY_URL } from "@/config";
+import { cn } from "@/lib/utils";
+
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+
+import {
+  Database,
+  Globe,
+  Cpu,
+  HardDrive,
+  Zap,
+  GitBranch,
+  Activity,
+  Sliders,
+  ShieldCheck,
+  Boxes,
+  Server,
+  Cloud,
+  MessageSquare,
+  CheckCircle2,
+  Sparkles,
+  ArrowRight,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Check,
+  Minus,
+  Tag,
+  Loader2,
+  X,
+} from "lucide-react";
+
+import {
+  SiPostgresql,
+  SiMongodb,
+  SiMysql,
+  SiRedis,
+  SiDocker,
+  SiNodedotjs,
+  SiPython,
+} from "react-icons/si";
+
+interface PricingPlan {
+  id: string;
+  name: string;
+  description: string;
+  monthlyDisplayPrice: string;
+  yearlyDisplayPrice: string;
+  periodTextMonthly?: string;
+  periodTextYearly?: string;
+  subTextMonthly?: string;
+  subTextYearly?: string;
+  features: string[];
+  button: {
+    text: string;
+    url: string;
+  };
+  cardStyle?: "default" | "highlighted";
+  badge?: string;
+}
+
+interface PricingProps {
+  heading?: string;
+  description?: string;
+  plans?: PricingPlan[];
+  className?: string;
+}
+
+const defaultProps: PricingProps = {
+  heading: "Simple, predictable pricing.",
+  description:
+    "Start building for free. Scale seamlessly as your application grows.",
+  plans: [
+    {
+      id: "free",
+      name: "Hobby",
+      description: "Free cloud tier for side projects and personal experiments.",
+      monthlyDisplayPrice: "$0",
+      yearlyDisplayPrice: "$0",
+      periodTextMonthly: "/forever free",
+      periodTextYearly: "/forever free",
+      subTextMonthly: "100% free, hard capped",
+      subTextYearly: "100% free, hard capped",
+      features: [
+        "600 MB Postgres Database ($0 hard cap)",
+        "300K Edge Requests / mo",
+        "100K Node.js Serverless Executions / mo",
+        "1 GB AS3 (ArcOps S3) Storage ($0 hard cap)",
+        "100 MB Redis Cache Storage",
+        "50 CI/CD Builds / mo",
+        "10 Requests / sec Rate Limit",
+        "Standard Support (< 36h SLA)",
+      ],
+      button: { text: "Get Started Free", url: "/login" },
+      cardStyle: "default",
+      badge: "Side Projects",
+    },
+    {
+      id: "pro",
+      name: "Pro",
+      description: "For indie hackers and early SaaS apps needing high throughput.",
+      monthlyDisplayPrice: "$24",
+      yearlyDisplayPrice: "$19",
+      periodTextMonthly: "/month",
+      periodTextYearly: "/month",
+      subTextMonthly: "Billed monthly ($24/mo)",
+      subTextYearly: "Billed annually ($19/mo • $228/yr)",
+      features: [
+        "3 Million Edge Requests / mo",
+        "1 Million Node.js Serverless Executions / mo",
+        "4 GB PostgreSQL Database Engine",
+        "15 GB AS3 (ArcOps S3) Storage",
+        "500 MB Valkey / Redis Cache",
+        "300 CI/CD Builds / mo",
+        "50 RPS Burst Rate Limit",
+        "Priority Support (< 24h SLA)",
+        "Pay-as-you-go Overages",
+      ],
+      button: { text: "Get Started with Pro", url: "/login" },
+      cardStyle: "highlighted",
+      badge: "Most Popular",
+    },
+    {
+      id: "premium",
+      name: "Premium",
+      description: "5x or greater limits than Pro with 3-Region HA.",
+      monthlyDisplayPrice: "$59",
+      yearlyDisplayPrice: "$49",
+      periodTextMonthly: "/month",
+      periodTextYearly: "/month",
+      subTextMonthly: "Billed monthly ($59/mo)",
+      subTextYearly: "Billed annually ($49/mo • $588/yr)",
+      features: [
+        "Dedicated 3-Region Active-Active HA (US, EU, Asia)",
+        "15 Million Edge Requests / mo",
+        "5 Million Node.js Serverless Executions / mo",
+        "20 GB Database Storage Included",
+        "Multi-Engine Freedom: PostgreSQL, MongoDB, or MySQL",
+        "2.5 GB Dedicated Valkey / Redis Cache",
+        "100 GB AS3 (ArcOps S3) Storage (+3x free egress)",
+        "1,000 CI/CD Builds / mo",
+        "250 RPS Burst Rate Limit",
+        "Expedited Priority Support (< 12h SLA)",
+      ],
+      button: { text: "Get Started with Premium", url: "/login" },
+      cardStyle: "default",
+      badge: "5X Pro",
+    },
+    {
+      id: "enterprise",
+      name: "Enterprise",
+      description: "For B2B platforms requiring isolated customer workspaces.",
+      monthlyDisplayPrice: "Custom",
+      yearlyDisplayPrice: "Custom",
+      periodTextMonthly: " pricing",
+      periodTextYearly: " pricing",
+      subTextMonthly: "Starts from $599/mo",
+      subTextYearly: "Starts from $599/mo",
+      features: [
+        "Starts from $599 / month",
+        "Per-tenant workspace (isolated DB to bucket folder)",
+        "Direct Slack Connect with engineering",
+        "99.99% uptime SLA",
+      ],
+      button: {
+        text: "Contact Sales",
+        url: "mailto:parthiw710@arcopscloud.in?subject=ArcOps%20Enterprise%20Inquiry",
+      },
+      cardStyle: "default",
+      badge: "B2B Multi-Tenant",
+    },
+  ],
+};
+
+const comparisonCategories = [
+  {
+    name: "Fullstack Hosting (Frontedge 2-Tier)",
+    features: [
+      { name: "Edge Requests / mo", free: "300K / mo", pro: "3 Million / mo", premium: "15 Million / mo", enterprise: "Unlimited / Custom" },
+      { name: "Edge Request Overages", free: "Hard Capped", pro: "+$0.50 / 1M reqs", premium: "+$0.50 / 1M reqs", enterprise: "Volume Custom" },
+      { name: "Serverless Executions / mo (Edge → Lambda)", free: "100K / mo", pro: "1 Million / mo", premium: "5 Million / mo", enterprise: "Custom Dedicated" },
+      { name: "Serverless Execution Overages", free: "Hard Capped", pro: "+$2.50 / 1M calls", premium: "+$2.50 / 1M calls", enterprise: "Volume Custom" },
+      { name: "CI/CD Monthly Builds", free: "50 builds / mo", pro: "300 builds / mo", premium: "1,000 builds / mo", enterprise: "Unlimited Dedicated" },
+      { name: "Global Edge Network", free: "Cloudflare Anycast", free_note: "", pro: "Cloudflare Anycast + Custom SSL", premium: "3-Region HA Anycast Edge", enterprise: "Dedicated Edge Mesh" },
+    ],
+  },
+  {
+    name: "Database & Multi-Region",
+    features: [
+      { name: "Global Active-Active HA", free: "Single Region", pro: "Single Region (Auto-Failover)", premium: "3-Region (US, EU, Asia)", enterprise: "Custom Multi-Region Mesh" },
+      { name: "Database Storage (PostgreSQL)", free: "600 MB", pro: "4 GB", premium: "20 GB", enterprise: "Custom Dedicated" },
+      { name: "Database Engine Freedom", free: "PostgreSQL only", pro: "PostgreSQL only", premium: "Postgres, MongoDB, or MySQL Included", enterprise: "All Engines Included" },
+    ],
+  },
+  {
+    name: "Storage & Network Performance",
+    features: [
+      { name: "AS3 (ArcOps S3) Storage", free: "1 GB", pro: "15 GB", premium: "100 GB", enterprise: "Unlimited / Custom" },
+      { name: "AS3 Egress Bandwidth", free: "3 GB (3x free)", pro: "45 GB (3x free)", premium: "300 GB (3x free)", enterprise: "Custom / 3x+" },
+      { name: "Valkey / Redis Cache Storage", free: "100 MB", pro: "500 MB", premium: "2.5 GB", enterprise: "Custom In-Memory" },
+      { name: "API Burst Rate Limit", free: "10 RPS", pro: "50 RPS", premium: "250 RPS", enterprise: "200+ RPS Burst" },
+    ],
+  },
+  {
+    name: "Security & Support SLAs",
+    features: [
+      { name: "SSL & Custom Domains", free: true, pro: true, premium: true, enterprise: true },
+      { name: "High Availability SLA", free: "99.9%", pro: "99.95%", premium: "99.99% (3-Region)", enterprise: "99.99% SLA" },
+      { name: "VPC Peering & Dedicated IPs", free: false, pro: false, premium: false, enterprise: true },
+      { name: "HIPAA & SOC-2 Ready (Signed BAA)", free: false, pro: false, premium: false, enterprise: true },
+      { name: "Support Level & SLA", free: "Standard (< 36h)", pro: "Priority (< 24h)", premium: "Expedited (< 12h)", enterprise: "24/7 Slack Connect (< 1h)" },
+    ],
+  },
+];
+
+const overageItems = [
+  { resource: "Edge Requests", included: "3M (Pro) / 15M (Prem)", rate: "+$0.50 / extra 1 Million requests" },
+  { resource: "Node.js Serverless Executions", included: "1M (Pro) / 5M (Prem)", rate: "+$2.50 / extra 1 Million calls" },
+  { resource: "Database Storage", included: "4GB (Pro) / 20GB (Prem)", rate: "+$1.00 / extra 5 GB" },
+  { resource: "AS3 (ArcOps S3) Storage", included: "15GB (Pro) / 100GB (Prem)", rate: "+$0.50 / extra 20 GB (+3x free egress)" },
+  { resource: "AS3 Egress Bandwidth", included: "3x Stored Volume Free", rate: "+$0.015 / extra 1 GB (after 3x storage)" },
+  { resource: "Redis Cache Storage", included: "500MB (Pro) / 2.5GB (Prem)", rate: "+$4.00 / extra 1 GB" },
+  { resource: "API Rate Limit Burst", included: "50 RPS (Pro) / 250 RPS (Prem)", rate: "+$0.50 / extra 15 RPS" },
+];
+
+const addons = [
+  {
+    id: "addon_database",
+    icon: Database,
+    engines: [SiPostgresql, SiMongodb, SiMysql],
+    title: "Multi-Engine Database Pass",
+    desc: "Deploy dedicated MongoDB 8.0, MySQL 8.4, or PostgreSQL 18 with automatic daily backups.",
+    price: "$10",
+    monthlyPrice: "$10 / month",
+    yearlyPrice: "$120 / year",
+    perks: ["Hybrid DB mode (PG + Mongo)", "Zero connection throttling"],
+    cta: "Add Database Pass",
+    planName: "Multi-Engine Database & Hybrid Pass",
+  },
+  {
+    id: "addon_hosting",
+    icon: Server,
+    engines: [SiNodedotjs, SiPython, SiDocker],
+    title: "Serverless Container Grid",
+    desc: "Run AI agents, long-running backend services, and background workers with zero hassle.",
+    price: "$15",
+    monthlyPrice: "$15 / month",
+    yearlyPrice: "$180 / year",
+    perks: ["Run persistent AI agents & long-term backends", "Zero-hassle dedicated container isolation"],
+    cta: "Add Container Grid",
+    planName: "Serverless Container Grid Pass",
+  },
+  {
+    id: "addon_cache",
+    icon: Zap,
+    engines: [SiRedis],
+    title: "High-RPS Burst & Valkey Cache",
+    desc: "Upgrade API rate limits up to 200+ RPS burst throughput with 1GB dedicated Valkey 8 cache.",
+    price: "$10",
+    monthlyPrice: "$10 / month",
+    yearlyPrice: "$120 / year",
+    perks: ["+150 RPS rate limit burst", "1GB dedicated Valkey cache"],
+    cta: "Add Speed Pass",
+    planName: "High-RPS Burst & Valkey Cache Pass",
+  },
+];
+
+function RollingValue({ amount }: { amount: number }) {
+  const reduceMotion = useReducedMotion();
+  const [previous, setPrevious] = useState(amount);
+  const [direction, setDirection] = useState(1);
+
+  useEffect(() => {
+    if (amount !== previous) {
+      setDirection(amount > previous ? 1 : -1);
+      setPrevious(amount);
+    }
+  }, [amount, previous]);
+
+  const offset = reduceMotion ? 0 : direction;
+
+  return (
+    <span className="relative inline-flex overflow-hidden">
+      <AnimatePresence mode="popLayout" initial={false} custom={offset}>
+        <motion.span
+          key={amount}
+          custom={offset}
+          variants={{
+            enter: (dir: number) => ({
+              y: dir * 18,
+              opacity: 0,
+              filter: dir ? "blur(3px)" : "blur(0px)",
+            }),
+            center: { y: 0, opacity: 1, filter: "blur(0px)" },
+            exit: (dir: number) => ({
+              y: dir * -18,
+              opacity: 0,
+              filter: dir ? "blur(3px)" : "blur(0px)",
+            }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-block"
+        >
+          ${amount}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+function DottedRule({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden className={cn("block h-0.5 w-full overflow-visible", className)} fill="none">
+      <line
+        x1="0.75"
+        x2="100%"
+        y1="1.25"
+        y2="1.25"
+        stroke="currentColor"
+        strokeDasharray="0.01 6"
+        strokeLinecap="round"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+const parseNumericPrice = (priceStr: string): number | null => {
+  const match = priceStr.replace(/[^0-9]/g, "");
+  return match ? parseInt(match, 10) : null;
+};
+
+const getFeatureIcon = (feature: string) => {
+  const f = feature.toLowerCase();
+  const iconClass = "size-[18px] shrink-0 mt-0.5 text-zinc-500";
+
+  if (f.includes("database") || f.includes("postgres")) return <Database className={iconClass} />;
+  if (f.includes("frontend") || f.includes("edge") || f.includes("ha") || f.includes("3-region")) return <Globe className={iconClass} />;
+  if (f.includes("serverless") || f.includes("execution") || f.includes("compute")) return <Cpu className={iconClass} />;
+  if (f.includes("as3") || f.includes("storage") || f.includes("s3")) return <HardDrive className={iconClass} />;
+  if (f.includes("cache") || f.includes("redis") || f.includes("valkey")) return <Zap className={iconClass} />;
+  if (f.includes("build") || f.includes("ci/cd")) return <GitBranch className={iconClass} />;
+  if (f.includes("rate limit") || f.includes("rps")) return <Activity className={iconClass} />;
+  if (f.includes("overage")) return <Sliders className={iconClass} />;
+  if (f.includes("engine") || f.includes("freedom")) return <Boxes className={iconClass} />;
+  if (f.includes("single-tenant") || f.includes("hardware") || f.includes("vpc")) return <Server className={iconClass} />;
+  if (f.includes("byoc") || f.includes("cloud")) return <Cloud className={iconClass} />;
+  if (f.includes("hipaa") || f.includes("soc-2")) return <ShieldCheck className={iconClass} />;
+  if (f.includes("slack") || f.includes("support")) return <MessageSquare className={iconClass} />;
+  if (f.includes("sla")) return <CheckCircle2 className={iconClass} />;
+
+  return <Check className={iconClass} />;
+};
+
+const renderFeatureText = (text: string) => {
+  const match = text.match(
+    /^([\d.,]+(?:\s*[A-Za-z/]+)?|Dedicated(?:\s+[^\s]+)?|Multi-Engine:?|Self-Hosted(?:\s+[^\s]+)?|HIPAA\s*&\s*SOC-2(?:\s+[^\s]+)?|Pay-as-you-go|Standard(?:\s+Support)?|Priority(?:\s+Support)?|Expedited(?:\s+[^\s]+)?)\s*(.*)$/i
+  );
+  if (match) {
+    return (
+      <span>
+        <strong className="font-medium text-zinc-200">{match[1]}</strong>{" "}
+        <span className="text-zinc-400">{match[2]}</span>
+      </span>
+    );
+  }
+  return <span className="text-zinc-400">{text}</span>;
+};
+
+const Pricing = (props: PricingProps) => {
+  const { heading, description, plans, className } = {
+    ...defaultProps,
+    ...props,
+  };
+
+  const [isYearly, setIsYearly] = useState(true);
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [showComparison, setShowComparison] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("arcauth_user") || localStorage.getItem("authx_user");
+      if (saved) setCurrentUser(JSON.parse(saved));
+    } catch { }
+
+    const token = localStorage.getItem("arcauth_token") || localStorage.getItem("authx_token");
+    if (token) {
+      fetch(`${GATEWAY_URL}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((user) => {
+          if (user) {
+            localStorage.setItem("arcauth_user", JSON.stringify(user));
+            setCurrentUser(user);
+          }
+        })
+        .catch(() => { });
+    }
+  }, []);
+
+  const [activeCheckoutPlan, setActiveCheckoutPlan] = useState<string | null>(null);
+  const [cardCouponInput, setCardCouponInput] = useState("");
+  const [cardCoupon, setCardCoupon] = useState<CouponResult | null>(null);
+  const [cardCouponLoading, setCardCouponLoading] = useState(false);
+  const [cardCouponError, setCardCouponError] = useState("");
+  const [payLoading, setPayLoading] = useState(false);
+
+  const getPlanPriceINR = (planId: string, yearly: boolean) => {
+    if (planId === "launch_3m") return 1900;
+    if (planId === "pro") return yearly ? 22800 : 2400;
+    if (planId === "premium") return yearly ? 58800 : 5900;
+    if (planId === "addon_database") return 1000;
+    if (planId === "addon_hosting") return 1500;
+    if (planId === "addon_cache") return 1000;
+    return 0;
+  };
+
+  const getDisplayPayAmount = (planId: string) => {
+    const base = getPlanPriceINR(planId, isYearly);
+    if (cardCoupon && cardCoupon.discount_percent && planId !== "launch_3m") {
+      const discounted = Math.round(base * (1 - cardCoupon.discount_percent / 100));
+      return `₹${discounted.toLocaleString("en-IN")}`;
+    }
+    return `₹${base.toLocaleString("en-IN")}`;
+  };
+
+  const handleApplyCouponInCard = async (planId: string) => {
+    if (!cardCouponInput.trim()) return;
+    const token = getAuthToken();
+    if (!token) {
+      setCardCouponError("Please log in first to apply promo codes.");
+      return;
+    }
+    setCardCouponLoading(true);
+    setCardCouponError("");
+    const planKey = planId === "launch_3m" ? "launch_3m" : `${planId}_${isYearly ? "yearly" : "monthly"}`;
+    const res = await applyCouponApi(planKey, cardCouponInput.trim().toUpperCase());
+    setCardCouponLoading(false);
+    if (!res.valid) {
+      setCardCouponError(res.error || "Invalid promo code");
+    } else {
+      if (res.instant_upgrade) {
+        try {
+          const meRes = await fetch(`${GATEWAY_URL}/api/auth/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (meRes.ok) {
+            const freshUser = await meRes.json();
+            localStorage.setItem("arcauth_user", JSON.stringify(freshUser));
+          }
+        } catch {}
+        window.location.href = "/dashboard?payment=success";
+        return;
+      }
+      setCardCoupon(res);
+      setCardCouponInput("");
+    }
+  };
+
+  const handlePayInCard = async (planId: string) => {
+    const token = getAuthToken();
+    if (!token) {
+      window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
+      return;
+    }
+    setPayLoading(true);
+    setCardCouponError("");
+    const isLaunch = planId === "launch_3m";
+    const planKey = isLaunch ? "launch_3m" : `${planId}_${isYearly ? "yearly" : "monthly"}`;
+    const planName = isLaunch
+      ? "Pro Plan (3 Months • Zero AutoPay)"
+      : `${planId.toUpperCase()} Plan (${isYearly ? "Yearly" : "Monthly"})`;
+
+    try {
+      await executeRazorpayCheckout({
+        planKey,
+        planName,
+        couponCode: isLaunch ? undefined : cardCoupon?.code,
+        onSuccess: () => {
+          window.location.href = "/dashboard?payment=success";
+        },
+        onError: (err) => {
+          setCardCouponError(err);
+          setPayLoading(false);
+        },
+        onDismiss: () => {
+          setPayLoading(false);
+        },
+      });
+    } catch (err: any) {
+      setCardCouponError(err.message || "Failed to initialize payment");
+      setPayLoading(false);
+    }
+  };
+
+  const displayedPlans = plans ?? [];
+  const primaryPlans = displayedPlans.filter((p) => p.id !== "enterprise");
+  const enterprisePlan = displayedPlans.find((p) => p.id === "enterprise") || defaultProps.plans![3];
+
+  const renderCellValue = (val: string | boolean) => {
+    if (typeof val === "boolean") {
+      return val ? (
+        <Check className="size-4 text-purple-400 mx-auto" />
+      ) : (
+        <Minus className="size-3.5 text-zinc-600 mx-auto" />
+      );
+    }
+    return <span className="text-zinc-300 font-mono text-xs">{val}</span>;
+  };
+
+  // Renders the CTA area for a plan card with live auth status and BillingModal integration
+  const renderPlanCTA = (plan: PricingPlan) => {
+    const userTier = currentUser?.plan_tier ?? -1;
+
+    if (plan.id === "enterprise") {
+      const enterpriseUrl =
+        plan.button.url ||
+        "mailto:parthiw710@arcopscloud.in?subject=ArcOps%20Enterprise%20%26%20Custom%20Cloud%20Inquiry";
+      return (
+        <a href={enterpriseUrl} className="w-full sm:w-auto block no-underline">
+          <Button className="w-full sm:w-auto px-7 bg-white hover:bg-zinc-200 text-black font-semibold text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md">
+            {plan.button.text || "Contact Sales"}
+          </Button>
+        </a>
+      );
+    }
+
+    if (plan.id === "free") {
+      if (!currentUser) {
+        return (
+          <a href="/login?redirect=/pricing" className="w-full block no-underline">
+            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+              Get Started Free
+            </Button>
+          </a>
+        );
+      }
+      if (userTier === 0) {
+        return (
+          <div className="w-full h-11 flex items-center justify-center gap-2 border border-zinc-700 bg-transparent rounded-full text-zinc-300 font-medium text-sm">
+            Current Plan <Check className="size-4 text-emerald-400" />
+          </div>
+        );
+      }
+      return (
+        <div className="w-full h-11 flex items-center justify-center border border-zinc-800/80 bg-transparent rounded-full text-zinc-500 font-medium text-sm">
+          Included in Every Plan
+        </div>
+      );
+    }
+
+    if (plan.id === "pro") {
+      if (userTier === 1 || userTier === 2) {
+        return (
+          <div className="w-full h-11 flex items-center justify-center gap-2 border border-purple-500 bg-transparent rounded-full text-purple-300 font-medium text-sm">
+            Current Plan <Check className="size-4 text-purple-400" />
+          </div>
+        );
+      }
+
+      // If in Launch Pass mode on Pro card
+      if (activeCheckoutPlan === "launch_3m") {
+        return (
+          <div className="space-y-2 w-full">
+            <Button
+              onClick={() => handlePayInCard("launch_3m")}
+              disabled={payLoading}
+              className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              {payLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Pay ₹1,900 (3 Months • Zero AutoPay)</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </Button>
+
+            <button
+              onClick={() => {
+                setActiveCheckoutPlan(null);
+                setCardCoupon(null);
+                setCardCouponError("");
+              }}
+              className="w-full text-center text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer py-0.5"
+            >
+              Cancel
+            </button>
+          </div>
+        );
+      }
+
+      // If in Pro in-card checkout mode
+      if (activeCheckoutPlan === "pro") {
+        return (
+          <div className="space-y-2.5 w-full">
+            {/* Promo Code Pill directly in card */}
+            {cardCoupon ? (
+              <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono shadow-sm">
+                <span className="flex items-center gap-1.5 truncate">
+                  <Check className="size-3.5 shrink-0" />
+                  <strong>{cardCoupon.code}</strong> applied ({cardCoupon.discount_percent}% OFF)
+                </span>
+                <button
+                  onClick={() => setCardCoupon(null)}
+                  className="text-emerald-400/60 hover:text-emerald-200 ml-1.5 cursor-pointer p-0.5"
+                  title="Remove promo code"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="relative flex items-center bg-[#101216] border border-purple-500/80 rounded-full p-1 pl-3 text-xs focus-within:ring-1 focus-within:ring-purple-400 transition-all shadow-sm">
+                <Tag className="w-3.5 h-3.5 text-zinc-400 mr-2 shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Promo code"
+                  value={cardCouponInput}
+                  onChange={(e) => {
+                    setCardCouponInput(e.target.value.toUpperCase());
+                    setCardCouponError("");
+                  }}
+                  onKeyDown={(e) => e.key === "Enter" && handleApplyCouponInCard("pro")}
+                  className="bg-transparent text-white placeholder-zinc-500 outline-none w-full font-mono uppercase text-xs"
+                />
+                <button
+                  onClick={() => handleApplyCouponInCard("pro")}
+                  disabled={cardCouponLoading}
+                  className="px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer transition-colors shrink-0 disabled:opacity-60"
+                >
+                  {cardCouponLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Apply"}
+                </button>
+              </div>
+            )}
+
+            {cardCouponError && (
+              <p className="text-[11px] text-rose-400 text-center font-medium leading-tight">
+                {cardCouponError}
+              </p>
+            )}
+
+            <Button
+              onClick={() => handlePayInCard("pro")}
+              disabled={payLoading}
+              className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              {payLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Pay {getDisplayPayAmount("pro")}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </Button>
+
+            <button
+              onClick={() => {
+                setActiveCheckoutPlan(null);
+                setCardCoupon(null);
+                setCardCouponError("");
+              }}
+              className="w-full text-center text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer py-0.5"
+            >
+              Cancel
+            </button>
+          </div>
+        );
+      }
+
+      // Default Pro state
+      if (!currentUser) {
+        return (
+          <div className="space-y-2 w-full">
+            <a href="/login?redirect=/pricing" className="w-full block no-underline">
+              <Button className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                Get Started with Pro
+              </Button>
+            </a>
+            <button
+              onClick={() => {
+                setActiveCheckoutPlan("launch_3m");
+                setCardCoupon(null);
+                setCardCouponError("");
+              }}
+              className="w-full text-center text-xs text-purple-400 hover:text-purple-300 font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
+            >
+              <span>Or get 3 Months for $19 (one-time)</span>
+              <ChevronRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-2 w-full">
+          <Button
+            onClick={() => {
+              setActiveCheckoutPlan("pro");
+              setCardCoupon(null);
+              setCardCouponError("");
+            }}
+            className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            Upgrade to Pro
+          </Button>
+          <button
+            onClick={() => {
+              setActiveCheckoutPlan("launch_3m");
+              setCardCoupon(null);
+              setCardCouponError("");
+            }}
+            className="w-full text-center text-xs text-purple-400 hover:text-purple-300 font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
+          >
+            <span>Or get 3 Months for $19 (one-time)</span>
+            <ChevronRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
+          </button>
+        </div>
+      );
+    }
+
+    if (plan.id === "premium") {
+      if (userTier === 3 || userTier === 4) {
+        return (
+          <div className="w-full h-11 flex items-center justify-center gap-2 border border-purple-500 bg-transparent rounded-full text-purple-300 font-medium text-sm">
+            Current Plan <Check className="size-4 text-purple-400" />
+          </div>
+        );
+      }
+
+      // If in Premium in-card checkout mode
+      if (activeCheckoutPlan === "premium") {
+        return (
+          <div className="space-y-2.5 w-full">
+            {/* Promo Code Pill directly in card */}
+            {cardCoupon ? (
+              <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono shadow-sm">
+                <span className="flex items-center gap-1.5 truncate">
+                  <Check className="size-3.5 shrink-0" />
+                  <strong>{cardCoupon.code}</strong> applied ({cardCoupon.discount_percent}% OFF)
+                </span>
+                <button
+                  onClick={() => setCardCoupon(null)}
+                  className="text-emerald-400/60 hover:text-emerald-200 ml-1.5 cursor-pointer p-0.5"
+                  title="Remove promo code"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="relative flex items-center bg-[#101216] border border-purple-500/80 rounded-full p-1 pl-3 text-xs focus-within:ring-1 focus-within:ring-purple-400 transition-all shadow-sm">
+                <Tag className="w-3.5 h-3.5 text-zinc-400 mr-2 shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Promo code"
+                  value={cardCouponInput}
+                  onChange={(e) => {
+                    setCardCouponInput(e.target.value.toUpperCase());
+                    setCardCouponError("");
+                  }}
+                  onKeyDown={(e) => e.key === "Enter" && handleApplyCouponInCard("premium")}
+                  className="bg-transparent text-white placeholder-zinc-500 outline-none w-full font-mono uppercase text-xs"
+                />
+                <button
+                  onClick={() => handleApplyCouponInCard("premium")}
+                  disabled={cardCouponLoading}
+                  className="px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer transition-colors shrink-0 disabled:opacity-60"
+                >
+                  {cardCouponLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Apply"}
+                </button>
+              </div>
+            )}
+
+            {cardCouponError && (
+              <p className="text-[11px] text-rose-400 text-center font-medium leading-tight">
+                {cardCouponError}
+              </p>
+            )}
+
+            <Button
+              onClick={() => handlePayInCard("premium")}
+              disabled={payLoading}
+              className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              {payLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Pay {getDisplayPayAmount("premium")}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </Button>
+
+            <button
+              onClick={() => {
+                setActiveCheckoutPlan(null);
+                setCardCoupon(null);
+                setCardCouponError("");
+              }}
+              className="w-full text-center text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer py-0.5"
+            >
+              Cancel
+            </button>
+          </div>
+        );
+      }
+
+      // Default Premium state
+      if (!currentUser) {
+        return (
+          <a href="/login?redirect=/pricing" className="w-full block no-underline">
+            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+              Get Started with Premium
+            </Button>
+          </a>
+        );
+      }
+
+      return (
+        <Button
+          onClick={() => {
+            setActiveCheckoutPlan("premium");
+            setCardCoupon(null);
+            setCardCouponError("");
+          }}
+          className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
+        >
+          Upgrade to Premium
+        </Button>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <section className={cn("relative pt-24 sm:pt-28 pb-16 sm:pb-20 bg-olive-950 text-zinc-100 selection:bg-[#7950ee] selection:text-white min-h-screen overflow-hidden", className)}>
+      <div className="container mx-auto max-w-[1200px] px-5 sm:px-8">
+        {/* Header */}
+        <div className="mx-auto mb-10 max-w-3xl text-center space-y-3">
+          <div className="inline-block px-3.5 py-1 rounded-full bg-transparent border border-zinc-800 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
+            Pricing
+          </div>
+          <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-white">
+            {heading}
+          </h2>
+          <p className="text-zinc-400 text-sm sm:text-[15px] max-w-2xl mx-auto leading-relaxed">{description}</p>
+        </div>
+
+        <div className="flex flex-col items-center">
+          {/* Dedicated Short Launch Pass Option (hidden for existing Pro / Premium users) */}
+          {(!currentUser || (currentUser.plan_tier !== undefined && currentUser.plan_tier < 1)) && (
+            <button
+              onClick={() => {
+                setActiveCheckoutPlan("launch_3m");
+                setCardCoupon(null);
+                setCardCouponError("");
+              }}
+              className="group mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#101216] border border-zinc-800 hover:border-purple-500/60 text-xs text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm"
+            >
+              <span>3 Months Pro for $19 • Zero AutoPay</span>
+              <ChevronRight className="size-3 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+            </button>
+          )}
+
+          {/* Controls: Billing Switch */}
+          <div className="flex items-center justify-center mb-10 w-full max-w-2xl">
+            <div className="relative inline-flex items-center p-1 rounded-full bg-[#101216] border border-zinc-800 text-sm shadow-sm shrink-0">
+              <button
+                onClick={() => setIsYearly(false)}
+                className={cn(
+                  "px-5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  !isYearly
+                    ? "bg-zinc-800 text-white shadow-sm"
+                    : "text-zinc-400 hover:text-white bg-transparent"
+                )}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setIsYearly(true)}
+                className={cn(
+                  "flex items-center gap-2 px-5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  isYearly
+                    ? "bg-zinc-800 text-white shadow-sm"
+                    : "text-zinc-400 hover:text-white bg-transparent"
+                )}
+              >
+                <span>Yearly</span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-transparent text-purple-400 border border-purple-500 font-medium ml-1">
+                  -20%
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Top 3 Tiers Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full items-stretch">
+            {primaryPlans.map((plan) => {
+              const numPrice = isYearly ? parseNumericPrice(plan.yearlyDisplayPrice) : parseNumericPrice(plan.monthlyDisplayPrice);
+              const isHighlighted = plan.cardStyle === "highlighted" || plan.id === "pro";
+              const featuresLabel =
+                plan.id === "free"
+                  ? "Hobby plan includes:"
+                  : plan.id === "pro"
+                    ? "Everything in Hobby, plus:"
+                    : "Everything in Pro, plus:";
+
+              return (
+                <div
+                  key={plan.id}
+                  className={cn(
+                    "relative flex flex-col justify-between rounded-[28px] p-2 bg-[#0b0c10] transition-all duration-200",
+                    isHighlighted
+                      ? "border-2 border-purple-500 shadow-xl shadow-black/80 z-10"
+                      : "border border-zinc-800 hover:border-zinc-700 shadow-md"
+                  )}
+                >
+                  <div>
+                    {/* Top Panel - Solid clean surface */}
+                    <div className="rounded-[20px] p-7 sm:p-8 mb-6 bg-[#101216] border border-zinc-800/80">
+                      {plan.badge && (
+                        <span
+                          className={cn(
+                            "inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider mb-4 border bg-transparent",
+                            isHighlighted
+                              ? "text-purple-400 border-purple-500 font-medium"
+                              : plan.id === "premium"
+                                ? "text-purple-300 border-purple-600/60 font-semibold"
+                                : "text-zinc-400 border-zinc-800"
+                          )}
+                        >
+                          {plan.badge}
+                        </span>
+                      )}
+                      <h3 className="text-2xl font-semibold tracking-tight text-white mb-2">
+                        {plan.name}
+                      </h3>
+                      <p className="text-sm text-zinc-400 leading-relaxed min-h-[44px]">
+                        {plan.description}
+                      </p>
+                    </div>
+
+                    {/* Pricing & CTA */}
+                    <div className="px-5 sm:px-6 pb-2">
+                      <div className="flex items-baseline gap-2 mb-6">
+                        <span className="text-[44px] sm:text-5xl font-semibold tracking-tight text-white font-mono leading-none">
+                          {numPrice !== null ? (
+                            <RollingValue amount={numPrice} />
+                          ) : (
+                            isYearly ? plan.yearlyDisplayPrice : plan.monthlyDisplayPrice
+                          )}
+                        </span>
+                        <span className="text-xs sm:text-sm text-zinc-400 font-normal">
+                          / Month
+                        </span>
+                      </div>
+
+                      <div className="mb-2">
+                        {renderPlanCTA(plan)}
+                      </div>
+
+                      <DottedRule className="my-8 text-zinc-800" />
+
+                      <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-zinc-500 mb-5">
+                        {featuresLabel}
+                      </div>
+
+                      <ul className="space-y-4 text-sm mb-6">
+                        {plan.features.map((feature, idx) => (
+                          <li key={idx} className="flex items-start gap-3">
+                            {getFeatureIcon(feature)}
+                            <span className="leading-snug">{renderFeatureText(feature)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Full-Width Enterprise Row */}
+          {enterprisePlan && (
+            <div className="w-full mt-6 rounded-[28px] bg-[#0b0c10] border border-zinc-800 p-2 sm:p-2.5 overflow-hidden shadow-xl">
+              <div className="flex flex-col lg:flex-row items-stretch gap-4 sm:gap-6">
+                {/* Left Column */}
+                <div className="lg:w-[35%] rounded-[20px] bg-[#101216] border border-zinc-800/80 p-7 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider mb-4 border bg-transparent text-zinc-400 border-zinc-800">
+                      {enterprisePlan.badge || "Custom Solutions"}
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mb-2.5">
+                      {enterprisePlan.name}
+                    </h3>
+                    <p className="text-sm text-zinc-400 leading-relaxed mb-6">
+                      {enterprisePlan.description}
+                    </p>
+                  </div>
+                  <div>
+                    {renderPlanCTA(enterprisePlan)}
+                  </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="lg:w-[65%] p-6 sm:p-8 flex flex-col justify-center">
+                  <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-zinc-500 mb-6">
+                    Enterprise Capabilities &amp; SLAs
+                  </div>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                    {enterprisePlan.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-start gap-3">
+                        {getFeatureIcon(feat)}
+                        <span className="leading-snug">{renderFeatureText(feat)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Pay-As-You-Go Overages */}
+          <div className="w-full max-w-4xl mx-auto mt-20 border-t border-zinc-800/80 pt-16">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight flex items-center gap-2.5">
+                  <Sliders className="size-5 text-zinc-400" /> Pay-As-You-Go Overages
+                </h3>
+                <p className="text-sm text-zinc-400 mt-2">
+                  2-tier fullstack scaling: Edge requests (+$0.50/1M) cover incoming routing, and Serverless executions (+$2.50/1M) apply when backend compute runs.
+                </p>
+              </div>
+              <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider text-zinc-400 border border-zinc-800 bg-transparent">
+                Pro &amp; Premium Tier
+              </span>
+            </div>
+
+            <div className="rounded-[24px] bg-[#0b0c10] border border-zinc-800 divide-y divide-zinc-800/70 overflow-hidden shadow-lg">
+              {overageItems.map((item, index) => (
+                <div
+                  key={index}
+                  className="py-4 px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-xs hover:bg-[#101216]/50 transition-colors"
+                >
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="font-medium text-sm text-zinc-200">{item.resource}</span>
+                    <span className="text-xs font-mono text-zinc-500">({item.included})</span>
+                  </div>
+                  <div className="font-mono text-xs text-zinc-300 bg-[#101216] border border-zinc-800 px-3 py-1 rounded-full shrink-0 w-fit">
+                    {item.rate}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Add-ons */}
+          <div className="w-full max-w-[1200px] mx-auto mt-20 border-t border-zinc-800/80 pt-16 text-left">
+            <div className="mb-8">
+              <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight flex items-center gap-2.5">
+                <Boxes className="size-5 text-zinc-400" /> Modular Power-ups &amp; Add-ons
+              </h3>
+              <p className="text-sm text-zinc-400 mt-2">
+                Unlock specialized database engines or worker runtimes independently.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+              {addons.map((addon) => {
+                const Icon = addon.icon;
+                return (
+                  <div
+                    key={addon.id}
+                    className="flex flex-col justify-between rounded-[28px] p-2 bg-[#0b0c10] border border-zinc-800 hover:border-zinc-700 transition-all duration-200 shadow-md min-h-[360px]"
+                  >
+                    <div>
+                      {/* Addon Header Panel */}
+                      <div className="rounded-[20px] p-6 sm:p-7 bg-[#101216] border border-zinc-800/80 mb-5">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex size-10 items-center justify-center bg-[#0b0c10] border border-zinc-800 text-purple-400 rounded-xl">
+                            <Icon className="size-4" />
+                          </div>
+                          <div className="flex items-center gap-1.5 bg-[#0b0c10] border border-zinc-800 px-2.5 py-1 text-[10px] font-mono text-zinc-400 rounded-full">
+                            {addon.engines.map((Eng, i) => (
+                              <Eng key={i} className="size-3 text-purple-400" />
+                            ))}
+                          </div>
+                        </div>
+
+                        <h4 className="text-xl font-semibold text-white tracking-tight mb-2">
+                          {addon.title}
+                        </h4>
+                        <p className="text-sm text-zinc-400 leading-relaxed min-h-[44px]">
+                          {addon.desc}
+                        </p>
+                      </div>
+
+                      {/* Price & Perks */}
+                      <div className="px-5 sm:px-6 pb-2">
+                        <div className="flex items-baseline gap-1.5 mb-5">
+                          <span className="text-4xl font-semibold tracking-tight text-white font-mono">
+                            {addon.price}
+                          </span>
+                          <span className="text-xs text-zinc-400 font-normal">/ month</span>
+                        </div>
+
+                        <DottedRule className="my-5 text-zinc-800" />
+
+                        <ul className="space-y-3 text-sm mb-6">
+                          {addon.perks.map((perk, i) => (
+                            <li key={i} className="flex items-start gap-2.5">
+                              <Check className="size-4 text-purple-400 shrink-0 mt-0.5" />
+                              <span className="text-zinc-300 text-xs sm:text-sm leading-snug">{perk}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="px-5 sm:px-6 pb-4">
+                      <Button
+                        onClick={() => handlePayInCard(addon.id)}
+                        disabled={payLoading}
+                        className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                      >
+                        {payLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <>
+                            <span>{addon.cta}</span>
+                            <ChevronRight className="size-4 text-zinc-400" />
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Feature Comparison Table */}
+          <div className="w-full max-w-7xl mt-20 border-t border-zinc-800/80 pt-16 flex flex-col items-center">
+            <Button
+              variant="outline"
+              onClick={() => setShowComparison(!showComparison)}
+              className="px-7 h-11 rounded-full border border-zinc-800 bg-[#101216] hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-2 shadow-sm"
+            >
+              <span>{showComparison ? "Hide Detailed Feature Comparison" : "Compare All Features & Capabilities"}</span>
+              {showComparison ? (
+                <ChevronUp className="size-4 text-purple-400" />
+              ) : (
+                <ChevronDown className="size-4 text-purple-400" />
+              )}
+            </Button>
+
+            {showComparison && (
+              <div className="w-full mt-8 rounded-[24px] border border-zinc-800 bg-[#0b0c10] overflow-hidden shadow-xl animate-in fade-in duration-300">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse min-w-[760px]">
+                    <thead>
+                      <tr className="border-b border-zinc-800 bg-[#101216] text-[12px] text-zinc-400 font-mono">
+                        <th className="py-4 px-6 font-semibold w-[36%]">Features &amp; Capabilities</th>
+                        <th className="py-4 px-4 text-center font-semibold w-[16%]">Hobby</th>
+                        <th className="py-4 px-4 text-center font-semibold w-[16%] text-purple-300 bg-[#14161c] border-x border-zinc-800">
+                          Pro (Popular)
+                        </th>
+                        <th className="py-4 px-4 text-center font-semibold w-[16%]">Premium</th>
+                        <th className="py-4 px-4 text-center font-semibold w-[16%]">Enterprise</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/60 text-xs">
+                      {comparisonCategories.map((cat, catIdx) => (
+                        <React.Fragment key={catIdx}>
+                          <tr className="bg-[#101216]/80 border-t border-zinc-800/80">
+                            <td
+                              colSpan={5}
+                              className="py-3 px-6 font-mono font-medium text-[11px] uppercase tracking-[0.12em] text-zinc-400"
+                            >
+                              {cat.name}
+                            </td>
+                          </tr>
+                          {cat.features.map((feat, featIdx) => (
+                            <tr key={featIdx} className="hover:bg-zinc-900/40 transition-colors">
+                              <td className="py-3.5 px-6 font-medium text-zinc-300">{feat.name}</td>
+                              <td className="py-3.5 px-4 text-center">{renderCellValue(feat.free)}</td>
+                              <td className="py-3.5 px-4 text-center bg-[#14161c]/60 border-x border-zinc-800/80 font-semibold">
+                                {renderCellValue(feat.pro)}
+                              </td>
+                              <td className="py-3.5 px-4 text-center">{renderCellValue(feat.premium)}</td>
+                              <td className="py-3.5 px-4 text-center">{renderCellValue(feat.enterprise)}</td>
+                            </tr>
+                          ))}
+                        </React.Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export { Pricing, Pricing as Pricing2 };
