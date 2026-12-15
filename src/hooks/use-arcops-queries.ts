@@ -5,6 +5,7 @@ import { dbmux, DbTableInfo } from "@/lib/dbmux";
 import { arcauth } from "@/lib/arcauth";
 import { getBuckStreamClient } from "@/lib/buckstream";
 import { GATEWAY_URL } from "@/config";
+import { projectsQueryOptions } from "@/hooks/use-prefetch";
 
 const STALE_TIME_MEDIUM = 5 * 60 * 1000; // 5 minutes
 const STALE_TIME_METRICS = 30 * 1000;     // 30 seconds
@@ -275,20 +276,13 @@ export function useDatabaseQuotaQuery() {
 
 /**
  * 3. Frontedge Projects Query (Shared between Card 12 & Frontedge Console)
+ * Shares the ["projects"] cache with projectsQueryOptions and selects the projects array
+ * for backward compatibility with callers expecting ProjectItem[].
  */
 export function useFrontedgeProjectsQuery() {
-  return useQuery<ProjectItem[]>({
-    queryKey: ["projects"],
-    queryFn: async () => {
-      const res = await fetch(`${GATEWAY_URL}/api/projects`, {
-        headers: getAuthHeaders(),
-      });
-      if (!res.ok) return [];
-      const data = await res.json();
-      return data.projects || [];
-    },
-    staleTime: STALE_TIME_MEDIUM,
-    refetchOnWindowFocus: false,
+  return useQuery({
+    ...projectsQueryOptions,
+    select: (data): ProjectItem[] => data.projects,
   });
 }
 

@@ -24,21 +24,14 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { useQuery } from "@tanstack/react-query";
-import { projectsQueryOptions } from "@/hooks/use-prefetch";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { projectsQueryOptions, FrontedgeProject } from "@/hooks/use-prefetch";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
-interface Project {
-  id: string;
-  user_id: string;
-  repo: string;
-  installation_id: number;
-  root_directory: string;
-  build_command?: string;
-  output_directory?: string;
-  created_at: string;
-}
+type Project = FrontedgeProject;
+
+const EMPTY_PROJECTS: Project[] = [];
 
 interface Build {
   id: string;
@@ -536,6 +529,7 @@ function ScreenNewProject({
   const [activeBuild, setActiveBuild] = useState<Build | null>(null);
   const [error, setError] = useState("");
   const [loadingRepos, setLoadingRepos] = useState(true);
+  const [repoInstallationId, setRepoInstallationId] = useState(0);
 
   // Auto-fetch repos
   useEffect(() => {
@@ -543,6 +537,9 @@ function ScreenNewProject({
       .then((r) => r.json())
       .then((data) => {
         setRepos(data.repos || []);
+        if (typeof data.installation_id === "number" && data.installation_id > 0) {
+          setRepoInstallationId(data.installation_id);
+        }
         setLoadingRepos(false);
       })
       .catch(() => setLoadingRepos(false));
@@ -586,7 +583,7 @@ function ScreenNewProject({
         headers: getAuthHeaders(),
         body: JSON.stringify({
           repo: selectedRepo.full_name,
-          installation_id: installationId,
+          installation_id: installationId || repoInstallationId,
           root_directory: rootDir,
         }),
       });
@@ -941,6 +938,7 @@ function ScreenProjectDetail({
   project: Project;
   onBack: () => void;
 }) {
+  const queryClient = useQueryClient();
   const [builds, setBuilds] = useState<Build[]>([]);
   const [deploying, setDeploying] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -1018,6 +1016,7 @@ function ScreenProjectDetail({
       });
       const data = await res.json();
       if (data.success) {
+        queryClient.invalidateQueries({ queryKey: ["projects"] });
         onBack();
       }
     } catch { }
@@ -1274,43 +1273,131 @@ function ScreenProjectDetail({
 type ScreenMode = "dashboard" | "new_project" | "project_detail";
 
 export function FrontedgeConsolePage() {
+  const queryClient = useQueryClient();
   const [screen, setScreen] = useState<ScreenMode>("dashboard");
   const [builds, setBuilds] = useState<Record<string, Build>>({});
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const [githubConnected, setGithubConnected] = useState(false);
-  const [installationId, setInstallationId] = useState(0);
+  // TanStack Query consumes the shared ["projects"] cache instantly (0ms render),
+  // returning { projects, github_connected, installation_id } directly from Postgres.
+  const {
+    data: projectsData,
+    isLoading: loadingProjects,
+    isError: projectsError,
+  } = useQuery(projectsQueryOptions);
 
-  // TanStack Query consumes the pre-fetched ["projects"] cache instantly (0ms render)
-  const { data: projects = [], isLoading: loadingProjects } = useQuery(projectsQueryOptions);
+  const projects = projectsData?.projects ?? EMPTY_PROJECTS;
+  const backendGithubConnected = projectsData?.github_connected;
+  const backendInstallationId = projectsData?.installation_id ?? 0;
 
-  const loading = loadingProjects;
+  // Graceful fallback only if backend omits `github_connected` and user has 0 projects.
+  const [fallbackStatus, setFallbackStatus] = useState<{
+    checked: boolean;
+    connected: boolean;
+    installationId: number;
+  }>({ checked: false, connected: false, installationId: 0 });
+  const fallbackStartedRef = useRef(false);
 
-  const loadDashboardData = useCallback(async () => {
-    try {
-      const repoRes = await fetch(`${API}/api/user/repos`, { headers: getAuthHeaders() });
-      const repoData = await repoRes.json();
+  const needsLegacyFallback =
+    !loadingProjects &&
+    !projectsError &&
+    projectsData !== undefined &&
+    backendGithubConnected === undefined &&
+    projects.length === 0 &&
+    !fallbackStatus.checked;
 
-      setGithubConnected(repoData.github_connected === true);
-      setInstallationId(repoData.installation_id || 0);
+  useEffect(() => {
+    if (!needsLegacyFallback || fallbackStartedRef.current) return;
+    fallbackStartedRef.current = true;
+    let active = true;
 
+    (async () => {
+      try {
+        const res = await fetch(`${API}/api/user/repos`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (active) {
+          setFallbackStatus({
+            checked: true,
+            connected: data.github_connected === true,
+            installationId: typeof data.installation_id === "number" ? data.installation_id : 0,
+          });
+        }
+      } catch {
+        if (active) {
+          setFallbackStatus({ checked: true, connected: false, installationId: 0 });
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [needsLegacyFallback]);
+
+  const githubConnected =
+    typeof backendGithubConnected === "boolean"
+      ? backendGithubConnected
+      : projects.length > 0 || fallbackStatus.connected;
+
+  const installationId =
+    backendInstallationId ||
+    projects[0]?.installation_id ||
+    fallbackStatus.installationId ||
+    0;
+
+  const loading = loadingProjects || needsLegacyFallback;
+
+  const projectIdsKey = projects.map((p) => p.id).join(",");
+
+  const loadProjectBuilds = useCallback(async (idsKey: string) => {
+    if (!idsKey) {
+      setBuilds({});
+      return;
+    }
+    const ids = idsKey.split(",");
+    const buildMap: Record<string, Build> = {};
+    await Promise.all(
+      ids.map(async (id) => {
+        try {
+          const br = await fetch(`${API}/api/projects/${id}/builds`, {
+            headers: getAuthHeaders(),
+          });
+          if (!br.ok) return;
+          const bd = await br.json();
+          if (bd.builds?.length > 0) buildMap[id] = bd.builds[0];
+        } catch { }
+      })
+    );
+    setBuilds(buildMap);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!projectIdsKey) {
+      setBuilds({});
+      return;
+    }
+    const ids = projectIdsKey.split(",");
+    (async () => {
       const buildMap: Record<string, Build> = {};
       await Promise.all(
-        projects.map(async (p: Project) => {
+        ids.map(async (id) => {
           try {
-            const br = await fetch(`${API}/api/projects/${p.id}/builds`, { headers: getAuthHeaders() });
+            const br = await fetch(`${API}/api/projects/${id}/builds`, {
+              headers: getAuthHeaders(),
+            });
+            if (!br.ok) return;
             const bd = await br.json();
-            if (bd.builds?.length > 0) buildMap[p.id] = bd.builds[0];
+            if (bd.builds?.length > 0) buildMap[id] = bd.builds[0];
           } catch { }
         })
       );
-      setBuilds(buildMap);
-    } catch { }
-  }, [projects]);
-
-  useEffect(() => {
-    loadDashboardData();
-  }, [loadDashboardData]);
+      if (active) setBuilds(buildMap);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [projectIdsKey]);
 
   return (
     <div className="min-h-screen pt-22 pb-16 px-6 max-w-6xl mx-auto font-['Inter'] space-y-8">
@@ -1353,7 +1440,10 @@ export function FrontedgeConsolePage() {
           onDeploymentStarted={(_buildId, proj) => {
             setSelectedProject(proj);
             setScreen("project_detail");
-            loadDashboardData();
+            queryClient.invalidateQueries({ queryKey: ["projects"] });
+            loadProjectBuilds(
+              projectIdsKey ? `${projectIdsKey},${proj.id}` : proj.id
+            );
           }}
           installationId={installationId}
         />

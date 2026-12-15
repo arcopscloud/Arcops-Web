@@ -55,12 +55,17 @@ function statusDot(s: string): string {
 }
 
 export function DashboardCard12() {
-  const { data: projects = [], isLoading: loadingProjects } = useFrontedgeProjectsQuery();
+  const { data: projects, isLoading: loadingProjects } = useFrontedgeProjectsQuery();
   const [rows, setRows] = useState<ProjectRow[]>([]);
   const [loadingBuilds, setLoadingBuilds] = useState(false);
 
+  const topProjectsKey = (projects ?? [])
+    .slice(0, 3)
+    .map((p) => p.id)
+    .join(",");
+
   useEffect(() => {
-    if (!projects || projects.length === 0) {
+    if (!projects || projects.length === 0 || !topProjectsKey) {
       setRows([]);
       return;
     }
@@ -105,7 +110,7 @@ export function DashboardCard12() {
     return () => {
       active = false;
     };
-  }, [projects]);
+  }, [topProjectsKey]);
 
   const loading = loadingProjects || loadingBuilds;
 

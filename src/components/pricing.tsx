@@ -102,7 +102,7 @@ const defaultProps: PricingProps = {
         "1 GB AS3 (ArcOps S3) Storage ($0 hard cap)",
         "100 MB Redis Cache Storage",
         "50 CI/CD Builds / mo",
-        "10 Requests / sec Rate Limit",
+        "20 Requests / sec Rate Limit",
         "Standard Support (< 36h SLA)",
       ],
       button: { text: "Get Started Free", url: "/login" },
@@ -178,7 +178,7 @@ const defaultProps: PricingProps = {
       ],
       button: {
         text: "Contact Sales",
-        url: "mailto:parthiw710@arcopscloud.in?subject=ArcOps%20Enterprise%20Inquiry",
+        url: "mailto:support@arcopscloud.in?subject=ArcOps%20Enterprise%20Inquiry",
       },
       cardStyle: "default",
       badge: "B2B Multi-Tenant",
@@ -212,7 +212,7 @@ const comparisonCategories = [
       { name: "AS3 (ArcOps S3) Storage", free: "1 GB", pro: "15 GB", premium: "100 GB", enterprise: "Unlimited / Custom" },
       { name: "AS3 Egress Bandwidth", free: "3 GB (3x free)", pro: "45 GB (3x free)", premium: "300 GB (3x free)", enterprise: "Custom / 3x+" },
       { name: "Valkey / Redis Cache Storage", free: "100 MB", pro: "500 MB", premium: "2.5 GB", enterprise: "Custom In-Memory" },
-      { name: "API Burst Rate Limit", free: "10 RPS", pro: "50 RPS", premium: "250 RPS", enterprise: "200+ RPS Burst" },
+      { name: "API Burst Rate Limit", free: "20 RPS", pro: "50 RPS", premium: "250 RPS", enterprise: "500+ RPS / Custom" },
     ],
   },
   {
@@ -279,7 +279,7 @@ const addons = [
   },
 ];
 
-function RollingValue({ amount }: { amount: number }) {
+function RollingValue({ amount, currency = "USD" }: { amount: number; currency?: "INR" | "USD" }) {
   const reduceMotion = useReducedMotion();
   const [previous, setPrevious] = useState(amount);
   const [direction, setDirection] = useState(1);
@@ -292,12 +292,16 @@ function RollingValue({ amount }: { amount: number }) {
   }, [amount, previous]);
 
   const offset = reduceMotion ? 0 : direction;
+  const formatted =
+    currency === "INR"
+      ? `₹${(amount * 100).toLocaleString("en-IN")}`
+      : `$${amount.toLocaleString("en-US")}`;
 
   return (
     <span className="relative inline-flex overflow-hidden">
       <AnimatePresence mode="popLayout" initial={false} custom={offset}>
         <motion.span
-          key={amount}
+          key={`${currency}-${amount}`}
           custom={offset}
           variants={{
             enter: (dir: number) => ({
@@ -318,7 +322,7 @@ function RollingValue({ amount }: { amount: number }) {
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           className="inline-block"
         >
-          ${amount}
+          {formatted}
         </motion.span>
       </AnimatePresence>
     </span>
@@ -391,10 +395,18 @@ const Pricing = (props: PricingProps) => {
   };
 
   const [isYearly, setIsYearly] = useState(true);
+  const [currency, setCurrency] = useState<"INR" | "USD">("USD");
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [showComparison, setShowComparison] = useState(false);
 
   useEffect(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") {
+        setCurrency("INR");
+      }
+    } catch { }
+
     try {
       const saved = localStorage.getItem("arcauth_user") || localStorage.getItem("authx_user");
       if (saved) setCurrentUser(JSON.parse(saved));
@@ -434,12 +446,19 @@ const Pricing = (props: PricingProps) => {
   };
 
   const getDisplayPayAmount = (planId: string) => {
-    const base = getPlanPriceINR(planId, isYearly);
-    if (cardCoupon && cardCoupon.discount_percent && planId !== "launch_3m") {
-      const discounted = Math.round(base * (1 - cardCoupon.discount_percent / 100));
-      return `₹${discounted.toLocaleString("en-IN")}`;
+    const baseINR = getPlanPriceINR(planId, isYearly);
+    const finalINR =
+      cardCoupon && cardCoupon.discount_percent && planId !== "launch_3m"
+        ? Math.round(baseINR * (1 - cardCoupon.discount_percent / 100))
+        : baseINR;
+
+    if (currency === "INR") {
+      return `₹${finalINR.toLocaleString("en-IN")}`;
     }
-    return `₹${base.toLocaleString("en-IN")}`;
+    const usd = finalINR / 100;
+    return Number.isInteger(usd)
+      ? `$${usd.toLocaleString("en-US")}`
+      : `$${usd.toFixed(2)}`;
   };
 
   const handleApplyCouponInCard = async (planId: string) => {
@@ -533,7 +552,7 @@ const Pricing = (props: PricingProps) => {
     if (plan.id === "enterprise") {
       const enterpriseUrl =
         plan.button.url ||
-        "mailto:parthiw710@arcopscloud.in?subject=ArcOps%20Enterprise%20%26%20Custom%20Cloud%20Inquiry";
+        "mailto:support@arcopscloud.in?subject=ArcOps%20Enterprise%20%26%20Custom%20Cloud%20Inquiry";
       return (
         <a href={enterpriseUrl} className="w-full sm:w-auto block no-underline">
           <Button className="w-full sm:w-auto px-7 bg-white hover:bg-zinc-200 text-black font-semibold text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md">
@@ -589,7 +608,7 @@ const Pricing = (props: PricingProps) => {
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  <span>Pay ₹1,900 (3 Months • Zero AutoPay)</span>
+                  <span>Pay {currency === "INR" ? "₹1,900" : "$19"} (3 Months • Zero AutoPay)</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}
@@ -704,7 +723,7 @@ const Pricing = (props: PricingProps) => {
               }}
               className="w-full text-center text-xs text-purple-400 hover:text-purple-300 font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
             >
-              <span>Or get 3 Months for $19 (one-time)</span>
+              <span>Or get 3 Months for {currency === "INR" ? "₹1,900" : "$19"} (one-time)</span>
               <ChevronRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
             </button>
           </div>
@@ -731,7 +750,7 @@ const Pricing = (props: PricingProps) => {
             }}
             className="w-full text-center text-xs text-purple-400 hover:text-purple-300 font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
           >
-            <span>Or get 3 Months for $19 (one-time)</span>
+            <span>Or get 3 Months for {currency === "INR" ? "₹1,900" : "$19"} (one-time)</span>
             <ChevronRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
           </button>
         </div>
@@ -878,13 +897,13 @@ const Pricing = (props: PricingProps) => {
               }}
               className="group mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#101216] border border-zinc-800 hover:border-purple-500/60 text-xs text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm"
             >
-              <span>3 Months Pro for $19 • Zero AutoPay</span>
+              <span>3 Months Pro for {currency === "INR" ? "₹1,900" : "$19"} • Zero AutoPay</span>
               <ChevronRight className="size-3 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
             </button>
           )}
 
-          {/* Controls: Billing Switch */}
-          <div className="flex items-center justify-center mb-10 w-full max-w-2xl">
+          {/* Controls: Billing & Currency Switches */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-10 w-full max-w-2xl">
             <div className="relative inline-flex items-center p-1 rounded-full bg-[#101216] border border-zinc-800 text-sm shadow-sm shrink-0">
               <button
                 onClick={() => setIsYearly(false)}
@@ -910,6 +929,31 @@ const Pricing = (props: PricingProps) => {
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-transparent text-purple-400 border border-purple-500 font-medium ml-1">
                   -20%
                 </span>
+              </button>
+            </div>
+
+            <div className="relative inline-flex items-center p-1 rounded-full bg-[#101216] border border-zinc-800 text-xs font-mono shadow-sm shrink-0">
+              <button
+                onClick={() => setCurrency("INR")}
+                className={cn(
+                  "px-3.5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  currency === "INR"
+                    ? "bg-zinc-800 text-white shadow-sm"
+                    : "text-zinc-400 hover:text-white bg-transparent"
+                )}
+              >
+                INR (₹)
+              </button>
+              <button
+                onClick={() => setCurrency("USD")}
+                className={cn(
+                  "px-3.5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  currency === "USD"
+                    ? "bg-zinc-800 text-white shadow-sm"
+                    : "text-zinc-400 hover:text-white bg-transparent"
+                )}
+              >
+                USD ($)
               </button>
             </div>
           </div>
@@ -966,7 +1010,7 @@ const Pricing = (props: PricingProps) => {
                       <div className="flex items-baseline gap-2 mb-6">
                         <span className="text-[44px] sm:text-5xl font-semibold tracking-tight text-white font-mono leading-none">
                           {numPrice !== null ? (
-                            <RollingValue amount={numPrice} />
+                            <RollingValue amount={numPrice} currency={currency} />
                           ) : (
                             isYearly ? plan.yearlyDisplayPrice : plan.monthlyDisplayPrice
                           )}
@@ -1120,7 +1164,13 @@ const Pricing = (props: PricingProps) => {
                       <div className="px-5 sm:px-6 pb-2">
                         <div className="flex items-baseline gap-1.5 mb-5">
                           <span className="text-4xl font-semibold tracking-tight text-white font-mono">
-                            {addon.price}
+                            {(() => {
+                              const addonUsd = parseNumericPrice(addon.price);
+                              if (currency === "INR" && addonUsd !== null) {
+                                return `₹${(addonUsd * 100).toLocaleString("en-IN")}`;
+                              }
+                              return addon.price;
+                            })()}
                           </span>
                           <span className="text-xs text-zinc-400 font-normal">/ month</span>
                         </div>
