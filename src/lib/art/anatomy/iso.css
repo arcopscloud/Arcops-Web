@@ -1,0 +1,253 @@
+/* Adapted from wheresryan22/anatomy (MIT License) for ArcOps Cloud flat matte dark obsidian + purple */
+.iso {
+  --anatomy-page: #000000;
+  --anatomy-card: #000000;
+  --anatomy-text: #A3A3A3;
+  --anatomy-strong: #F5F5F5;
+  --anatomy-muted: #737373;
+  --anatomy-paper: #000000;
+  --anatomy-face: #161616;
+  --anatomy-top: #222222;
+  --anatomy-shade-0: #0B0B0B;
+  --anatomy-shade-1: #111111;
+  --anatomy-shade-2: #161616;
+  --anatomy-shade-3: #1C1C1C;
+  --anatomy-lit-top: #261b47;
+  --anatomy-lit-shade: #1a1233;
+  --anatomy-hi: #e4e4e7;
+  --anatomy-mid: #737373;
+  --anatomy-lo: #3F3F3F;
+  --anatomy-faint: #2E2E2E;
+  --anatomy-lit: #b28ff7;
+  --anatomy-purple: #7950ee;
+  --anatomy-halo: #060606;
+  --anatomy-dot: #e4e4e7;
+  --anatomy-red: #fb7185;
+  --anatomy-green: #10b981;
+  --anatomy-blue: #7950ee;
+  --anatomy-weight: 0.9px;
+  --anatomy-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --anatomy-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.iso-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iso-svg path,
+.iso-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.iso-fill {
+  fill: var(--anatomy-paper);
+  stroke: none;
+}
+
+.iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso-shade,
+.iso-top {
+  stroke: none;
+}
+
+.iso-shade[data-shade="0"] {
+  fill: var(--anatomy-shade-0);
+}
+
+.iso-shade[data-shade="1"] {
+  fill: var(--anatomy-shade-1);
+}
+
+.iso-shade[data-shade="2"] {
+  fill: var(--anatomy-shade-2);
+}
+
+.iso-shade[data-shade="3"] {
+  fill: var(--anatomy-shade-3);
+}
+
+.iso-top {
+  fill: var(--anatomy-top);
+}
+
+.iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-seamless] > .iso-shade,
+.iso-solid[data-seamless] > .iso-top {
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+
+.iso-solid[data-seamless] > .iso-shade[data-shade="0"] {
+  stroke: var(--anatomy-shade-0);
+}
+.iso-solid[data-seamless] > .iso-shade[data-shade="1"] {
+  stroke: var(--anatomy-shade-1);
+}
+.iso-solid[data-seamless] > .iso-shade[data-shade="2"] {
+  stroke: var(--anatomy-shade-2);
+}
+.iso-solid[data-seamless] > .iso-shade[data-shade="3"] {
+  stroke: var(--anatomy-shade-3);
+}
+.iso-solid[data-seamless] > .iso-top {
+  stroke: var(--anatomy-top);
+}
+.iso-solid[data-seamless][data-lit] > .iso-top {
+  stroke: var(--anatomy-lit-top);
+}
+.iso-solid[data-seamless][data-lit] > .iso-shade {
+  stroke: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-lit);
+}
+
+/* Pure solid matte ground shadow — zero blur, zero translucency */
+.iso-halo {
+  fill: var(--anatomy-halo);
+  stroke: none;
+  transform: translateY(4px);
+}
+
+.iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+.iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+.iso-line[data-tone="lo"] {
+  stroke: var(--anatomy-lo);
+}
+.iso-line[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+.iso-line[data-tone="lit"] {
+  stroke: var(--anatomy-lit);
+  stroke-width: 1.25px;
+}
+.iso-line[data-tone="red"] {
+  stroke: var(--anatomy-red);
+}
+.iso-line[data-tone="green"] {
+  stroke: var(--anatomy-green);
+}
+.iso-line[data-tone="blue"] {
+  stroke: var(--anatomy-purple);
+  stroke-width: 1.15px;
+}
+
+.iso-wire-end {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+.iso-wire[data-tone="hi"] .iso-wire-end {
+  stroke: var(--anatomy-hi);
+}
+.iso-wire[data-tone="mid"] .iso-wire-end {
+  stroke: var(--anatomy-mid);
+}
+.iso-wire[data-tone="faint"] .iso-wire-end {
+  stroke: var(--anatomy-faint);
+}
+.iso-wire[data-tone="lit"] .iso-wire-end {
+  fill: var(--anatomy-purple);
+  stroke: var(--anatomy-lit);
+}
+.iso-wire[data-tone="blue"] .iso-wire-end {
+  fill: var(--anatomy-purple);
+  stroke: var(--anatomy-lit);
+}
+
+.iso-dots circle {
+  fill: var(--anatomy-lo);
+  stroke: none;
+}
+.iso-dots[data-tone="hi"] circle {
+  fill: var(--anatomy-hi);
+}
+.iso-dots[data-tone="mid"] circle {
+  fill: var(--anatomy-mid);
+}
+.iso-dots[data-tone="lo"] circle {
+  fill: var(--anatomy-lo);
+}
+.iso-dots[data-tone="faint"] circle {
+  fill: var(--anatomy-faint);
+}
+
+.iso-face-text {
+  fill: var(--anatomy-mid);
+  font-family: var(--anatomy-mono);
+  letter-spacing: 0.06em;
+}
+.iso-face-text[data-tone="hi"] {
+  fill: var(--anatomy-strong);
+}
+.iso-face-text[data-tone="lo"] {
+  fill: var(--anatomy-lo);
+}
+.iso-face-text[data-tone="faint"] {
+  fill: var(--anatomy-faint);
+}
+
+/* Custom ArcOps accent surfaces inside anatomy drawings */
+.iso-purple-core .iso-top {
+  fill: #2c1e57;
+}
+.iso-purple-core .iso-shade[data-shade="0"] {
+  fill: #140e29;
+}
+.iso-purple-core .iso-shade[data-shade="1"] {
+  fill: #191233;
+}
+.iso-purple-core .iso-shade[data-shade="2"] {
+  fill: #1f1640;
+}
+.iso-purple-core .iso-shade[data-shade="3"] {
+  fill: #261b4d;
+}
+.iso-purple-core > .iso-edge {
+  stroke: #b28ff7;
+}
+
+.iso-wall-core .iso-top {
+  fill: #352369;
+}
+.iso-wall-core .iso-shade[data-shade="0"] {
+  fill: #191033;
+}
+.iso-wall-core .iso-shade[data-shade="1"] {
+  fill: #201542;
+}
+.iso-wall-core .iso-shade[data-shade="2"] {
+  fill: #271a52;
+}
+.iso-wall-core .iso-shade[data-shade="3"] {
+  fill: #2f1f60;
+}
+.iso-wall-core > .iso-edge {
+  stroke: #7950ee;
+}

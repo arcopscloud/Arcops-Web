@@ -1,0 +1,1152 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  Check,
+  FolderArchive,
+  Globe,
+  KeyRound,
+  Lock,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
+import {
+  SiAstro,
+  SiCursor,
+  SiGithub,
+  SiJavascript,
+  SiReact,
+  SiSvelte,
+  SiVite,
+} from "react-icons/si";
+import { AnimatedBackground } from "@/components/motion-primitives/animated-background";
+import { ScreenPin } from "@/lib/art/anatomy/draw";
+import { inkDoubleRibbon } from "@/lib/art/line-art/paths";
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+
+type OriginMode = "zip" | "github";
+export type GateStageId = "preview" | "swap" | "live";
+
+const FRAMEWORKS = [
+  { name: "JavaScript", y: 48, Icon: SiJavascript, color: "#F7DF1E" },
+  { name: "React", y: 104, Icon: SiReact },
+  { name: "Vite", y: 160, Icon: SiVite },
+  { name: "Astro", y: 216, Icon: SiAstro },
+  { name: "Svelte", y: 272, Icon: SiSvelte },
+] as const;
+
+/* ============================================================================
+ * 1. HERO ART: PURE FLAT 2D DEPLOYMENT RUNWAY
+ *    ZIP upload / Connected GitHub -> Auto key-swap -> Live HTTPS -> Frameworks
+ * ============================================================================ */
+export function FrontedgeMeridianHero() {
+  const reduceMotion = Boolean(useReducedMotion());
+  const [origin, setOrigin] = useState<OriginMode>("zip");
+  const isZip = origin === "zip";
+
+  const ribbons = useMemo(() => {
+    const zipIn = inkDoubleRibbon(
+      [
+        [204, 96],
+        [262, 118],
+        [312, 146],
+      ],
+      6.4,
+      1.25,
+      [0.35, 0.8],
+      18,
+    );
+    const gitIn = inkDoubleRibbon(
+      [
+        [204, 224],
+        [262, 202],
+        [312, 174],
+      ],
+      6.4,
+      1.25,
+      [0.35, 0.8],
+      18,
+    );
+    const swapToLive = inkDoubleRibbon(
+      [
+        [488, 160],
+        [534, 160],
+        [576, 160],
+      ],
+      6.6,
+      1.25,
+      [0.35, 0.8],
+      16,
+    );
+    const liveToFw = FRAMEWORKS.map((fw) => ({
+      name: fw.name,
+      rib: inkDoubleRibbon(
+        [
+          [732, 160],
+          [774, (160 + fw.y) * 0.5],
+          [812, fw.y],
+        ],
+        4.6,
+        1.0,
+        [0.3, 0.8],
+        16,
+      ),
+    }));
+
+    return { zipIn, gitIn, swapToLive, liveToFw };
+  }, []);
+
+  return (
+    <div className="w-full space-y-6 select-none">
+      {/* Hairline Origin Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1C1C1C]">
+        <div
+          className="inline-flex items-center gap-6"
+          role="tablist"
+          aria-label="Production deployment source"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isZip}
+            onClick={() => setOrigin("zip")}
+            className={`relative inline-flex items-center gap-2 pb-3 -mb-px text-xs font-medium transition-colors cursor-pointer border-b-2 ${
+              isZip
+                ? "border-[#7950EE] text-[#F5F5F5]"
+                : "border-transparent text-[#737373] hover:text-[#F5F5F5]"
+            }`}
+          >
+            <FolderArchive className="size-3.5" />
+            <span>Direct deploy</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isZip}
+            onClick={() => setOrigin("github")}
+            className={`relative inline-flex items-center gap-2 pb-3 -mb-px text-xs font-medium transition-colors cursor-pointer border-b-2 ${
+              !isZip
+                ? "border-[#7950EE] text-[#F5F5F5]"
+                : "border-transparent text-[#737373] hover:text-[#F5F5F5]"
+            }`}
+          >
+            <SiGithub className="size-3.5" />
+            <span>Connected GitHub</span>
+          </button>
+        </div>
+
+        <div className="inline-flex flex-wrap items-center gap-2 pb-3 text-xs text-[#A3A3A3]">
+          <span className="font-mono text-[#F5F5F5]">
+            {isZip
+              ? "https://app-a8f2.arcopscloud.tech"
+              : "https://app.yourdomain.com"}
+          </span>
+          <span className="text-[#404040]">&middot;</span>
+          <span className="text-[#737373]">
+            Direct prod deploy, server shifts access to prod
+          </span>
+        </div>
+      </div>
+
+      {/* Crisp Flat 2D Runway */}
+      <div className="w-full overflow-x-auto">
+        <svg
+          viewBox="0 0 960 320"
+          className="w-full h-auto block min-w-[660px]"
+          role="img"
+          aria-label="Flat 2D Frontedge runway showing Direct deploy or Connected GitHub flowing through automatic server production shift to Live HTTPS and JavaScript, React, Vite, Astro, and Svelte"
+        >
+          {/* Intake Ribbons */}
+          {(isZip
+            ? [
+                { id: "github", rib: ribbons.gitIn, active: false },
+                { id: "zip", rib: ribbons.zipIn, active: true },
+              ]
+            : [
+                { id: "zip", rib: ribbons.zipIn, active: false },
+                { id: "github", rib: ribbons.gitIn, active: true },
+              ]
+          ).map(({ id, rib, active }) => (
+            <g key={`in-${id}`}>
+              <path
+                d={rib.body}
+                fill={active ? "#161616" : "#111111"}
+              />
+              <path
+                d={rib.leftStroke}
+                fill="none"
+                stroke={active ? "#7950EE" : "#2D2D2D"}
+                strokeWidth={active ? 1.25 : 0.9}
+                strokeLinecap="round"
+              />
+              <path
+                d={rib.rightStroke}
+                fill="none"
+                stroke={active ? "#7950EE" : "#262626"}
+                strokeWidth={active ? 1.25 : 0.9}
+                strokeLinecap="round"
+              />
+              {active &&
+                (reduceMotion ? (
+                  <path
+                    d={rib.centerLine}
+                    fill="none"
+                    stroke="#F5F5F5"
+                    strokeWidth={1.2}
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <motion.path
+                    key={`in-trace-${origin}`}
+                    d={rib.centerLine}
+                    fill="none"
+                    stroke="#F5F5F5"
+                    strokeWidth={1.2}
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0.05 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                  />
+                ))}
+            </g>
+          ))}
+
+          {/* Auto Key-Swap -> Live HTTPS Ribbon */}
+          <path d={ribbons.swapToLive.body} fill="#161616" />
+          <path
+            d={ribbons.swapToLive.leftStroke}
+            fill="none"
+            stroke="#7950EE"
+            strokeWidth={1.25}
+            strokeLinecap="round"
+          />
+          <path
+            d={ribbons.swapToLive.rightStroke}
+            fill="none"
+            stroke="#7950EE"
+            strokeWidth={1.25}
+            strokeLinecap="round"
+          />
+          {reduceMotion ? (
+            <path
+              d={ribbons.swapToLive.centerLine}
+              fill="none"
+              stroke="#F5F5F5"
+              strokeWidth={1.2}
+              strokeLinecap="round"
+            />
+          ) : (
+            <motion.path
+              key={`mid-trace-${origin}`}
+              d={ribbons.swapToLive.centerLine}
+              fill="none"
+              stroke="#F5F5F5"
+              strokeWidth={1.2}
+              strokeLinecap="round"
+              initial={{ pathLength: 0.05 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.45, delay: 0.14, ease: SMOOTH_EASE }}
+            />
+          )}
+
+          {/* Live HTTPS -> 5 Frameworks Ribbons */}
+          {ribbons.liveToFw.map((item) => (
+            <g key={`fw-rib-${item.name}`}>
+              <path d={item.rib.body} fill="#0A0A0A" />
+              <path
+                d={item.rib.leftStroke}
+                fill="none"
+                stroke="#2E2E2E"
+                strokeWidth={1}
+                strokeLinecap="round"
+              />
+              <path
+                d={item.rib.rightStroke}
+                fill="none"
+                stroke="#262626"
+                strokeWidth={1}
+                strokeLinecap="round"
+              />
+            </g>
+          ))}
+
+          {/* Left Card 1: Direct deploy */}
+          <g
+            onClick={() => setOrigin("zip")}
+            role="button"
+            tabIndex={0}
+            aria-pressed={isZip}
+            aria-label="Select Direct deploy"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOrigin("zip");
+              }
+            }}
+            style={{ cursor: "pointer" }}
+          >
+            <rect
+              x={22}
+              y={54}
+              width={182}
+              height={84}
+              rx={12}
+              fill={isZip ? "#161616" : "#111111"}
+              stroke={isZip ? "#525252" : "#262626"}
+              strokeWidth={isZip ? 1.25 : 1}
+            />
+            <g
+              transform="translate(40, 86)"
+              style={{ color: isZip ? "#F5F5F5" : "#A3A3A3" }}
+            >
+              <FolderArchive size={20} strokeWidth={1.75} />
+            </g>
+            <text
+              x={72}
+              y={93}
+              fontSize={13}
+              fontWeight={500}
+              fill={isZip ? "#F5F5F5" : "#A3A3A3"}
+              style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+            >
+              Direct deploy
+            </text>
+            <text
+              x={72}
+              y={112}
+              fontSize={10.5}
+              fill="#737373"
+              style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+            >
+              Sandbox key
+            </text>
+          </g>
+
+          {/* Left Card 2: Connected GitHub */}
+          <g
+            onClick={() => setOrigin("github")}
+            role="button"
+            tabIndex={0}
+            aria-pressed={!isZip}
+            aria-label="Select Connected GitHub"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOrigin("github");
+              }
+            }}
+            style={{ cursor: "pointer" }}
+          >
+            <rect
+              x={22}
+              y={182}
+              width={182}
+              height={84}
+              rx={12}
+              fill={!isZip ? "#161616" : "#111111"}
+              stroke={!isZip ? "#525252" : "#262626"}
+              strokeWidth={!isZip ? 1.25 : 1}
+            />
+            <g
+              transform="translate(40, 214)"
+              style={{ color: !isZip ? "#F5F5F5" : "#A3A3A3" }}
+            >
+              <SiGithub size={20} />
+            </g>
+            <text
+              x={72}
+              y={221}
+              fontSize={13}
+              fontWeight={500}
+              fill={!isZip ? "#F5F5F5" : "#A3A3A3"}
+              style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+            >
+              Connected GitHub
+            </text>
+            <text
+              x={72}
+              y={240}
+              fontSize={10.5}
+              fill="#737373"
+              style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+            >
+              Existing repo
+            </text>
+          </g>
+
+          {/* Center-Left Card: Build & Auto Key-Swap */}
+          <rect
+            x={312}
+            y={104}
+            width={176}
+            height={112}
+            rx={12}
+            fill="#161616"
+            stroke="#525252"
+            strokeWidth={1.25}
+          />
+          <g transform="translate(389, 124)" style={{ color: "#D4D4D4" }}>
+            <KeyRound size={22} strokeWidth={1.75} />
+          </g>
+          <text
+            x={400}
+            y={170}
+            textAnchor="middle"
+            fontSize={13}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Prod shift
+          </text>
+          <text
+            x={400}
+            y={192}
+            textAnchor="middle"
+            fontSize={10.5}
+            fill="#A3A3A3"
+            style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+          >
+            Sandbox → Prod
+          </text>
+
+          {/* Center-Right Card: Live Global HTTPS */}
+          <rect
+            x={576}
+            y={104}
+            width={156}
+            height={112}
+            rx={12}
+            fill="#161616"
+            stroke="#525252"
+            strokeWidth={1.25}
+          />
+          <g transform="translate(643, 124)" style={{ color: "#F5F5F5" }}>
+            <Globe size={22} strokeWidth={1.75} />
+          </g>
+          <text
+            x={654}
+            y={170}
+            textAnchor="middle"
+            fontSize={13}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Live HTTPS
+          </text>
+          <text
+            x={654}
+            y={192}
+            textAnchor="middle"
+            fontSize={10.5}
+            fill="#A3A3A3"
+            style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+          >
+            Auto SSL
+          </text>
+
+          {/* Far Right: 5 Upright Framework Pins */}
+          {FRAMEWORKS.map((fw) => {
+            const Icon = fw.Icon;
+            const color = "color" in fw ? fw.color : undefined;
+            return (
+              <g key={fw.name}>
+                <ScreenPin
+                  at={[830, fw.y]}
+                  lift={0}
+                  size={34}
+                  iconSize={16}
+                  active={false}
+                >
+                  <Icon size={16} style={color ? { color } : undefined} />
+                </ScreenPin>
+                <text
+                  x={858}
+                  y={fw.y + 4}
+                  fontSize={12}
+                  fontWeight={500}
+                  fill="#A3A3A3"
+                  style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+                >
+                  {fw.name}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 2. PURE FLAT 2D AUTOMATIC KEY SWAP & SECRET SCRUBBING GATE
+ * ============================================================================ */
+export function FrontedgeXRayBladeSculpture({
+  stage,
+}: {
+  stage: GateStageId;
+}) {
+  const reduceMotion = Boolean(useReducedMotion());
+  const isPreview = stage === "preview";
+  const isSwap = stage === "swap";
+  const isLive = stage === "live";
+
+  const ribbons = useMemo(() => {
+    const left = inkDoubleRibbon(
+      [
+        [182, 155],
+        [212, 155],
+        [242, 155],
+      ],
+      6,
+      1.2,
+      [0.3, 0.75],
+      16,
+    );
+    const toBlock = inkDoubleRibbon(
+      [
+        [398, 126],
+        [426, 94],
+        [454, 84],
+      ],
+      5.4,
+      1.1,
+      [0.3, 0.8],
+      16,
+    );
+    const toLive = inkDoubleRibbon(
+      [
+        [398, 184],
+        [426, 212],
+        [454, 222],
+      ],
+      6,
+      1.25,
+      [0.3, 0.8],
+      16,
+    );
+    return { left, toBlock, toLive };
+  }, []);
+
+  return (
+    <div className="w-full select-none bg-[#000000]">
+      <svg
+        viewBox="0 0 640 310"
+        className="w-full h-auto block"
+        role="img"
+        aria-label="Flat 2D three-stage security gate: Agent Direct deploy or GitHub deploy enters, server shifts sandbox access to production and scrubs private keys, and clean live production ships over HTTPS"
+      >
+        {/* Sandbox -> Gate Ribbon */}
+        <path d={ribbons.left.body} fill="#161616" />
+        <path
+          d={ribbons.left.leftStroke}
+          fill="none"
+          stroke="#7950EE"
+          strokeWidth={1.25}
+          strokeLinecap="round"
+        />
+        <path
+          d={ribbons.left.rightStroke}
+          fill="none"
+          stroke="#7950EE"
+          strokeWidth={1.25}
+          strokeLinecap="round"
+        />
+
+        {/* Gate -> Blocked Ribbon */}
+        <path
+          d={ribbons.toBlock.body}
+          fill={isSwap ? "#1D1216" : "#111111"}
+        />
+        <path
+          d={ribbons.toBlock.leftStroke}
+          fill="none"
+          stroke={isSwap ? "#FB7185" : "#2D2D2D"}
+          strokeWidth={isSwap ? 1.25 : 0.9}
+          strokeLinecap="round"
+        />
+        <path
+          d={ribbons.toBlock.rightStroke}
+          fill="none"
+          stroke={isSwap ? "#FB7185" : "#262626"}
+          strokeWidth={isSwap ? 1.25 : 0.9}
+          strokeLinecap="round"
+        />
+
+        {/* Gate -> Live Prod Ribbon */}
+        <path
+          d={ribbons.toLive.body}
+          fill={isLive ? "#161616" : "#111111"}
+        />
+        <path
+          d={ribbons.toLive.leftStroke}
+          fill="none"
+          stroke={isLive ? "#7950EE" : "#2D2D2D"}
+          strokeWidth={isLive ? 1.25 : 0.9}
+          strokeLinecap="round"
+        />
+        <path
+          d={ribbons.toLive.rightStroke}
+          fill="none"
+          stroke={isLive ? "#7950EE" : "#262626"}
+          strokeWidth={isLive ? 1.25 : 0.9}
+          strokeLinecap="round"
+        />
+        {isLive &&
+          (reduceMotion ? (
+            <path
+              d={ribbons.toLive.centerLine}
+              fill="none"
+              stroke="#F5F5F5"
+              strokeWidth={1.2}
+              strokeLinecap="round"
+            />
+          ) : (
+            <motion.path
+              key={`live-trace-${stage}`}
+              d={ribbons.toLive.centerLine}
+              fill="none"
+              stroke="#F5F5F5"
+              strokeWidth={1.2}
+              strokeLinecap="round"
+              initial={{ pathLength: 0.05 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+            />
+          ))}
+
+        {/* Stage 01: Agent deploy */}
+        <rect
+          x={24}
+          y={104}
+          width={158}
+          height={102}
+          rx={12}
+          fill={isPreview ? "#161616" : "#111111"}
+          stroke={isPreview ? "#525252" : "#262626"}
+          strokeWidth={isPreview ? 1.25 : 1}
+        />
+        <g
+          transform="translate(93, 122)"
+          style={{ color: isPreview ? "#F5F5F5" : "#A3A3A3" }}
+        >
+          <FolderArchive size={20} strokeWidth={1.75} />
+        </g>
+        <text
+          x={103}
+          y={166}
+          textAnchor="middle"
+          fontSize={12.5}
+          fontWeight={500}
+          fill="#F5F5F5"
+          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        >
+          Agent deploy
+        </text>
+        <text
+          x={103}
+          y={186}
+          textAnchor="middle"
+          fontSize={10.5}
+          fill="#A3A3A3"
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          sbx_...
+        </text>
+
+        {/* Stage 02: Center Key-Swap & Scrub Gate */}
+        <rect
+          x={242}
+          y={72}
+          width={156}
+          height={166}
+          rx={14}
+          fill={isSwap ? "#161616" : "#111111"}
+          stroke={isSwap ? "#525252" : "#2E2E2E"}
+          strokeWidth={isSwap ? 1.3 : 1}
+        />
+        <g
+          transform="translate(309, 102)"
+          style={{ color: isSwap ? "#F5F5F5" : "#D4D4D4" }}
+        >
+          <KeyRound size={22} strokeWidth={1.75} />
+        </g>
+        <text
+          x={320}
+          y={150}
+          textAnchor="middle"
+          fontSize={13}
+          fontWeight={500}
+          fill="#F5F5F5"
+          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        >
+          Shift &amp; scrub
+        </text>
+        <text
+          x={320}
+          y={174}
+          textAnchor="middle"
+          fontSize={10.5}
+          fill="#A3A3A3"
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          Sandbox → Prod
+        </text>
+        <text
+          x={320}
+          y={196}
+          textAnchor="middle"
+          fontSize={10.5}
+          fill="#737373"
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          Strip secrets
+        </text>
+
+        {/* Blocked Tray: .env & Server Files */}
+        <rect
+          x={454}
+          y={40}
+          width={162}
+          height={88}
+          rx={12}
+          fill={isSwap ? "#1D1216" : "#111111"}
+          stroke={isSwap ? "#FB7185" : "#262626"}
+          strokeWidth={isSwap ? 1.25 : 1}
+        />
+        <g
+          transform="translate(472, 74)"
+          style={{ color: isSwap ? "#FB7185" : "#737373" }}
+        >
+          <ShieldAlert size={18} strokeWidth={1.75} />
+        </g>
+        <text
+          x={500}
+          y={80}
+          fontSize={12}
+          fontWeight={500}
+          fill={isSwap ? "#F5F5F5" : "#A3A3A3"}
+          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        >
+          Secrets blocked
+        </text>
+        <text
+          x={500}
+          y={99}
+          fontSize={10.5}
+          fill={isSwap ? "#FB7185" : "#737373"}
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          sbx_ · admin_ · server
+        </text>
+
+        {/* Stage 03: Live in prod */}
+        <rect
+          x={454}
+          y={172}
+          width={162}
+          height={98}
+          rx={12}
+          fill={isLive ? "#161616" : "#111111"}
+          stroke={isLive ? "#525252" : "#262626"}
+          strokeWidth={isLive ? 1.25 : 1}
+        />
+        <g
+          transform="translate(472, 208)"
+          style={{ color: isLive ? "#F5F5F5" : "#A3A3A3" }}
+        >
+          <Globe size={20} strokeWidth={1.75} />
+        </g>
+        <text
+          x={502}
+          y={216}
+          fontSize={12.5}
+          fontWeight={500}
+          fill="#F5F5F5"
+          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        >
+          Live in prod
+        </text>
+        <text
+          x={502}
+          y={236}
+          fontSize={10.5}
+          fill={isLive ? "#10B981" : "#737373"}
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          Zero code edits
+        </text>
+      </svg>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 3. VISUAL DEPLOY PIPELINE & MINI BROWSER CONSOLE
+ * ============================================================================ */
+const PIPELINE_STEPS = [
+  {
+    id: 0,
+    title: "Bundle received",
+    badge: "0.4s",
+    detail: "Direct deploy bundle or connected GitHub commit",
+    chips: ["dist/index.html", "assets/app.js"],
+    Icon: FolderArchive,
+  },
+  {
+    id: 1,
+    title: "Private keys scrubbed",
+    badge: "Sanitized",
+    detail: "Hardcoded private keys replaced and backend servers blocked before publish",
+    chips: ["sbx_ / admin_ keys", "server daemons"],
+    blocked: true,
+    Icon: ShieldCheck,
+  },
+  {
+    id: 2,
+    title: "Access shifted to production",
+    badge: "Server",
+    detail: "Deployed app runs on prod while agent stays in sandbox",
+    chips: ["Sandbox → Production"],
+    Icon: RefreshCw,
+  },
+  {
+    id: 3,
+    title: "Live globally over HTTPS",
+    badge: "Live",
+    detail: "Instant TLS on app.yourdomain.com",
+    chips: ["https://app.yourdomain.com"],
+    live: true,
+    Icon: Globe,
+  },
+] as const;
+
+export function FrontedgeDeploymentViewer() {
+  const reducedMotion = Boolean(useReducedMotion());
+  const [view, setView] = useState<"pipeline" | "split">("pipeline");
+  const [activeStep, setActiveStep] = useState<number>(3);
+
+  return (
+    <div className="rounded-xl border border-[#262626] bg-[#000000] overflow-hidden">
+      {/* Window Header Chrome */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#222222] bg-[#0A0A0A]">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-[#2E2E2E]" />
+            <span className="size-2.5 rounded-full bg-[#2E2E2E]" />
+            <span className="size-2.5 rounded-full bg-[#2E2E2E]" />
+          </div>
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#A3A3A3] truncate">
+            <Lock className="size-3 text-[#10B981] shrink-0" aria-hidden="true" />
+            <span className="text-[#F5F5F5] truncate">app.yourdomain.com</span>
+            <span className="size-1.5 rounded-full bg-[#10B981] shrink-0" />
+          </div>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Deployment visual mode"
+          className="inline-flex items-center rounded-lg border border-[#262626] bg-[#000000] p-1 self-start sm:self-auto"
+        >
+          <AnimatedBackground
+            defaultValue={view}
+            onValueChange={(id) => {
+              if (id === "pipeline" || id === "split") setView(id);
+            }}
+            className="rounded-md bg-[#1C1C1C] border border-[#2E2E2E]"
+            transition={{
+              type: "spring",
+              bounce: 0.15,
+              duration: reducedMotion ? 0 : 0.28,
+            }}
+          >
+            <button
+              type="button"
+              role="tab"
+              data-id="pipeline"
+              aria-selected={view === "pipeline"}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                view === "pipeline"
+                  ? "text-[#F5F5F5]"
+                  : "text-[#737373] hover:text-[#A3A3A3]"
+              }`}
+            >
+              Deploy pipeline
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-id="split"
+              aria-selected={view === "split"}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                view === "split"
+                  ? "text-[#F5F5F5]"
+                  : "text-[#737373] hover:text-[#A3A3A3]"
+              }`}
+            >
+              Sandbox vs Prod
+            </button>
+          </AnimatedBackground>
+        </div>
+      </div>
+
+      {/* Visual Interior */}
+      {view === "pipeline" ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#222222]">
+          {/* Left: Interactive Visual Step Timeline */}
+          <div className="lg:col-span-6 p-5 sm:p-6 space-y-2">
+            {PIPELINE_STEPS.map((step, idx) => {
+              const Icon = step.Icon;
+              const isSelected = activeStep === idx;
+              const isDone = idx <= activeStep;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => setActiveStep(idx)}
+                  className={`w-full text-left flex items-start gap-3.5 p-3 rounded-lg border transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-[#161616] border-[#2E2E2E]"
+                      : "bg-transparent border-transparent hover:bg-[#0A0A0A]"
+                  }`}
+                >
+                  <div className="flex flex-col items-center pt-0.5 shrink-0">
+                    <span
+                      className={`size-7 rounded-md border flex items-center justify-center transition-colors ${
+                        isSelected
+                          ? "bg-[#181818] border-[#7950EE] text-[#F5F5F5]"
+                          : isDone
+                            ? "bg-[#161616] border-[#2E2E2E] text-[#D4D4D4]"
+                            : "bg-[#000000] border-[#222222] text-[#737373]"
+                      }`}
+                    >
+                      <Icon className="size-3.5" aria-hidden="true" />
+                    </span>
+                    {idx < PIPELINE_STEPS.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className={`w-px h-5 mt-1.5 ${
+                          idx < activeStep ? "bg-[#7950EE]" : "bg-[#262626]"
+                        }`}
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-sm font-medium ${
+                          isDone ? "text-[#F5F5F5]" : "text-[#A3A3A3]"
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                      <span
+                        className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                          "live" in step && step.live && isDone
+                            ? "border-[#143629] bg-[#0D2119] text-[#6EE7B7]"
+                            : "blocked" in step && step.blocked && isDone
+                              ? "border-[#3B1D24] bg-[#211115] text-[#FDA4AF]"
+                              : "border-[#262626] bg-[#0A0A0A] text-[#A3A3A3]"
+                        }`}
+                      >
+                        {step.badge}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {step.chips.map((chip) => (
+                        <span
+                          key={chip}
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                            "blocked" in step && step.blocked
+                              ? "border-[#2D1A20] bg-[#170F12] text-[#A3A3A3] line-through"
+                              : "border-[#222222] bg-[#000000] text-[#A3A3A3]"
+                          }`}
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Visual Mini Browser & Live Deployment Canvas */}
+          <div className="lg:col-span-6 p-5 sm:p-6 bg-[#000000] flex flex-col justify-between gap-5">
+            {/* Mini App Frame */}
+            <div className="rounded-lg border border-[#262626] bg-[#000000] overflow-hidden">
+              {/* Mini Browser Top Bar */}
+              <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#222222] bg-[#161616]">
+                <div className="flex items-center gap-2">
+                  <span className="size-2 rounded-full bg-[#10B981]" />
+                  <span className="text-[11px] font-mono text-[#D4D4D4]">
+                    {activeStep >= 3
+                      ? "https://app.yourdomain.com"
+                      : "Deploying build..."}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-[#737373]">
+                  {activeStep >= 2 ? "Production" : "Sandbox bundle"}
+                </span>
+              </div>
+
+              {/* Clean Geometric UI Preview of Deployed App */}
+              <div className="p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="size-5 rounded bg-[#222222] border border-[#2E2E2E]" />
+                    <span className="h-2.5 w-20 rounded bg-[#272727]" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-10 rounded bg-[#222222]" />
+                    <span className="h-5 w-14 rounded bg-[#7950EE]" />
+                  </div>
+                </div>
+
+                {/* Mini Metric Tiles */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  {[
+                    { label: "Database", value: activeStep >= 2 ? "Prod DB" : "Sandbox" },
+                    { label: "Storage", value: activeStep >= 2 ? "Prod files" : "Sandbox" },
+                    { label: "Auth", value: activeStep >= 2 ? "Live OTP" : "Test" },
+                  ].map((tile) => (
+                    <div
+                      key={tile.label}
+                      className="rounded-md border border-[#222222] bg-[#0A0A0A] p-2.5 space-y-1"
+                    >
+                      <div className="text-[10px] text-[#737373]">
+                        {tile.label}
+                      </div>
+                      <div className="text-xs font-medium text-[#F5F5F5]">
+                        {tile.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Minimal Chart Bars inside Mini Browser */}
+                <div className="rounded-md border border-[#222222] bg-[#0A0A0A] p-3">
+                  <div className="flex items-end gap-2 h-16">
+                    {[38, 52, 44, 68, 60, 82, 74, 92].map((h, idx) => (
+                      <motion.div
+                        key={idx}
+                        className={`flex-1 rounded-t-sm ${
+                          idx === 7 && activeStep >= 3
+                            ? "bg-[#7950EE]"
+                            : "bg-[#262626]"
+                        }`}
+                        initial={reducedMotion ? false : { height: "20%" }}
+                        animate={{ height: `${activeStep >= 2 ? h : Math.round(h * 0.6)}%` }}
+                        transition={{
+                          duration: reducedMotion ? 0 : 0.35,
+                          ease: SMOOTH_EASE,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quiet Bottom Status Strip */}
+            <div className="flex items-center justify-between gap-3 pt-1 text-xs">
+              <span className="inline-flex items-center gap-2 text-[#A3A3A3]">
+                <Check className="size-3.5 text-[#10B981]" aria-hidden="true" />
+                <span>AI agent stays inside Sandbox</span>
+              </span>
+              <span className="font-mono text-[#737373]">
+                Step {activeStep + 1} / 4
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* View 2: Visual Side-by-Side Comparison (Agent Sandbox vs Live Prod) */
+        <div className="p-5 sm:p-6 bg-[#000000]">
+          <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+            {/* Left Visual Card: Agent Workspace */}
+            <div className="md:col-span-5 rounded-lg border border-[#262626] bg-[#0A0A0A] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
+                  <SiCursor className="size-3.5 text-[#A3A3A3]" aria-hidden="true" />
+                  <span>AI Agent Workspace</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#A3A3A3] px-2 py-0.5 rounded border border-[#262626] bg-[#000000]">
+                  Sandbox only
+                </span>
+              </div>
+
+              <div className="rounded-md border border-[#222222] bg-[#000000] p-3.5 font-mono text-[11px] space-y-2 text-[#A3A3A3]">
+                <div className="flex items-center gap-2 text-[#D4D4D4]">
+                  <Terminal className="size-3 text-[#737373]" aria-hidden="true" />
+                  <span>arcops deploy ./dist</span>
+                </div>
+                <div className="text-[#737373]">→ Uploading bundle...</div>
+                <div className="text-[#6EE7B7]">✓ Deployed to app.yourdomain.com</div>
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-[#737373]">
+                <span>Production credentials</span>
+                <span className="font-mono text-[#D4D4D4]">Never exposed</span>
+              </div>
+            </div>
+
+            {/* Center Visual Connector */}
+            <div className="md:col-span-1 flex flex-col items-center justify-center gap-1.5 py-2">
+              <span className="size-9 rounded-full border border-[#7950EE] bg-[#161616] flex items-center justify-center text-[#F5F5F5]">
+                <ArrowRight className="size-4 rotate-90 md:rotate-0" aria-hidden="true" />
+              </span>
+              <span className="text-[10px] font-mono text-[#737373] text-center">
+                Server shift
+              </span>
+            </div>
+
+            {/* Right Visual Card: Live Production */}
+            <div className="md:col-span-5 rounded-lg border border-[#2A2A2A] bg-[#0A0A0A] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
+                  <Globe className="size-3.5 text-[#10B981]" aria-hidden="true" />
+                  <span>Live Production</span>
+                </div>
+                <span className="text-[11px] font-mono text-[#6EE7B7] px-2 py-0.5 rounded border border-[#143629] bg-[#0D2119]">
+                  HTTPS Live
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-md border border-[#222222] bg-[#000000] p-3 space-y-1">
+                  <div className="text-[10px] text-[#737373]">Domain</div>
+                  <div className="text-xs font-mono text-[#F5F5F5] truncate">
+                    app.yourdomain.com
+                  </div>
+                </div>
+                <div className="rounded-md border border-[#222222] bg-[#000000] p-3 space-y-1">
+                  <div className="text-[10px] text-[#737373]">Backend</div>
+                  <div className="text-xs font-mono text-[#F5F5F5]">
+                    Production DB &amp; Files
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-[#737373]">
+                <span>Secrets scrubbed</span>
+                <span className="font-mono text-[#6EE7B7]">.env blocked</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

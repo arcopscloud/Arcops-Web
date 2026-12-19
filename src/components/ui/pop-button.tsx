@@ -14,7 +14,7 @@ export function PopButton({ className, children = "Learn More", variant = "purpl
     "text-white bg-[#7950ee] hover:bg-[#6940de] active:bg-[#5a35c8] border border-[#9d7cf4]/30 px-5 py-2.5 text-sm";
 
   const darkStyles =
-    "text-zinc-100 bg-[#0c0c10] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 px-5 py-2.5 text-sm";
+    "text-zinc-100 bg-[#0B0B0B] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 px-5 py-2.5 text-sm";
 
   const selectedVariant = variant === "dark" ? darkStyles : purpleStyles;
 

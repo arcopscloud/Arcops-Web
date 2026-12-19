@@ -1,0 +1,542 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  Copy,
+  Download,
+  FileCode2,
+  KeyRound,
+  Loader2,
+  LogIn,
+} from "lucide-react";
+import { arcauth } from "@/lib/arcauth";
+import { buildAgentsMd } from "@/lib/agents-md";
+import { cn } from "@/lib/utils";
+
+type KeyRole = "sbx" | "anon" | "admin";
+type Step = 1 | 2 | 3;
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+
+const ROLE_OPTIONS: {
+  role: KeyRole;
+  label: string;
+  hint: string;
+  defaultName: string;
+}[] = [
+  {
+    role: "sbx",
+    label: "Sandbox",
+    hint: "Recommended for dev & AI agents",
+    defaultName: "Agent Sandbox Key",
+  },
+  {
+    role: "anon",
+    label: "Public (Anon)",
+    hint: "Client-safe live app key",
+    defaultName: "Production Client Key",
+  },
+  {
+    role: "admin",
+    label: "Admin",
+    hint: "Server-only prod control",
+    defaultName: "Production Admin Key",
+  },
+];
+
+function isSessionValid(): boolean {
+  if (typeof window === "undefined") return false;
+  const raw =
+    localStorage.getItem("arcauth_token") ||
+    localStorage.getItem("authx_token");
+  if (!raw) return false;
+  const token = raw.replace(/^Bearer\s+/i, "").trim();
+  const parts = token.split(".");
+  if (parts.length === 3) {
+    try {
+      const payload = JSON.parse(
+        atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
+      );
+      if (payload.exp && Date.now() >= payload.exp * 1000) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+export default function GetStartedPage() {
+  const reduceMotion = Boolean(useReducedMotion());
+  const [authChecked, setAuthChecked] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [step, setStep] = useState<Step>(1);
+
+  const [role, setRole] = useState<KeyRole>("sbx");
+  const [keyName, setKeyName] = useState("Agent Sandbox Key");
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [createdKey, setCreatedKey] = useState<{
+    rawKey: string;
+    role: KeyRole;
+  } | null>(null);
+
+  const [copiedKey, setCopiedKey] = useState(false);
+  const [copiedAgents, setCopiedAgents] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const authed = isSessionValid();
+      setSignedIn(authed);
+      setAuthChecked(true);
+      setStep((prev) => (authed && prev === 1 ? 2 : !authed ? 1 : prev));
+    };
+
+    const id = requestAnimationFrame(sync);
+    window.addEventListener("arcauth_login_success", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("arcauth_login_success", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const agentsMd = useMemo(
+    () =>
+      buildAgentsMd({
+        apiKey: createdKey?.rawKey ?? null,
+        role: createdKey?.role ?? role,
+      }),
+    [createdKey, role],
+  );
+
+  const selectRole = (next: KeyRole) => {
+    setRole(next);
+    const opt = ROLE_OPTIONS.find((o) => o.role === next);
+    if (opt) setKeyName(opt.defaultName);
+    setError(null);
+  };
+
+  const handleCreateKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (creating || !keyName.trim()) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const res = await arcauth.createAPIKey(
+        keyName.trim(),
+        role as unknown as "anon" | "admin",
+      );
+      const rawKey = res.raw_key || res.key;
+      if (!rawKey) {
+        throw new Error("Key created, but secret value was not returned.");
+      }
+      setCreatedKey({
+        rawKey,
+        role: (res.role as KeyRole) ?? role,
+      });
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to create API key. Check your session.",
+      );
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const copyKey = () => {
+    if (!createdKey) return;
+    navigator.clipboard.writeText(createdKey.rawKey);
+    setCopiedKey(true);
+    setTimeout(() => setCopiedKey(false), 1800);
+  };
+
+  const copyAgentsMd = () => {
+    navigator.clipboard.writeText(agentsMd);
+    setCopiedAgents(true);
+    setTimeout(() => setCopiedAgents(false), 1800);
+  };
+
+  const downloadAgentsMd = () => {
+    const blob = new Blob([agentsMd], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "AGENTS.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const stepsMeta: { id: Step; label: string }[] = [
+    { id: 1, label: "Sign in" },
+    { id: 2, label: "Create key" },
+    { id: 3, label: "AGENTS.md" },
+  ];
+
+  return (
+    <div className="min-h-[calc(100vh-140px)] bg-[#000000] text-[#F5F5F5] flex items-center justify-center px-6 py-16">
+      <div className="w-full max-w-lg space-y-6">
+        {/* Compact Animated 3-Step Indicator */}
+        <div className="flex items-center justify-between gap-2">
+          {stepsMeta.map((s, idx) => {
+            const done =
+              (s.id === 1 && signedIn) ||
+              (s.id === 2 && (Boolean(createdKey) || step > 2));
+            const active = step === s.id;
+            const canClick =
+              s.id === 1
+                ? !signedIn
+                : signedIn && (s.id === 2 || s.id === 3);
+
+            return (
+              <React.Fragment key={s.id}>
+                <button
+                  type="button"
+                  disabled={!canClick}
+                  onClick={() => canClick && setStep(s.id)}
+                  className={cn(
+                    "inline-flex items-center gap-2 text-xs font-medium transition-colors",
+                    canClick ? "cursor-pointer" : "cursor-default",
+                    active
+                      ? "text-[#F5F5F5]"
+                      : done
+                        ? "text-[#A3A3A3]"
+                        : "text-[#525252]",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-5 rounded-full border flex items-center justify-center text-[10px] font-mono transition-colors",
+                      done
+                        ? "border-[#2E2E2E] bg-[#141414] text-emerald-400"
+                        : active
+                          ? "border-[#7950EE] bg-[#0A0A0A] text-[#F5F5F5]"
+                          : "border-[#222222] bg-[#000000] text-[#525252]",
+                    )}
+                  >
+                    {done ? <Check className="size-3" /> : s.id}
+                  </span>
+                  <span>{s.label}</span>
+                </button>
+                {idx < stepsMeta.length - 1 && (
+                  <div className="h-px flex-1 bg-[#1C1C1C] overflow-hidden">
+                    <motion.div
+                      className="h-full bg-[#7950EE]"
+                      initial={false}
+                      animate={{
+                        width:
+                          (idx === 0 && signedIn) || (idx === 1 && step === 3)
+                            ? "100%"
+                            : "0%",
+                      }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.35,
+                        ease: SMOOTH_EASE,
+                      }}
+                    />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        {/* Compact Animated Step Card */}
+        <div className="rounded-2xl border border-[#262626] bg-[#000000] p-6 sm:p-7 overflow-hidden">
+          {!authChecked ? (
+            <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#737373]">
+              <Loader2 className="size-4 animate-spin" />
+              <span>Checking workspace session...</span>
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              {step === 1 && (
+                <motion.div
+                  key="step-1"
+                  initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
+                  className="space-y-6"
+                >
+                  <div className="space-y-2">
+                    <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
+                      Sign in to set up your cloud
+                    </h1>
+                    <p className="text-sm text-[#A3A3A3] leading-relaxed">
+                      Sign in first, then create a Sandbox key and grab{" "}
+                      <code className="font-mono text-[#D4D4D4]">AGENTS.md</code>{" "}
+                      in under 30 seconds.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/login?redirect=%2Fget-started"
+                      className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-sm font-medium transition-colors"
+                    >
+                      <LogIn className="size-4" />
+                      <span>Continue to sign in</span>
+                    </Link>
+                    <Link
+                      href="/pricing"
+                      className="inline-flex items-center h-10 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] hover:border-[#404040] text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+                    >
+                      Hobby is $0
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+
+              {step === 2 && (
+                <motion.div
+                  key="step-2"
+                  initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
+                  className="space-y-5"
+                >
+                  <div className="space-y-1.5">
+                    <h1 className="text-xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
+                      Create your Sandbox key
+                    </h1>
+                    <p className="text-xs text-[#A3A3A3] leading-relaxed">
+                      Use Sandbox for all dev and AI agent tasks, or switch to
+                      Public / Admin for direct production work.
+                    </p>
+                  </div>
+
+                  {/* Compact 3-Option Role Selector */}
+                  <div className="grid grid-cols-3 gap-2">
+                    {ROLE_OPTIONS.map((opt) => {
+                      const active = role === opt.role;
+                      return (
+                        <button
+                          key={opt.role}
+                          type="button"
+                          onClick={() => selectRole(opt.role)}
+                          className={cn(
+                            "rounded-xl border p-3 text-left transition-colors cursor-pointer space-y-1",
+                            active
+                              ? "border-[#7950EE] bg-[#0A0A0A]"
+                              : "border-[#222222] bg-[#000000] hover:border-[#3A3A3A]",
+                          )}
+                        >
+                          <div className="text-xs font-semibold text-[#F5F5F5]">
+                            {opt.label}
+                          </div>
+                          <div className="text-[11px] text-[#737373] leading-snug">
+                            {opt.hint}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {createdKey ? (
+                    <div className="space-y-4">
+                      <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[#F5F5F5]">
+                            <Check className="size-3.5 text-emerald-400" />
+                            <span>Key created ({createdKey.role})</span>
+                          </span>
+                          <span className="text-[11px] text-[#737373]">
+                            Shown once
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 rounded-lg border border-[#222222] bg-[#000000] px-3 py-2">
+                          <code className="flex-1 font-mono text-xs text-[#F5F5F5] truncate select-all">
+                            {createdKey.rawKey}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={copyKey}
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-[#F5F5F5] hover:bg-white text-[#000000] text-[11px] font-medium transition-colors cursor-pointer shrink-0"
+                          >
+                            {copiedKey ? (
+                              <>
+                                <Check className="size-3" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="size-3" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => setCreatedKey(null)}
+                          className="text-xs text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                        >
+                          Create another
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          <span>Next: AGENTS.md</span>
+                          <ArrowRight className="size-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleCreateKey} className="space-y-3">
+                      <div className="relative">
+                        <KeyRound className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={keyName}
+                          onChange={(e) => setKeyName(e.target.value)}
+                          placeholder="Key name"
+                          required
+                          className="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#262626] bg-[#0A0A0A] text-sm text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#525252] transition-colors"
+                        />
+                      </div>
+
+                      {error && (
+                        <div className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                          <AlertCircle className="size-3.5 shrink-0 mt-0.5" />
+                          <span>{error}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="text-xs text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                        >
+                          Skip, I already have a key
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={creating || !keyName.trim()}
+                          className="inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-[#F5F5F5] hover:bg-white disabled:opacity-50 text-[#000000] text-sm font-medium transition-colors cursor-pointer"
+                        >
+                          {creating ? (
+                            <>
+                              <Loader2 className="size-4 animate-spin" />
+                              <span>Creating...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Create key</span>
+                              <ArrowRight className="size-4" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </motion.div>
+              )}
+
+              {step === 3 && (
+                <motion.div
+                  key="step-3"
+                  initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
+                  className="space-y-6"
+                >
+                  <div className="space-y-1.5">
+                    <h1 className="text-xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
+                      Add AGENTS.md to your project
+                    </h1>
+                    <p className="text-xs text-[#A3A3A3] leading-relaxed">
+                      Paste or drop this file in your repo root so Cursor,
+                      Claude Code, or Codex knows every ArcOps endpoint and key
+                      rule.
+                    </p>
+                  </div>
+
+                  {/* Clean Compact File Row — NO raw text wall, ONLY Copy & Download */}
+                  <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="size-9 rounded-lg border border-[#262626] bg-[#000000] flex items-center justify-center text-[#D4D4D4] shrink-0">
+                        <FileCode2 className="size-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-[#F5F5F5] font-mono">
+                          AGENTS.md
+                        </div>
+                        <div className="text-[11px] text-[#737373] truncate">
+                          {createdKey
+                            ? `Pre-filled with your ${createdKey.role} key`
+                            : "Gateway, DBMux, BuckStream, ArcAuth & Frontedge"}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={copyAgentsMd}
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        {copiedAgents ? (
+                          <>
+                            <Check className="size-3.5" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={downloadAgentsMd}
+                        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#262626] bg-[#000000] hover:border-[#404040] text-[#D4D4D4] hover:text-[#F5F5F5] text-xs font-medium transition-colors cursor-pointer"
+                      >
+                        <Download className="size-3.5" />
+                        <span>Download</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="text-xs text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                    >
+                      Back to keys
+                    </button>
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] hover:border-[#404040] text-xs font-medium text-[#F5F5F5] transition-colors"
+                    >
+                      <span>Open Dashboard</span>
+                      <ArrowRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -21,13 +21,13 @@ X-Service-Role-Key: arc_secret_...
 
 ## 📦 2. Package Manager Installation & Initialization (All 4 Languages)
 
-### 1. ⚡ TypeScript / JavaScript (`@arcops-cloud/sdk`)
+### 1. ⚡ TypeScript / JavaScript (`arcops`)
 ```bash
-npm install @arcops-cloud/sdk
+npm install arcops
 ```
 
 ```typescript
-import { createClient } from "@arcops-cloud/sdk";
+import { createClient } from "arcops";
 
 export const arcops = createClient({
   gatewayUrl: "http://localhost:8000",
@@ -38,9 +38,9 @@ export const arcops = createClient({
 
 ---
 
-### 2. 🐍 Python (`arcops-cloud`)
+### 2. 🐍 Python (`arcops`)
 ```bash
-pip install arcops-cloud
+pip install arcops
 ```
 
 ```python

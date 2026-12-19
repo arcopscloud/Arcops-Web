@@ -178,7 +178,7 @@ export function SqlDrawer({ isOpen, onClose }: SqlDrawerProps) {
             type="button"
             onClick={onClose}
             title="Close drawer (Esc)"
-            className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-[#24242e] transition-colors cursor-pointer relative z-10"
+            className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-[#262626] transition-colors cursor-pointer relative z-10"
           >
             <X className="size-5" />
           </button>
@@ -191,7 +191,7 @@ export function SqlDrawer({ isOpen, onClose }: SqlDrawerProps) {
             {/* Line Numbers */}
             <div
               ref={lineNumbersRef}
-              className="select-none py-3 pr-3 pl-4 text-right text-[#3e3e4e] overflow-hidden shrink-0 border-r border-[#1a1a22]"
+              className="select-none py-3 pr-3 pl-4 text-right text-[#3E3E3E] overflow-hidden shrink-0 border-r border-[#1C1C1C]"
               style={{ minWidth: "3.2rem" }}
             >
               {lineNums.map((n) => (
@@ -223,7 +223,7 @@ export function SqlDrawer({ isOpen, onClose }: SqlDrawerProps) {
               }}
               spellCheck={false}
               placeholder={PLACEHOLDER}
-              className="flex-1 resize-none bg-transparent text-[#e4e4ed] placeholder-[#383846] focus:outline-none py-3 px-4 caret-purple-400 overflow-auto"
+              className="flex-1 resize-none bg-transparent text-[#e4e4ed] placeholder-[#383838] focus:outline-none py-3 px-4 caret-purple-400 overflow-auto"
               style={{ lineHeight: "22px", fontFamily: "ui-monospace, 'Geist Mono', Consolas, monospace" }}
             />
           </div>
@@ -232,8 +232,8 @@ export function SqlDrawer({ isOpen, onClose }: SqlDrawerProps) {
           <div className="px-5 py-3 border-t border-zinc-800 flex items-center justify-between bg-zinc-950 shrink-0">
             <div className="flex items-center gap-3 text-xs text-zinc-500 font-mono">
               <span>
-                Press <kbd className="px-1 py-0.5 rounded bg-[#202028] text-zinc-400 border border-[#2e2e38] text-[10px]">Ctrl</kbd>{" "}
-                <kbd className="px-1 py-0.5 rounded bg-[#202028] text-zinc-400 border border-[#2e2e38] text-[10px]">↵</kbd> to run
+                Press <kbd className="px-1 py-0.5 rounded bg-[#222222] text-zinc-400 border border-[#2E2E2E] text-[10px]">Ctrl</kbd>{" "}
+                <kbd className="px-1 py-0.5 rounded bg-[#222222] text-zinc-400 border border-[#2E2E2E] text-[10px]">↵</kbd> to run
               </span>
               <span className="text-zinc-600">•</span>
               <span className="flex items-center gap-1 text-emerald-400/80 font-mono text-[11px]">
@@ -306,7 +306,7 @@ export function SqlDrawer({ isOpen, onClose }: SqlDrawerProps) {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1a1a22]">
+                <tbody className="divide-y divide-[#1C1C1C]">
                   {results.map((row, idx) => (
                     <tr key={idx} className="hover:bg-zinc-900 transition-colors">
                       {columns.map((col) => (

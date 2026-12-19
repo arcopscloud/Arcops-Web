@@ -1,18 +1,18 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   BarChart3,
-  Blocks,
-  BookOpen,
-  Briefcase,
   Building2,
   ChevronDown,
   Code2,
   Database,
+  ExternalLink,
   FileText,
-  GraduationCap,
+  FolderKanban,
   HardDrive,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,9 +20,7 @@ import {
   MoveRight,
   Rocket,
   ShieldCheck,
-  Sparkles,
   Table2,
-  Users,
   X,
   Zap,
   type LucideIcon,
@@ -38,6 +36,7 @@ export interface MegaMenuItem {
   icon?: LucideIcon;
   iconClassName?: string;
   badge?: string;
+  external?: boolean;
 }
 
 export interface MegaMenuResourceGroup {
@@ -51,6 +50,7 @@ export interface MegaMenuNavbarProps
   brandHref?: string;
   logo?: React.ReactNode;
   features?: MegaMenuItem[];
+  products?: MegaMenuItem[];
   useCases?: MegaMenuItem[];
   resourceGroups?: MegaMenuResourceGroup[];
   pricingHref?: string;
@@ -59,85 +59,137 @@ export interface MegaMenuNavbarProps
   ctaLabel?: string;
 }
 
-type DesktopMenu = "features" | "use-cases" | "resources" | "profile" | null;
-type MobileSection = "features" | "use-cases" | "resources";
+type DesktopMenu = "products" | "resources" | "profile" | null;
+type MobileSection = "products" | "resources";
 
-const DEFAULT_FEATURES: MegaMenuItem[] = [
-  {
-    title: "ArcAuth",
-    description: "Unified identity, OTP, OAuth & API Key engine",
-    href: "/arcauth",
-    icon: ShieldCheck,
-    iconClassName: "text-purple-400",
-  },
+interface AuthUser {
+  name?: string;
+  email?: string;
+  plan_tier?: number;
+}
+
+const DEFAULT_PRODUCTS: MegaMenuItem[] = [
   {
     title: "DBMux",
-    description: "High-performance database proxy & connection pooling",
+    description: "Postgres, MySQL, SQLite, MongoDB, Redis & Vector",
     href: "/dbmux",
     icon: Database,
-    iconClassName: "text-purple-400",
+    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
   },
   {
     title: "BuckStream",
-    description: "S3-compatible object storage & asset pipeline",
+    description: "Private storage for images, videos, docs & files",
     href: "/buckstream",
     icon: HardDrive,
-    iconClassName: "text-purple-400",
+    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
   },
   {
     title: "Frontedge",
-    description: "GitHub repo → Cloudflare Pages edge deployment engine",
+    description: "Direct & GitHub deploys straight to prod",
     href: "/frontedge",
     icon: Zap,
-    iconClassName: "text-purple-400",
+    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+  },
+  {
+    title: "ArcAuth",
+    description: "OAuth, Email & Mobile OTPs, Checkout & API keys",
+    href: "/arcauth",
+    icon: ShieldCheck,
+    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+  },
+  {
+    title: "Paperplane",
+    description: "Built-in Email & Mobile OTPs with $0 verify fees",
+    href: "/paperplane",
+    icon: MessagesSquare,
+    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
   },
 ];
 
-const DEFAULT_USE_CASES: MegaMenuItem[] = [
+const DEFAULT_CONSOLE_ITEMS: MegaMenuItem[] = [
   {
-    title: "Developer Console",
-    description: "Live cluster metrics, database connections & health",
+    title: "Overview",
+    description: "Cluster health, usage quotas & quick start",
     href: "/dashboard",
     icon: BarChart3,
   },
   {
-    title: "Database Tables",
-    description: "Interactive data browser, table schema & SQL runner",
+    title: "Tables & SQL",
+    description: "Browse tables, edit rows & run SQL queries",
     href: "/tables",
-    icon: Blocks,
+    icon: Table2,
   },
   {
     title: "Schema Visualizer",
-    description: "Interactive database ER diagram and foreign key links",
+    description: "Interactive ER diagram & foreign key links",
     href: "/schema-visualizer",
     icon: Code2,
   },
   {
-    title: "Frontedge CI/CD",
-    description: "Real-time edge builds and streaming deployment logs",
+    title: "Storage Console",
+    description: "Upload, inspect & manage private files",
+    href: "/buckstream-console",
+    icon: FolderKanban,
+  },
+  {
+    title: "Frontedge Deploys",
+    description: "Live builds, GitHub repos & deploy logs",
     href: "/frontedge-console",
     icon: Rocket,
   },
+  {
+    title: "Settings & Keys",
+    description: "API keys, database config & OTP providers",
+    href: "/settings",
+    icon: KeyRound,
+  },
+];
+
+const DEFAULT_COMPANY_LINKS: MegaMenuItem[] = [
+  { title: "About", href: "/about", icon: Building2 },
+  { title: "Contact", href: "/contact", icon: MessagesSquare },
+  {
+    title: "Open Source (OSS)",
+    href: "https://oss.arcopscloud.in",
+    icon: ExternalLink,
+    external: true,
+  },
+  {
+    title: "Self-Host on GitHub",
+    href: "https://github.com/Parthtiw710/Arcops_1.0",
+    icon: ExternalLink,
+    external: true,
+  },
+  { title: "Privacy Policy", href: "/privacy", icon: FileText },
+  { title: "Terms & Conditions", href: "/terms", icon: FileText },
 ];
 
 const DEFAULT_RESOURCE_GROUPS: MegaMenuResourceGroup[] = [
   {
-    title: "Company",
-    links: [
-      { title: "About us", href: "/about", icon: Building2 },
-      { title: "Team & Founders", href: "/about#team", icon: Briefcase },
-      { title: "Contact", href: "/about#contact", icon: MessagesSquare },
-    ],
+    title: "Console",
+    links: DEFAULT_CONSOLE_ITEMS,
   },
   {
-    title: "Learn",
-    links: [
-      { title: "DBMux", href: "/dbmux", icon: FileText },
-      { title: "BuckStream", href: "/buckstream", icon: Code2 },
-      { title: "Pricing", href: "/pricing", icon: GraduationCap },
-    ],
+    title: "Company",
+    links: DEFAULT_COMPANY_LINKS,
   },
 ];
+
+function getPlanTierLabel(planTier?: number): string {
+  if (typeof planTier === "number" && planTier >= 3) return "ENTERPRISE";
+  if (planTier === 2) return "PREMIUM";
+  if (planTier === 1) return "PRO";
+  return "FREE";
+}
+
+function readStoredUser(): AuthUser | null {
+  try {
+    const saved = localStorage.getItem("arcauth_user") || localStorage.getItem("authx_user");
+    return saved ? (JSON.parse(saved) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
 
 function NavAction({
   href,
@@ -153,23 +205,23 @@ function NavAction({
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 }) {
   return (
-    <a
+    <Link
       href={href}
       onClick={onClick}
       className={cn(
         "inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50",
         variant === "primary" &&
-          "bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200",
+          "bg-[#F5F5F5] text-[#000000] hover:bg-white font-semibold",
         variant === "ghost" &&
-          "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white",
+          "text-[#A3A3A3] hover:bg-white/[0.06] hover:text-[#F5F5F5]",
         variant === "outline" &&
-          "border border-zinc-200 bg-white text-zinc-900 shadow-sm hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800",
+          "border border-[#262626] bg-[#111111] text-[#F5F5F5] hover:border-[#3F3F3F] hover:text-white",
         className,
       )}
     >
       {children}
-    </a>
+    </Link>
   );
 }
 
@@ -185,7 +237,7 @@ function Brand({
   onNavigate?: () => void;
 }) {
   return (
-    <a
+    <Link
       href={brandHref}
       onClick={onNavigate}
       className="relative z-10 flex shrink-0 items-center gap-2.5 group"
@@ -197,10 +249,10 @@ function Brand({
           className="size-7 object-contain shrink-0 group-hover:scale-105 transition-transform"
         />
       )}
-      <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+      <span className="font-semibold text-[17px] tracking-tight text-white">
         {brandName}
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -225,10 +277,9 @@ function MenuTrigger({
       onClick={onToggle}
       onFocus={onOpen}
       className={cn(
-        "flex items-center gap-1 rounded-md px-4 py-2 text-sm font-medium transition-colors",
-        "text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400",
-        "dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white",
-        isOpen && "bg-zinc-100 text-zinc-950 dark:bg-zinc-800 dark:text-white",
+        "flex items-center gap-1 rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
+        "text-[#A3A3A3] hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50",
+        isOpen && "bg-white/[0.08] text-[#F5F5F5]",
       )}
     >
       {label}
@@ -242,46 +293,52 @@ function MenuTrigger({
   );
 }
 
-function FeatureGrid({ items }: { items: MegaMenuItem[] }) {
+function ProductGrid({
+  items,
+  onNavigate,
+}: {
+  items: MegaMenuItem[];
+  onNavigate: () => void;
+}) {
   return (
     <div className="grid grid-cols-2 gap-2">
       {items.map((item) => {
         const Icon = item.icon;
 
         return (
-          <a
+          <Link
             key={item.title}
             href={item.href}
+            onClick={onNavigate}
             className={cn(
               "group/item flex items-start gap-3 rounded-lg p-3 transition-colors",
-              "hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300",
-              "dark:hover:bg-zinc-900 dark:focus-visible:ring-zinc-700",
+              "hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50",
             )}
           >
             {Icon ? (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white shadow-sm transition-colors group-hover/item:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:group-hover/item:border-zinc-700">
-                <Icon className={cn("size-5", item.iconClassName ?? "text-zinc-700 dark:text-zinc-300")} />
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-[#262626] bg-[#161616] transition-colors group-hover/item:border-[#323232]">
+                <Icon className={cn("size-4", item.iconClassName ?? "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors")} />
               </span>
             ) : null}
 
             <span className="min-w-0">
               <span className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                <span className="text-sm font-medium text-[#F5F5F5]">
                   {item.title}
                 </span>
                 {item.badge ? (
-                  <span className="rounded-full border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
+                  <span className="rounded-full border border-[#2A2A2A] bg-[#1C1C1C] px-1.5 py-0.5 text-[10px] font-medium text-[#D4D4D4]">
                     {item.badge}
                   </span>
                 ) : null}
               </span>
               {item.description ? (
-                <span className="mt-1 block text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <span className="mt-1 block text-xs leading-relaxed text-[#A3A3A3]">
                   {item.description}
                 </span>
               ) : null}
             </span>
-          </a>
+          </Link>
         );
       })}
     </div>
@@ -303,6 +360,7 @@ function DesktopDropdown({
     <div
       id={id}
       aria-hidden={!open}
+      inert={!open ? true : undefined}
       className={cn(
         "absolute left-0 top-full z-50 pt-3 transition-all duration-200",
         open
@@ -333,18 +391,18 @@ function MobileAccordion({
   const contentId = `mobile-${value}-content`;
 
   return (
-    <div className="border-b border-zinc-200 dark:border-zinc-800">
+    <div className="border-b border-[#262626]">
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={contentId}
         onClick={() => onToggle(value)}
-        className="flex w-full items-center justify-between py-4 text-sm font-medium text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-100"
+        className="flex w-full items-center justify-between py-4 text-sm font-medium text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
       >
         {title}
         <ChevronDown
           className={cn(
-            "size-4 text-zinc-500 transition-transform duration-200",
+            "size-4 text-zinc-400 transition-transform duration-200",
             isOpen && "rotate-180",
           )}
         />
@@ -358,7 +416,7 @@ function MobileAccordion({
         )}
       >
         <div className="overflow-hidden">
-          <div className="ml-2 flex flex-col gap-1 border-l-2 border-zinc-100 pl-3 dark:border-zinc-800">
+          <div className="ml-2 flex flex-col gap-1 border-l-2 border-[#262626] pl-3">
             {children}
           </div>
         </div>
@@ -370,15 +428,30 @@ function MobileAccordion({
 function MobileMenuItem({ item, onNavigate }: { item: MegaMenuItem; onNavigate: () => void }) {
   const Icon = item.icon;
 
+  if (item.external) {
+    return (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onNavigate}
+        className="group/item flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm text-[#A3A3A3] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]"
+      >
+        {Icon ? <Icon className={cn("size-4 text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors", item.iconClassName)} /> : null}
+        <span>{item.title}</span>
+      </a>
+    );
+  }
+
   return (
-    <a
+    <Link
       href={item.href}
       onClick={onNavigate}
-      className="flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+      className="group/item flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm text-[#A3A3A3] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]"
     >
-      {Icon ? <Icon className={cn("size-4", item.iconClassName)} /> : null}
+      {Icon ? <Icon className={cn("size-4 text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors", item.iconClassName)} /> : null}
       <span>{item.title}</span>
-    </a>
+    </Link>
   );
 }
 
@@ -386,43 +459,68 @@ export function MegaMenuNavbar({
   brandName = "ArcOps",
   brandHref = "/",
   logo,
-  features = DEFAULT_FEATURES,
-  useCases = DEFAULT_USE_CASES,
+  features,
+  products,
+  useCases = DEFAULT_CONSOLE_ITEMS,
   resourceGroups = DEFAULT_RESOURCE_GROUPS,
   pricingHref = "/pricing",
   loginHref = "/login",
-  ctaHref = "/dashboard",
-  ctaLabel = "Console",
+  ctaHref = "/get-started",
+  ctaLabel = "Get Started",
   className,
   ...props
 }: MegaMenuNavbarProps) {
+  const productItems = products ?? features ?? DEFAULT_PRODUCTS;
   const [openMenu, setOpenMenu] = React.useState<DesktopMenu>(null);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [mobileSection, setMobileSection] = React.useState<MobileSection | null>(null);
-  const [currentUser, setCurrentUser] = React.useState<any>(null);
+  const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
   const navRef = React.useRef<HTMLElement>(null);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem("arcauth_user") || localStorage.getItem("authx_user");
-      if (saved) setCurrentUser(JSON.parse(saved));
-    } catch {}
+    const syncAuth = () => {
+      setCurrentUser(readStoredUser());
 
-    const token = localStorage.getItem("arcauth_token") || localStorage.getItem("authx_token");
-    if (token) {
-      fetch(`${GATEWAY_URL}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((user) => {
-          if (user) {
-            localStorage.setItem("arcauth_user", JSON.stringify(user));
-            setCurrentUser(user);
-          }
+      const token = localStorage.getItem("arcauth_token") || localStorage.getItem("authx_token");
+      if (token) {
+        fetch(`${GATEWAY_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
         })
-        .catch(() => {});
-    }
+          .then((res) => (res.ok ? res.json() : null))
+          .then((user: AuthUser | null) => {
+            if (user) {
+              localStorage.setItem("arcauth_user", JSON.stringify(user));
+              localStorage.setItem("authx_user", JSON.stringify(user));
+              setCurrentUser(user);
+            }
+          })
+          .catch(() => {});
+      }
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        event.key === "arcauth_user" ||
+        event.key === "authx_user" ||
+        event.key === "arcauth_token" ||
+        event.key === "authx_token"
+      ) {
+        syncAuth();
+      }
+    };
+
+    syncAuth();
+    window.addEventListener("arcauth_login_success", syncAuth);
+    window.addEventListener("authx_login_success", syncAuth);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener("arcauth_login_success", syncAuth);
+      window.removeEventListener("authx_login_success", syncAuth);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   const handleLogout = () => {
@@ -431,6 +529,11 @@ export function MegaMenuNavbar({
     localStorage.removeItem("authx_token");
     localStorage.removeItem("authx_user");
     setCurrentUser(null);
+    setOpenMenu(null);
+    setMobileOpen(false);
+    setMobileSection(null);
+    window.dispatchEvent(new Event("arcauth_login_success"));
+    window.dispatchEvent(new Event("authx_login_success"));
     window.location.href = "/login";
   };
 
@@ -468,6 +571,8 @@ export function MegaMenuNavbar({
     };
   }, [mobileOpen]);
 
+  const closeDesktop = () => setOpenMenu(null);
+
   const closeMobile = () => {
     setMobileOpen(false);
     setMobileSection(null);
@@ -481,12 +586,19 @@ export function MegaMenuNavbar({
     setMobileSection((current) => (current === section ? null : section));
   };
 
+  const planTierLabel = getPlanTierLabel(currentUser?.plan_tier);
+  const displayName =
+    currentUser?.name || currentUser?.email?.split("@")[0] || "Developer";
+  const avatarSrc = `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(
+    currentUser?.email || "user",
+  )}`;
+
   return (
     <header
       {...props}
       ref={navRef}
       className={cn(
-        "sticky top-0 z-50 w-full border-b border-zinc-800 bg-olive-950/95 backdrop-blur-sm text-zinc-100",
+        "sticky top-0 z-50 w-full border-b border-[#1C1C1C] bg-[#000000] text-zinc-100",
         className,
       )}
       onMouseLeave={(event) => {
@@ -501,83 +613,61 @@ export function MegaMenuNavbar({
 
             <nav aria-label="Primary navigation" className="hidden items-center lg:flex">
               <ul className="flex items-center gap-1">
-                <li className="relative" onMouseEnter={() => setOpenMenu("features")}>
+                <li className="relative" onMouseEnter={() => setOpenMenu("products")}>
                   <MenuTrigger
-                    id="features-mega-menu"
-                    label="Features"
-                    isOpen={openMenu === "features"}
-                    onToggle={() => toggleDesktopMenu("features")}
-                    onOpen={() => setOpenMenu("features")}
+                    id="products-mega-menu"
+                    label="Products"
+                    isOpen={openMenu === "products"}
+                    onToggle={() => toggleDesktopMenu("products")}
+                    onOpen={() => setOpenMenu("products")}
                   />
-                  <DesktopDropdown id="features-mega-menu" open={openMenu === "features"} className="w-[640px]">
-                    <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
-                      <FeatureGrid items={features} />
-                      <div className="mt-4 flex items-center justify-between border-t border-zinc-100 px-2 pt-4 dark:border-zinc-800/70">
-                        <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                          Looking for a custom enterprise solution?
-                        </span>
+                  <DesktopDropdown
+                    id="products-mega-menu"
+                    open={openMenu === "products"}
+                    className="w-[620px]"
+                  >
+                    <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-4 shadow-2xl">
+                      <ProductGrid items={productItems} onNavigate={closeDesktop} />
+                      <div className="mt-4 flex items-center justify-between border-t border-[#1C1C1C] px-2 pt-3.5">
                         <a
-                          href="#"
-                          className="inline-flex items-center gap-1 text-sm font-medium text-zinc-950 hover:underline dark:text-zinc-100"
+                          href="https://oss.arcopscloud.in"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={closeDesktop}
+                          className="text-xs text-[#737373] hover:text-[#F5F5F5] transition-colors"
                         >
-                          Contact sales
-                          <MoveRight className="size-4" />
+                          Go to Open Source Console
                         </a>
-                      </div>
-                    </div>
-                  </DesktopDropdown>
-                </li>
-
-                <li className="relative" onMouseEnter={() => setOpenMenu("use-cases")}>
-                  <MenuTrigger
-                    id="use-cases-mega-menu"
-                    label="Use Cases"
-                    isOpen={openMenu === "use-cases"}
-                    onToggle={() => toggleDesktopMenu("use-cases")}
-                    onOpen={() => setOpenMenu("use-cases")}
-                  />
-                  <DesktopDropdown id="use-cases-mega-menu" open={openMenu === "use-cases"} className="w-[390px]">
-                    <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
-                      <div className="flex flex-col gap-1">
-                        {useCases.map((item) => {
-                          const Icon = item.icon;
-
-                          return (
-                            <a
-                              key={item.title}
-                              href={item.href}
-                              className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 dark:hover:bg-zinc-900 dark:focus-visible:ring-zinc-700"
-                            >
-                              {Icon ? (
-                                <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
-                                  <Icon className="size-5 text-zinc-700 dark:text-zinc-300" />
-                                </span>
-                              ) : null}
-                              <span>
-                                <span className="block text-sm font-semibold text-zinc-950 dark:text-zinc-100">
-                                  {item.title}
-                                </span>
-                                {item.description ? (
-                                  <span className="mt-0.5 block text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                                    {item.description}
-                                  </span>
-                                ) : null}
-                              </span>
-                            </a>
-                          );
-                        })}
+                        <Link
+                          href={pricingHref}
+                          onClick={closeDesktop}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+                        >
+                          Compare plans
+                          <MoveRight className="size-3.5" />
+                        </Link>
                       </div>
                     </div>
                   </DesktopDropdown>
                 </li>
 
                 <li>
-                  <a
+                  <Link
+                    href="/dashboard"
+                    onClick={closeDesktop}
+                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#A3A3A3] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
+                  >
+                    Dashboard
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
                     href={pricingHref}
-                    className="inline-flex rounded-md px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#A3A3A3] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
                   >
                     Pricing
-                  </a>
+                  </Link>
                 </li>
 
                 <li className="relative" onMouseEnter={() => setOpenMenu("resources")}>
@@ -591,27 +681,42 @@ export function MegaMenuNavbar({
                   <DesktopDropdown
                     id="resources-mega-menu"
                     open={openMenu === "resources"}
-                    className="left-1/2 w-[460px] -translate-x-1/2"
+                    className="left-1/2 w-[480px] -translate-x-1/2"
                   >
-                    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
-                      <div className="grid grid-cols-2 gap-5">
+                    <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-5 shadow-2xl">
+                      <div className="grid grid-cols-2 gap-6">
                         {resourceGroups.map((group) => (
                           <div key={group.title} className="flex flex-col gap-1">
-                            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                            <h4 className="mb-1.5 px-2 text-xs font-medium text-[#737373]">
                               {group.title}
                             </h4>
-                            {group.links.map((item) => {
+                            {(group.title === "Console" ? useCases : group.links).map((item) => {
                               const Icon = item.icon;
-
+                              if (item.external) {
+                                return (
+                                  <a
+                                    key={item.title}
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={closeDesktop}
+                                    className="group/link flex items-center gap-2.5 rounded-md px-2 py-2 text-sm text-[#A3A3A3] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]"
+                                  >
+                                    {Icon ? <Icon className="size-4 text-[#737373] group-hover/link:text-[#F5F5F5] transition-colors" /> : null}
+                                    <span>{item.title}</span>
+                                  </a>
+                                );
+                              }
                               return (
-                                <a
+                                <Link
                                   key={item.title}
                                   href={item.href}
-                                  className="flex items-center gap-2 rounded-md p-2 text-sm text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                                  onClick={closeDesktop}
+                                  className="group/link flex items-center gap-2.5 rounded-md px-2 py-2 text-sm text-[#A3A3A3] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]"
                                 >
-                                  {Icon ? <Icon className="size-4 text-zinc-400" /> : null}
-                                  {item.title}
-                                </a>
+                                  {Icon ? <Icon className="size-4 text-[#737373] group-hover/link:text-[#F5F5F5] transition-colors" /> : null}
+                                  <span>{item.title}</span>
+                                </Link>
                               );
                             })}
                           </div>
@@ -627,66 +732,67 @@ export function MegaMenuNavbar({
           <div className="flex items-center gap-3">
             {currentUser ? (
               <div className="hidden lg:flex items-center gap-3">
-                {/* Small PRO/PREMIUM badge */}
-                <span className="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/40 text-purple-300 text-[10px] font-black uppercase tracking-wider shadow-[0_0_10px_rgba(139,92,246,0.25)]">
-                  {currentUser?.plan_tier === 2 ? "PREMIUM" : "PRO"}
+                <span className="px-2 py-0.5 rounded border border-[#2A2A2A] bg-[#161616] text-[#D4D4D4] text-[10px] font-medium">
+                  {planTierLabel}
                 </span>
 
-                {/* Profile Logo with Colored Ring */}
                 <div className="relative">
                   <button
                     type="button"
                     aria-label="User Profile"
                     onClick={() => toggleDesktopMenu("profile")}
                     className={cn(
-                      "relative size-9 rounded-full p-[2px] transition-all cursor-pointer group focus:outline-none",
-                      "bg-[#7950ee] hover:bg-[#6940de]",
-                      openMenu === "profile" && "ring-2 ring-[#a98ef7]"
+                      "relative size-9 rounded-full p-[1.5px] transition-all cursor-pointer group focus:outline-none",
+                      "bg-[#2A2A2A] hover:bg-[#3F3F3F]",
+                      openMenu === "profile" && "ring-2 ring-[#A3A3A3]/50",
                     )}
                   >
-                    <div className="w-full h-full rounded-full bg-olive-950 overflow-hidden flex items-center justify-center">
+                    <div className="w-full h-full rounded-full bg-[#000000] overflow-hidden flex items-center justify-center">
                       <img
-                        src={`https://api.dicebear.com/7.x/identicon/svg?seed=${currentUser.email || "user"}`}
+                        src={avatarSrc}
                         alt="User Avatar"
                         className="w-full h-full object-cover"
                       />
                     </div>
                   </button>
 
-                  {/* Profile Dropdown */}
                   {openMenu === "profile" && (
-                    <div className="absolute right-0 mt-3 w-64 rounded-lg border border-zinc-800 bg-[#0c0c10] p-4 shadow-xl z-50">
-                      <div className="flex items-center gap-3 pb-3 border-b border-zinc-800 mb-3">
-                        <div className="size-10 rounded-full border border-[#7950ee] bg-olive-950 overflow-hidden shrink-0">
+                    <div className="absolute right-0 mt-3 w-64 rounded-lg border border-[#262626] bg-[#111111] p-4 shadow-2xl z-50">
+                      <div className="flex items-center gap-3 pb-3 border-b border-[#262626] mb-3">
+                        <div className="size-10 rounded-full border border-[#2A2A2A] bg-[#000000] overflow-hidden shrink-0">
                           <img
-                            src={`https://api.dicebear.com/7.x/identicon/svg?seed=${currentUser.email || "user"}`}
+                            src={avatarSrc}
                             alt="Avatar"
                             className="w-full h-full rounded-full object-cover"
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-white truncate">
-                            {currentUser.name || currentUser.email?.split("@")[0] || "Developer"}
+                          <p className="text-xs font-medium text-[#F5F5F5] truncate">
+                            {displayName}
                           </p>
-                          <p className="text-[11px] text-zinc-400 truncate">{currentUser.email || ""}</p>
+                          <p className="text-[11px] text-[#A3A3A3] truncate">
+                            {currentUser.email || ""}
+                          </p>
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <a
+                        <Link
                           href="/dashboard"
-                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition-colors"
+                          onClick={closeDesktop}
+                          className="group/link flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] rounded-md hover:bg-white/[0.05] transition-colors"
                         >
-                          <LayoutDashboard className="size-4 text-purple-400" />
+                          <LayoutDashboard className="size-4 text-[#A3A3A3] group-hover/link:text-[#F5F5F5] transition-colors" />
                           Developer Console
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           href="/tables"
-                          className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white rounded-lg hover:bg-zinc-800/60 transition-colors"
+                          onClick={closeDesktop}
+                          className="group/link flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] rounded-md hover:bg-white/[0.05] transition-colors"
                         >
-                          <Table2 className="size-4 text-purple-400" />
+                          <Table2 className="size-4 text-[#A3A3A3] group-hover/link:text-[#F5F5F5] transition-colors" />
                           Database Tables
-                        </a>
+                        </Link>
                         <button
                           type="button"
                           onClick={handleLogout}
@@ -714,7 +820,7 @@ export function MegaMenuNavbar({
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="flex size-10 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden"
+              className="flex size-10 items-center justify-center rounded-md text-zinc-400 hover:bg-[#111111] hover:text-white lg:hidden"
             >
               <Menu className="size-6" />
             </button>
@@ -738,7 +844,7 @@ export function MegaMenuNavbar({
         inert={!mobileOpen ? true : undefined}
         aria-label="Mobile navigation"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-white p-6 shadow-2xl transition-transform duration-300 ease-out dark:bg-zinc-950 lg:hidden",
+          "fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-[#262626] bg-[#000000] p-6 text-[#F5F5F5] shadow-2xl transition-transform duration-300 ease-out lg:hidden",
           mobileOpen ? "translate-x-0" : "translate-x-full",
         )}
       >
@@ -749,7 +855,7 @@ export function MegaMenuNavbar({
             type="button"
             onClick={closeMobile}
             aria-label="Close navigation menu"
-            className="flex size-10 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="flex size-10 items-center justify-center rounded-md text-[#A3A3A3] transition-colors hover:bg-[#111111] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
           >
             <X className="size-5" />
           </button>
@@ -757,34 +863,31 @@ export function MegaMenuNavbar({
 
         <nav aria-label="Mobile navigation" className="-mx-6 flex-1 overflow-y-auto px-6">
           <MobileAccordion
-            title="Features"
-            value="features"
+            title="Products"
+            value="products"
             openSection={mobileSection}
             onToggle={toggleMobileSection}
           >
-            {features.map((item) => (
+            {productItems.map((item) => (
               <MobileMenuItem key={item.title} item={item} onNavigate={closeMobile} />
             ))}
           </MobileAccordion>
 
-          <MobileAccordion
-            title="Use Cases"
-            value="use-cases"
-            openSection={mobileSection}
-            onToggle={toggleMobileSection}
+          <Link
+            href="/dashboard"
+            onClick={closeMobile}
+            className="block border-b border-[#262626] py-4 text-sm font-medium text-[#F5F5F5] hover:text-white transition-colors"
           >
-            {useCases.map((item) => (
-              <MobileMenuItem key={item.title} item={item} onNavigate={closeMobile} />
-            ))}
-          </MobileAccordion>
+            Dashboard
+          </Link>
 
-          <a
+          <Link
             href={pricingHref}
             onClick={closeMobile}
-            className="block border-b border-zinc-200 py-4 text-sm font-medium text-zinc-950 dark:border-zinc-800 dark:text-zinc-100"
+            className="block border-b border-[#262626] py-4 text-sm font-medium text-[#F5F5F5] hover:text-white transition-colors"
           >
             Pricing
-          </a>
+          </Link>
 
           <MobileAccordion
             title="Resources"
@@ -800,14 +903,55 @@ export function MegaMenuNavbar({
           </MobileAccordion>
         </nav>
 
-        <div className="mt-auto grid grid-cols-2 gap-3 pt-6">
-          <NavAction href={loginHref} variant="outline" className="w-full" onClick={closeMobile}>
-            Log in
-          </NavAction>
-          <NavAction href={ctaHref} className="w-full" onClick={closeMobile}>
-            {ctaLabel}
-          </NavAction>
-        </div>
+        {currentUser ? (
+          <div className="mt-auto pt-6">
+            <div className="rounded-xl border border-[#262626] bg-[#111111] p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="size-10 rounded-full border border-[#2A2A2A] bg-[#000000] overflow-hidden shrink-0">
+                  <img
+                    src={avatarSrc}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-medium text-[#F5F5F5] truncate">{displayName}</p>
+                    <span className="px-1.5 py-0.5 rounded border border-[#2A2A2A] bg-[#161616] text-[#D4D4D4] text-[10px] font-medium shrink-0">
+                      {planTierLabel}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#A3A3A3] truncate">
+                    {currentUser.email || ""}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#262626]">
+                <NavAction href={ctaHref} className="w-full text-xs" onClick={closeMobile}>
+                  {ctaLabel}
+                </NavAction>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[#262626] bg-[#000000] px-3 text-xs font-medium text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors cursor-pointer"
+                >
+                  <LogOut className="size-3.5" />
+                  <span>Log out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-auto grid grid-cols-2 gap-3 pt-6">
+            <NavAction href={loginHref} variant="outline" className="w-full" onClick={closeMobile}>
+              Log in
+            </NavAction>
+            <NavAction href={ctaHref} className="w-full" onClick={closeMobile}>
+              {ctaLabel}
+            </NavAction>
+          </div>
+        )}
       </aside>
     </header>
   );

@@ -1,145 +1,187 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Cpu, Database, HardDrive, Layers, Search, Zap } from "lucide-react";
-import { OrbitingCircles } from "@/components/ui/orbiting-circles";
+import { useScroll, useSpring } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import {
+  DBMuxManifoldHeroDiagram,
+  ExplodedDBMuxStack,
+  type DBWaferId,
+} from "@/components/dbmux-manifold";
+import { DBMuxWorkbench } from "@/components/dbmux-workbench";
 
-const ENGINE_LANES = [
-  { name: "PostgreSQL", detail: "SQL + SET LOCAL RLS", icon: <Database className="size-4 text-sky-300" /> },
-  { name: "MySQL", detail: "Isolated driver pool", icon: <Cpu className="size-4 text-cyan-300" /> },
-  { name: "SQLite", detail: "Embedded WAL mode", icon: <HardDrive className="size-4 text-zinc-200" /> },
-  { name: "MongoDB", detail: "BSON + user_id merge", icon: <Layers className="size-4 text-emerald-300" /> },
-  { name: "Redis / Valkey", detail: "KV + PubSub", icon: <Zap className="size-4 text-amber-300" /> },
-  { name: "Vector", detail: "Qdrant / pgvector", icon: <Search className="size-4 text-[#c4b5fd]" /> },
+const STACK_LAYERS: {
+  id: DBWaferId;
+  index: string;
+  title: string;
+  desc: string;
+}[] = [
+  {
+    id: "l01",
+    index: "01",
+    title: "One API",
+    desc: "Query any engine through one pooled connection",
+  },
+  {
+    id: "l02",
+    index: "02",
+    title: "Key-separated Sandbox & Prod",
+    desc: "Sandbox keys stay isolated from live production tables",
+  },
+  {
+    id: "l03",
+    index: "03",
+    title: "Managed or bring your own DB",
+    desc: "Use managed databases or attach your own",
+  },
 ];
 
 export function DBMuxPage() {
+  const [activeLayer, setActiveLayer] = useState<DBWaferId>("l01");
+  const stackSectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: stackSectionRef,
+    offset: ["start 75%", "end 75%"],
+  });
+  const smoothStackProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-olive-950 text-zinc-100 font-sans antialiased selection:bg-[#7950ee] selection:text-white">
-      {/* Screen 1: Full-Viewport Hero + HTTP/2 Multiplexer Diagram */}
-      <section className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center max-w-6xl mx-auto px-6 lg:px-8 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
-        >
-          <div className="lg:col-span-6 space-y-6">
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.03em] text-white leading-[1.05]">
-              Six database engines over one HTTP/2 socket.
+    <div className="min-h-screen bg-[#000000] text-[#F5F5F5] font-sans antialiased overflow-x-clip">
+      {/* SECTION 1: HERO + MINIMALIST DATABASE MANIFOLD */}
+      <section className="max-w-6xl mx-auto px-6 lg:px-8 pt-20 sm:pt-24 pb-20 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <p className="text-xs font-medium text-[#737373]">DBMux</p>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-medium tracking-[-0.036em] leading-[1.07] text-[#F5F5F5]">
+              Every database engine, one connection
             </h1>
-            <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
-              DBMux routes ConnectRPC queries from browsers and microservices into isolated PostgreSQL, MySQL, SQLite, MongoDB, Redis, and Vector pools with zero client drivers.
+
+            <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch]">
+              Start with Postgres or add MySQL, SQLite, MongoDB, Redis, or
+              Vector anytime, separated by API key.
             </p>
-            <div className="flex flex-wrap items-center gap-5 pt-2">
+
+            <div className="flex flex-wrap items-center gap-5 pt-1">
               <Link
                 href="/tables"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 active:scale-[0.98] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7950ee]"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-sm font-medium transition-colors"
               >
                 <span>Open table explorer</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/schema-visualizer"
-                className="text-sm font-medium text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7950ee] rounded"
+                className="text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
               >
-                Schema visualizer
+                Schema visualizer &rarr;
               </Link>
             </div>
           </div>
 
-          {/* Multiplexer Flow Visual */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-zinc-800/90 bg-gradient-to-b from-white/[0.03] to-[#0c0c10] p-6 sm:p-8 space-y-5">
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>ConnectRPC / HTTP/2</span>
-                <span className="text-[#c4b5fd]">Single TCP Socket</span>
-              </div>
-
-              <div className="relative h-1.5 rounded-full bg-zinc-900 overflow-hidden">
-                <motion.div
-                  aria-hidden="true"
-                  className="absolute inset-y-0 w-24 rounded-full bg-gradient-to-r from-transparent via-[#7950ee] to-transparent"
-                  animate={{ x: ["-40%", "380%"] }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: "linear" }}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {ENGINE_LANES.map((eng) => (
-                  <div
-                    key={eng.name}
-                    className="rounded-xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-1.5"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      {eng.icon}
-                      <span>{eng.name}</span>
-                    </div>
-                    <div className="text-[11px] text-zinc-400">{eng.detail}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="lg:col-span-7">
+            <DBMuxManifoldHeroDiagram />
           </div>
-        </motion.div>
+        </div>
       </section>
 
-      {/* Screen 2: Orbit Hub + Architectural Guarantees */}
-      <section className="border-t border-zinc-800/80">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 relative flex h-[280px] w-full items-center justify-center overflow-hidden">
-            <div className="z-10 flex size-16 items-center justify-center rounded-full border border-[#7950ee]/50 bg-[#7950ee]/15 text-xs font-semibold text-white">
-              DBMux
+      {/* SECTION 2: CLEAN 3-LAYER ISOLATION STACK */}
+      <section
+        ref={stackSectionRef}
+        className="bg-[#000000]"
+      >
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7">
+              <ExplodedDBMuxStack
+                activeLayer={activeLayer}
+                onSelectLayer={setActiveLayer}
+                scrollProgress={smoothStackProgress}
+              />
             </div>
-            <OrbitingCircles iconSize={36} radius={92} duration={24}>
-              <div className="flex size-9 items-center justify-center rounded-full border border-zinc-700 bg-[#0c0c10] text-sky-300">
-                <Database className="size-4" />
+
+            <div className="lg:col-span-5 space-y-7">
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-[#737373]">Isolation</p>
+                <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.12] text-[#F5F5F5]">
+                  Three simple layers protect your data
+                </h2>
               </div>
-              <div className="flex size-9 items-center justify-center rounded-full border border-zinc-700 bg-[#0c0c10] text-cyan-300">
-                <Cpu className="size-4" />
+
+              <div className="divide-y divide-[#1C1C1C] border-t border-b border-[#1C1C1C]">
+                {STACK_LAYERS.map((layer) => {
+                  const isSel = activeLayer === layer.id;
+                  return (
+                    <button
+                      key={layer.id}
+                      type="button"
+                      onClick={() => setActiveLayer(layer.id)}
+                      onMouseEnter={() => setActiveLayer(layer.id)}
+                      aria-pressed={isSel}
+                      className={`w-full text-left py-4 pl-4 border-l-2 transition-colors cursor-pointer space-y-1 ${
+                        isSel
+                          ? "border-[#7950EE]"
+                          : "border-[#1C1C1C] hover:border-[#2E2E2E]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 text-sm font-medium">
+                        <span
+                          className={`font-mono text-xs ${
+                            isSel ? "text-[#F5F5F5]" : "text-[#737373]"
+                          }`}
+                        >
+                          {layer.index}
+                        </span>
+                        <span
+                          className={
+                            isSel ? "text-[#F5F5F5]" : "text-[#A3A3A3]"
+                          }
+                        >
+                          {layer.title}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#737373] leading-relaxed">
+                        {layer.desc}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
-              <div className="flex size-9 items-center justify-center rounded-full border border-zinc-700 bg-[#0c0c10] text-zinc-200">
-                <HardDrive className="size-4" />
-              </div>
-              <div className="flex size-9 items-center justify-center rounded-full border border-zinc-700 bg-[#0c0c10] text-emerald-300">
-                <Layers className="size-4" />
-              </div>
-              <div className="flex size-9 items-center justify-center rounded-full border border-zinc-700 bg-[#0c0c10] text-amber-300">
-                <Zap className="size-4" />
-              </div>
-              <div className="flex size-9 items-center justify-center rounded-full border border-zinc-700 bg-[#0c0c10] text-[#c4b5fd]">
-                <Search className="size-4" />
-              </div>
-            </OrbitingCircles>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: CLEAN TABLE & QUERY PREVIEW + NEXT CTA */}
+      <section className="bg-[#000000]">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24 space-y-12">
+          <div className="max-w-xl space-y-3">
+            <p className="text-xs font-medium text-[#737373]">Live data</p>
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.12] text-[#F5F5F5]">
+              Browse tables and run quick queries
+            </h2>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-6 space-y-2 hover:-translate-y-0.5 transition-transform">
-              <h2 className="text-base font-semibold text-white">Engine isolation</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Dedicated driver pools per category ensure saturation in one database never degrades Redis, SQLite, or MongoDB traffic.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-6 space-y-2 hover:-translate-y-0.5 transition-transform">
-              <h2 className="text-base font-semibold text-white">Gateway Row Level Security</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Injects SET LOCAL JWT claims for PostgreSQL and merges user_id filters and key namespaces for MongoDB and Redis.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-6 space-y-2 hover:-translate-y-0.5 transition-transform">
-              <h2 className="text-base font-semibold text-white">Cloud IAM metadata auth</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Resolves IMDS credentials automatically across AWS, GCP, Azure, and Kubernetes via AUTH_PROVIDER=auto.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-6 space-y-2 hover:-translate-y-0.5 transition-transform">
-              <h2 className="text-base font-semibold text-white">Zero client drivers</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                Ship a single ConnectRPC client in browsers or edge workers instead of bundling heavy native database drivers.
-              </p>
-            </div>
+          <DBMuxWorkbench />
+
+          <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p className="text-sm text-[#A3A3A3]">
+              Need private storage for images, videos, and PDFs? Add BuckStream
+              with the same API key.
+            </p>
+            <Link
+              href="/buckstream"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors shrink-0"
+            >
+              <span>Next: BuckStream</span>
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
         </div>
       </section>

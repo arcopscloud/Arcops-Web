@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ArcOps - Identity, Multistore DB, Object Storage & Edge CI/CD Platform",
-  description: "One unified developer platform replacing 4+ cloud providers.",
+  title: "ArcOps Cloud | 1-Click Cloud for AI agents and humans",
+  description: "Always-living sandboxes and direct production deploys—separated purely by API key.",
 };
 
 export default function RootLayout({
@@ -28,7 +28,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full flex flex-col bg-black text-foreground">
+      <body className="min-h-full flex flex-col bg-[#000000] text-foreground">
         <Providers>{children}</Providers>
       </body>
     </html>

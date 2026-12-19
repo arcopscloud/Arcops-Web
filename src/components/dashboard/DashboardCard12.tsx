@@ -28,7 +28,7 @@ interface ProjectRow {
 }
 
 function timeAgo(iso?: string): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return "just now";
@@ -38,20 +38,18 @@ function timeAgo(iso?: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-const ICON_COLORS = ["bg-[#7950ee]", "bg-sky-500", "bg-emerald-500", "bg-amber-500"];
-
 function statusColor(s: string): string {
   if (s === "success" || s === "ready") return "text-emerald-400";
   if (s === "failed" || s === "error") return "text-rose-400";
   if (s === "building" || s === "pending") return "text-amber-400";
-  return "text-zinc-400";
+  return "text-[#A3A3A3]";
 }
 
 function statusDot(s: string): string {
   if (s === "success" || s === "ready") return "bg-emerald-400";
   if (s === "failed" || s === "error") return "bg-rose-400";
   if (s === "building" || s === "pending") return "bg-amber-400";
-  return "bg-olive-400";
+  return "bg-[#737373]";
 }
 
 export function DashboardCard12() {
@@ -66,8 +64,8 @@ export function DashboardCard12() {
 
   useEffect(() => {
     if (!projects || projects.length === 0 || !topProjectsKey) {
-      setRows([]);
-      return;
+      const id = requestAnimationFrame(() => setRows([]));
+      return () => cancelAnimationFrame(id);
     }
     const top = projects.slice(0, 3);
     let active = true;
@@ -110,21 +108,21 @@ export function DashboardCard12() {
     return () => {
       active = false;
     };
-  }, [topProjectsKey]);
+  }, [projects, topProjectsKey]);
 
   const loading = loadingProjects || loadingBuilds;
 
   const repoName = (repo: string) => repo.split("/").pop() ?? repo;
 
   return (
-    <div className="col-span-full xl:col-span-6 bg-black border border-zinc-800 rounded-lg transition-colors hover:border-zinc-700">
-      <header className="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between">
-        <h2 className="font-semibold text-zinc-100 tracking-tight text-sm">
+    <div className="col-span-full xl:col-span-6 bg-[#000000] border border-[#262626] rounded-xl transition-colors hover:border-[#3A3A3A]">
+      <header className="px-5 py-3.5 border-b border-[#1C1C1C] flex items-center justify-between">
+        <h2 className="font-semibold text-[#F5F5F5] tracking-tight text-sm">
           Frontedge Projects
         </h2>
         <Link
           href="/frontedge-console"
-          className="text-xs font-medium text-[#a98ef7] hover:text-zinc-100 transition-colors"
+          className="text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
         >
           View Console &rarr;
         </Link>
@@ -132,40 +130,38 @@ export function DashboardCard12() {
 
       <div className="p-3">
         <div>
-          <header className="text-[11px] uppercase tracking-wider font-mono text-zinc-400 bg-black border border-zinc-800 rounded-md p-2.5 mb-2 font-semibold">
-            Active Deployments
-          </header>
+          <div className="text-xs font-medium text-[#A3A3A3] bg-[#0A0A0A] border border-[#222222] rounded-lg px-3 py-2 mb-2">
+            Active deployments
+          </div>
 
           {loading ? (
-            <div className="px-2 py-6 text-xs text-zinc-400 font-mono text-center">
-              Loading projects…
+            <div className="px-2 py-6 text-xs text-[#737373] font-mono text-center">
+              Loading projects...
             </div>
           ) : rows.length === 0 ? (
-            <div className="px-2 py-6 text-xs text-zinc-400 font-mono text-center">
-              No projects found — deploy one from Frontedge Console.
+            <div className="px-2 py-6 text-xs text-[#737373] font-mono text-center">
+              No projects deployed yet.
             </div>
           ) : (
             <ul className="my-1">
-              {rows.map((row, i) => {
+              {rows.map((row) => {
                 const { project: p, build: b } = row;
                 const name = repoName(p.repo);
                 const deployUrl = b?.deploy_url;
                 const commit = b?.commit_sha?.slice(0, 7);
-                const status = b?.status ?? "—";
+                const status = b?.status ?? "ready";
                 const ago = timeAgo(b?.updated_at ?? b?.created_at);
 
                 return (
                   <li key={p.id} className="flex px-2 py-1">
-                    <div
-                      className={`w-9 h-9 rounded-md shrink-0 ${ICON_COLORS[i % ICON_COLORS.length]} my-2 mr-3 flex items-center justify-center text-white`}
-                    >
+                    <div className="w-8 h-8 rounded-lg shrink-0 bg-[#0A0A0A] border border-[#262626] my-2 mr-3 flex items-center justify-center text-[#D4D4D4]">
                       <Zap className="size-4" />
                     </div>
-                    <div className="grow flex items-center border-b border-zinc-800 text-sm py-2">
+                    <div className="grow flex items-center border-b border-[#1C1C1C] text-sm py-2">
                       <div className="grow flex justify-between items-center">
                         <div className="self-center min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-zinc-100 truncate">
+                            <span className="font-medium text-[#F5F5F5] truncate text-xs">
                               {name}
                             </span>
                             <span
@@ -177,13 +173,13 @@ export function DashboardCard12() {
                               {status}
                             </span>
                           </div>
-                          <div className="text-xs text-zinc-400 font-mono mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <div className="text-xs text-[#737373] font-mono mt-0.5 flex items-center gap-1.5 flex-wrap">
                             {deployUrl ? (
                               <a
                                 href={deployUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="hover:underline flex items-center gap-0.5 text-zinc-100 truncate max-w-[180px]"
+                                className="hover:underline flex items-center gap-0.5 text-[#D4D4D4] truncate max-w-[180px]"
                               >
                                 <span className="truncate">
                                   {deployUrl.replace(/^https?:\/\//, "")}
@@ -191,30 +187,30 @@ export function DashboardCard12() {
                                 <ExternalLink className="size-2.5 opacity-60 shrink-0" />
                               </a>
                             ) : (
-                              <span className="text-zinc-400">
+                              <span className="text-[#737373]">
                                 no deploy url
                               </span>
                             )}
                             {commit && (
                               <>
-                                <span>•</span>
+                                <span>·</span>
                                 <span className="flex items-center gap-0.5">
-                                  <GitBranch className="size-3 text-[#a98ef7]" />
+                                  <GitBranch className="size-3 text-[#737373]" />
                                   <span>{commit}</span>
                                 </span>
                               </>
                             )}
-                            <span>•</span>
+                            <span>·</span>
                             <span>{ago}</span>
                           </div>
                         </div>
 
                         <div className="shrink-0 self-center ml-2">
                           <Link
-                            className="font-medium text-xs text-[#a98ef7] hover:text-zinc-100 transition-colors"
+                            className="font-medium text-xs text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
                             href="/frontedge-console"
                           >
-                            View →
+                            View &rarr;
                           </Link>
                         </div>
                       </div>

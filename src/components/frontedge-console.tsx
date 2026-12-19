@@ -33,6 +33,24 @@ type Project = FrontedgeProject;
 
 const EMPTY_PROJECTS: Project[] = [];
 
+function CopyLogsButton({ lines }: { lines: string[] }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(lines.join("\n"));
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      }}
+      className="text-[11px] text-[#D4D4D4] hover:text-[#F5F5F5] bg-[#0A0A0A] hover:bg-[#141414] border border-[#262626] rounded-lg px-2.5 py-1 cursor-pointer transition-colors font-mono"
+    >
+      {copied ? "Copied" : "Copy Logs"}
+    </button>
+  );
+}
+
 interface Build {
   id: string;
   project_id: string;
@@ -687,7 +705,7 @@ function ScreenNewProject({
             {/* Header subcard banner */}
             <div className="bg-black border border-zinc-800 rounded-xl p-4 flex items-center justify-between">
               <div>
-                <div className="text-xs text-zinc-400 font-semibold uppercase tracking-wider font-mono">Importing from GitHub</div>
+                <div className="text-xs text-[#737373] font-medium">Importing from GitHub</div>
                 <div className="text-white font-bold text-base mt-1 flex items-center gap-2.5">
                   <FolderGit2 size={18} className="text-indigo-400" />
                   <span>{selectedRepo.full_name}</span>
@@ -901,7 +919,7 @@ function ScreenNewProject({
               {activeBuild?.deploy_url && (
                 <div className="mt-5 pt-4 border-t border-zinc-800 flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] text-zinc-500 uppercase tracking-wider font-mono">EDGE DEPLOYMENT LIVE AT</div>
+                    <div className="text-xs text-[#737373] font-medium">Edge deployment live at</div>
                     <a
                       href={activeBuild.deploy_url}
                       target="_blank"
@@ -1076,8 +1094,8 @@ function ScreenProjectDetail({
       <div className="bg-black border border-zinc-800 rounded-lg p-6  flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-3 flex-1">
           <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${latestBuild?.status === "BUILDING" || latestBuild?.status === "dispatched" || latestBuild?.status === "queued" ? "bg-amber-400 animate-pulse" : "bg-emerald-500"}`} />
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <span className={`w-2 h-2 rounded-full ${latestBuild?.status === "BUILDING" || latestBuild?.status === "dispatched" || latestBuild?.status === "queued" ? "bg-amber-400" : "bg-emerald-500"}`} />
+            <span className="text-xs font-medium text-[#A3A3A3]">
               {latestBuild?.status === "BUILDING" || latestBuild?.status === "dispatched" || latestBuild?.status === "queued"
                 ? "Building Edge Deployment..."
                 : "Live Edge Deployment"}
@@ -1120,7 +1138,7 @@ function ScreenProjectDetail({
               <span className="w-2 h-2 rounded-full bg-emerald-500/80" />
             </div>
             <span className="text-[10px] text-zinc-500 font-mono flex items-center gap-1">
-              <Lock size={9} /> preview ↗
+              <Lock size={9} /> live ↗
             </span>
           </div>
 
@@ -1186,7 +1204,7 @@ function ScreenProjectDetail({
                     <div className="px-5 py-4 border-t border-zinc-800/60 bg-black/80 space-y-5">
                       {/* Milestone Stages */}
                       <div className="space-y-2.5">
-                        <div className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider font-mono">
+                        <div className="text-xs text-[#A3A3A3] font-medium">
                           Milestone Pipeline Stages
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -1206,34 +1224,25 @@ function ScreenProjectDetail({
 
                       {/* Redesigned Vercel Geist Terminal Output Logs Drawer */}
                       <div className="space-y-2.5 pt-2 border-t border-zinc-800/60">
-                        <div className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider font-mono flex items-center justify-between">
+                        <div className="text-xs text-[#A3A3A3] font-medium flex items-center justify-between">
                           <span className="flex items-center gap-2">
-                            <Terminal size={13} className="text-cyan-400" /> Build Output Logs
+                            <Terminal size={13} className="text-[#A3A3A3]" /> Build Output Logs
                             {logLines.length > 0 && (
-                              <span className="text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded font-mono">
+                              <span className="text-[10px] text-[#A3A3A3] bg-[#0A0A0A] border border-[#262626] px-2 py-0.5 rounded font-mono">
                                 {logLines.length} lines
                               </span>
                             )}
                           </span>
                           <div className="flex items-center gap-2">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigator.clipboard.writeText(logLines.join("\n"));
-                                alert("Build logs copied to clipboard!");
-                              }}
-                              className="text-[10px] text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg px-2.5 py-1 cursor-pointer transition-colors font-mono"
-                            >
-                              Copy Logs
-                            </button>
-                            <span className="text-[10px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-1 rounded-lg font-mono">
+                            <CopyLogsButton lines={logLines} />
+                            <span className="text-[10px] text-[#A3A3A3] bg-[#0A0A0A] border border-[#262626] px-2 py-1 rounded-lg font-mono">
                               stdout / stderr
                             </span>
                           </div>
                         </div>
 
                         {/* Large Vercel Dark Canvas Terminal (min-h-[420px] max-h-[550px]) */}
-                        <div className="bg-zinc-950 border border-[#27272a] rounded-xl p-4 font-mono text-[12px] text-zinc-200 overflow-x-auto min-h-[420px] max-h-[550px] custom-scrollbar leading-relaxed shadow-inner">
+                        <div className="bg-zinc-950 border border-[#272727] rounded-xl p-4 font-mono text-[12px] text-zinc-200 overflow-x-auto min-h-[420px] max-h-[550px] custom-scrollbar leading-relaxed shadow-inner">
                           {logLines.length > 0 ? (
                             <div className="space-y-0.5 font-mono">
                               {logLines.map((line, idx) => renderVercelLogLine(line, idx))}

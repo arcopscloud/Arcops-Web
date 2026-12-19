@@ -5,7 +5,6 @@ import { ProtectedRoute } from "@/components/protected-route";
 import Link from "next/link";
 import {
   ArrowLeft,
-  HardDrive,
   Upload,
   FileText,
   Download,
@@ -14,7 +13,6 @@ import {
   Check,
   Search,
   RefreshCw,
-  Plus,
 } from "lucide-react";
 import { GATEWAY_URL } from "@/config";
 import { getBuckStreamClient } from "@/lib/buckstream";
@@ -37,7 +35,7 @@ export default function BuckstreamConsolePage() {
       return rawObjects.map((k) => ({
         name: k.replace(/^uploads\/(tenant_[^/]+\/)?/, "").replace(/^sandbox\/(prj_[^/]+\/)?/, ""),
         rawKey: k,
-        size: "S3 Object",
+        size: "File",
         time: "Active",
         downloadUrl: `${BROKER_URL}/api/download/${k}`,
       }));
@@ -107,30 +105,30 @@ export default function BuckstreamConsolePage() {
         />
 
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-800">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#222222]">
           <div>
-            <div className="flex items-center gap-2 text-xs text-purple-400 font-mono mb-1">
-              <Link href="/dashboard" className="hover:underline flex items-center gap-1">
+            <div className="flex items-center gap-2 text-xs text-[#737373] mb-1.5">
+              <Link href="/dashboard" className="hover:text-[#F5F5F5] transition-colors flex items-center gap-1">
                 <ArrowLeft className="size-3" /> Dashboard
               </Link>
               <span>/</span>
-              <span>BuckStream S3 Storage</span>
+              <span className="text-[#A3A3A3]">BuckStream Storage</span>
             </div>
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
-              <span>BuckStream Asset Manager</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-zinc-900 text-zinc-300 border border-zinc-700">
-                S3 Private Bucket
+            <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[#F5F5F5] flex items-center gap-2.5">
+              <span>BuckStream Storage</span>
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#0A0A0A] text-[#A3A3A3] border border-[#262626]">
+                Private vault
               </span>
             </h1>
-            <p className="text-xs text-zinc-400 mt-1">
-              Securely store, stream, and deploy media assets without exposing AWS S3 or Cloudflare R2 bucket credentials.
+            <p className="text-xs text-[#A3A3A3] mt-1">
+              Upload, stream, and manage private images, videos, documents, and user files separated by API key.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => refetch()}
-              className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              className="h-9 w-9 flex items-center justify-center rounded-lg bg-[#0A0A0A] border border-[#262626] hover:border-[#404040] text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors cursor-pointer"
               title="Refresh"
             >
               <RefreshCw className="size-4" />
@@ -138,7 +136,7 @@ export default function BuckstreamConsolePage() {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7950ee] hover:bg-[#6940de] text-white text-xs font-semibold transition-colors shadow-sm"
+              className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
               <Upload className="size-3.5" />
               <span>{uploading ? "Uploading..." : "Upload File"}</span>
@@ -155,47 +153,47 @@ export default function BuckstreamConsolePage() {
               placeholder="Search assets by file name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition-colors"
+              className="w-full h-9 pl-9 pr-3 rounded-lg bg-[#0A0A0A] border border-[#262626] text-xs text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#404040] transition-colors"
             />
           </div>
 
-          <div className="text-xs font-mono text-zinc-400">
-            Total Stored: <span className="text-purple-300 font-semibold">{assets.length} files</span> (14.2 MB used)
+          <div className="text-xs font-mono text-[#737373]">
+            Total stored: <span className="text-[#F5F5F5] font-medium">{assets.length} files</span>
           </div>
         </div>
 
         {/* Assets Table */}
-        <div className="rounded-xl border border-zinc-800 bg-black shadow-xl overflow-hidden">
+        <div className="rounded-xl border border-[#262626] bg-[#000000] overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-zinc-800 bg-zinc-950/60 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
-                <th className="py-3 px-5">Asset Name</th>
-                <th className="py-3 px-4">Size</th>
+              <tr className="border-b border-[#1C1C1C] bg-[#0A0A0A] text-xs font-medium text-[#737373]">
+                <th className="py-3 px-5">File</th>
+                <th className="py-3 px-4">Type</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60 text-xs">
+            <tbody className="divide-y divide-[#1C1C1C] text-xs">
               {filteredAssets.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-zinc-500 font-mono text-xs">
-                    No files found. Click "Upload File" to store your first S3 object.
+                  <td colSpan={4} className="py-8 text-center text-[#737373] font-mono text-xs">
+                    No files found. Click &ldquo;Upload File&rdquo; to upload your first file.
                   </td>
                 </tr>
               ) : (
                 filteredAssets.map((asset) => (
-                  <tr key={asset.rawKey} className="hover:bg-zinc-900/40 transition-colors group">
+                  <tr key={asset.rawKey} className="hover:bg-[#0A0A0A] transition-colors group">
                     <td className="py-3 px-5">
                       <div className="flex items-center gap-2.5">
-                        <FileText className="size-4 text-purple-400 shrink-0" />
-                        <span className="font-mono font-medium text-zinc-200 group-hover:text-white truncate">
+                        <FileText className="size-4 text-[#A3A3A3] shrink-0" />
+                        <span className="font-mono font-medium text-[#D4D4D4] group-hover:text-[#F5F5F5] truncate">
                           {asset.name}
                         </span>
                       </div>
                     </td>
-                    <td className="py-3 px-4 font-mono text-zinc-400">{asset.size}</td>
+                    <td className="py-3 px-4 font-mono text-[#737373]">{asset.size}</td>
                     <td className="py-3 px-4 font-mono">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-zinc-900 text-emerald-400 border border-zinc-700">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-[#0A0A0A] text-emerald-400 border border-[#262626]">
                         {asset.time}
                       </span>
                     </td>
@@ -203,29 +201,29 @@ export default function BuckstreamConsolePage() {
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           onClick={() => handleCopyLink(asset.name)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors text-[11px] font-mono"
-                          title="Copy Public CDN URL"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] transition-colors text-[11px] font-mono cursor-pointer"
+                          title="Copy File URL"
                         >
                           {copiedKey === asset.name ? (
                             <Check className="size-3 text-emerald-400" />
                           ) : (
                             <Copy className="size-3" />
                           )}
-                          <span>{copiedKey === asset.name ? "Copied" : "CDN URL"}</span>
+                          <span>{copiedKey === asset.name ? "Copied" : "URL"}</span>
                         </button>
                         <a
                           href={asset.downloadUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border border-zinc-700 transition-all text-[11px] font-mono"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] transition-colors text-[11px] font-mono"
                         >
                           <Download className="size-3" />
                           <span>Get</span>
                         </a>
                         <button
                           onClick={() => handleDelete(asset.rawKey)}
-                          className="p-1 rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                          title="Delete Object"
+                          className="p-1.5 rounded-md text-[#737373] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          title="Delete File"
                         >
                           <Trash2 className="size-3.5" />
                         </button>

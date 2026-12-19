@@ -289,17 +289,17 @@ export function TablesPage() {
       {/* Columns Modal (Centered Overlay) */}
       {selectedTableColumns && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg p-6 rounded-lg bg-black border border-zinc-800 shadow-2xl flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+          <div className="w-full max-w-lg p-6 rounded-lg bg-[#0A0A0A] border border-[#262626] flex flex-col gap-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#1C1C1C]">
               <div className="flex items-center gap-2">
-                <Table className="size-4 text-zinc-300" />
-                <span className="text-sm font-bold text-white">
-                  Columns for <code className="text-zinc-200 font-mono">{selectedTableColumns}</code>
+                <Table className="size-4 text-[#A3A3A3]" />
+                <span className="text-sm font-semibold text-[#F5F5F5]">
+                  Columns for <code className="text-[#F5F5F5] font-mono">{selectedTableColumns}</code>
                 </span>
               </div>
               <button
                 onClick={() => setSelectedTableColumns(null)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
+                className="p-1 rounded-lg text-[#737373] hover:text-[#F5F5F5] hover:bg-[#141414] cursor-pointer"
               >
                 <X className="size-4" />
               </button>
@@ -307,23 +307,23 @@ export function TablesPage() {
 
             <div className="flex flex-col gap-2 font-mono text-xs max-h-60 overflow-y-auto">
               {loadingCols ? (
-                <div className="py-6 text-center text-zinc-500 font-mono text-xs">
+                <div className="py-6 text-center text-[#737373] font-mono text-xs">
                   Loading columns...
                 </div>
               ) : columnsData.length > 0 ? (
                 columnsData.map((c) => (
                   <div
                     key={c.name}
-                    className="flex justify-between p-2.5 rounded-lg bg-zinc-900/80 border border-zinc-800 text-zinc-300"
+                    className="flex justify-between p-2.5 rounded-lg bg-black border border-[#1C1C1C] text-[#D4D4D4]"
                   >
-                    <span className="font-bold text-zinc-200">{c.name}</span>
-                    <span className="text-zinc-500">
-                      {c.type} {c.isNullable ? "· NULLABLE" : "· NOT NULL"}
+                    <span className="font-semibold text-[#F5F5F5]">{c.name}</span>
+                    <span className="text-[#737373]">
+                      {c.type} {c.isNullable ? "· nullable" : "· not null"}
                     </span>
                   </div>
                 ))
               ) : (
-                <div className="py-4 text-center text-zinc-500 font-mono text-xs">
+                <div className="py-4 text-center text-[#737373] font-mono text-xs">
                   No columns metadata found
                 </div>
               )}
@@ -332,7 +332,7 @@ export function TablesPage() {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setSelectedTableColumns(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer transition-colors"
+                className="px-4 py-2 rounded-lg text-xs font-medium bg-[#141414] hover:bg-[#1C1C1C] border border-[#262626] text-[#F5F5F5] cursor-pointer transition-colors"
               >
                 Close
               </button>
@@ -344,18 +344,18 @@ export function TablesPage() {
       {/* Create Table Modal (Clean Centered Slide-In) */}
       {isCreateTableOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-2xl bg-black border border-zinc-800 rounded-lg shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+          <div className="w-full max-w-2xl bg-[#0A0A0A] border border-[#262626] rounded-lg flex flex-col max-h-[90vh] overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-zinc-800 shrink-0">
+            <div className="flex items-center justify-between p-5 border-b border-[#1C1C1C] shrink-0">
               <div>
-                <h2 className="text-base font-bold text-white">Create a New Table</h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Define columns and constraints for the <code className="text-zinc-200 font-mono">public</code> schema.
+                <h2 className="text-base font-semibold text-[#F5F5F5]">Create a New Table</h2>
+                <p className="text-xs text-[#A3A3A3] mt-0.5">
+                  Define columns and constraints for the <code className="text-[#F5F5F5] font-mono">public</code> schema.
                 </p>
               </div>
               <button
                 onClick={() => setIsCreateTableOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-lg text-[#737373] hover:text-[#F5F5F5] hover:bg-[#141414] transition-colors cursor-pointer"
               >
                 <X className="size-4" />
               </button>
@@ -371,8 +371,8 @@ export function TablesPage() {
 
               {/* Table Name */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300">
-                  Table Name <span className="text-zinc-300">*</span>
+                <label className="text-xs font-semibold text-[#D4D4D4]">
+                  Table Name <span className="text-[#A3A3A3]">*</span>
                 </label>
                 <input
                   type="text"
@@ -380,20 +380,20 @@ export function TablesPage() {
                   placeholder="e.g. orders, user_profiles"
                   value={newTableName}
                   onChange={(e) => setNewTableName(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 outline-none focus:border-purple-500/60 font-mono transition-all"
+                  className="w-full h-9 px-3 rounded-lg bg-black border border-[#262626] text-xs text-[#F5F5F5] placeholder-[#525252] outline-none focus:border-[#525252] font-mono transition-all"
                 />
               </div>
 
               {/* Columns Builder */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-zinc-300">
+                  <label className="text-xs font-semibold text-[#D4D4D4]">
                     Columns ({newColumns.length})
                   </label>
                   <button
                     type="button"
                     onClick={handleAddColumn}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-900 border border-zinc-700 text-zinc-200 hover:bg-zinc-800 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-black border border-[#262626] text-[#F5F5F5] hover:bg-[#141414] transition-all cursor-pointer"
                   >
                     <Plus className="size-3" />
                     <span>Add Column</span>
@@ -404,20 +404,20 @@ export function TablesPage() {
                   {newColumns.map((col) => (
                     <div
                       key={col.id}
-                      className="flex items-center gap-2 p-2 rounded-lg bg-zinc-900/60 border border-zinc-800"
+                      className="flex items-center gap-2 p-2 rounded-lg bg-black border border-[#1C1C1C]"
                     >
                       <input
                         type="text"
                         placeholder="Column name"
                         value={col.name}
                         onChange={(e) => handleColumnChange(col.id, "name", e.target.value)}
-                        className="flex-1 h-8 px-2.5 rounded bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 outline-none focus:border-purple-500/60 font-mono"
+                        className="flex-1 h-8 px-2.5 rounded bg-[#0A0A0A] border border-[#262626] text-xs text-[#F5F5F5] placeholder-[#525252] outline-none focus:border-[#525252] font-mono"
                       />
 
                       <select
                         value={col.type}
                         onChange={(e) => handleColumnChange(col.id, "type", e.target.value)}
-                        className="h-8 px-2 rounded bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 font-mono outline-none focus:border-purple-500/60 cursor-pointer"
+                        className="h-8 px-2 rounded bg-[#0A0A0A] border border-[#262626] text-xs text-[#D4D4D4] font-mono outline-none focus:border-[#525252] cursor-pointer"
                       >
                         <option value="uuid">uuid</option>
                         <option value="int4">int4 (integer)</option>
@@ -432,23 +432,23 @@ export function TablesPage() {
                       </select>
 
                       <div className="flex items-center gap-2 px-1">
-                        <label className="inline-flex items-center gap-1 text-[11px] text-zinc-400 cursor-pointer">
+                        <label className="inline-flex items-center gap-1 text-[11px] text-[#A3A3A3] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={col.isPk}
                             onChange={(e) => handleColumnChange(col.id, "isPk", e.target.checked)}
-                            className="rounded border-zinc-700 bg-zinc-900 text-amber-500 cursor-pointer"
+                            className="rounded border-[#262626] bg-[#0A0A0A] accent-[#F5F5F5] cursor-pointer"
                           />
                           <span>PK</span>
                         </label>
 
-                        <label className="inline-flex items-center gap-1 text-[11px] text-zinc-400 cursor-pointer">
+                        <label className="inline-flex items-center gap-1 text-[11px] text-[#A3A3A3] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={col.isNullable}
                             disabled={col.isPk}
                             onChange={(e) => handleColumnChange(col.id, "isNullable", e.target.checked)}
-                            className="rounded border-zinc-700 bg-zinc-900 text-purple-500 cursor-pointer disabled:opacity-40"
+                            className="rounded border-[#262626] bg-[#0A0A0A] accent-[#F5F5F5] cursor-pointer disabled:opacity-40"
                           />
                           <span>Null</span>
                         </label>
@@ -458,7 +458,7 @@ export function TablesPage() {
                         type="button"
                         disabled={newColumns.length <= 1}
                         onClick={() => handleRemoveColumn(col.id)}
-                        className="p-1 rounded text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                        className="p-1 rounded text-[#737373] hover:text-red-400 hover:bg-[#141414] transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <X className="size-3.5" />
                       </button>
@@ -469,11 +469,11 @@ export function TablesPage() {
             </form>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-3 p-4 border-t border-zinc-800 shrink-0">
+            <div className="flex items-center justify-end gap-3 p-4 border-t border-[#1C1C1C] shrink-0">
               <button
                 type="button"
                 onClick={() => setIsCreateTableOpen(false)}
-                className="h-9 px-4 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-900 hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-lg text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] bg-[#141414] hover:bg-[#1C1C1C] border border-[#262626] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -481,11 +481,11 @@ export function TablesPage() {
                 type="submit"
                 form="create-table-form"
                 disabled={creating || !newTableName.trim()}
-                className="h-9 px-5 rounded-xl text-xs font-bold bg-[#7950ee] hover:bg-[#6940de] text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                className="h-9 px-5 rounded-lg text-xs font-semibold bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#000000] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
               >
                 {creating ? (
                   <>
-                    <RefreshCw className="size-3.5 animate-spin text-white" />
+                    <RefreshCw className="size-3.5 animate-spin text-[#000000]" />
                     <span>Executing DDL...</span>
                   </>
                 ) : (

@@ -219,8 +219,8 @@ export function SchemaVisualizerPage() {
         .react-flow__controls-button {
           background-color: transparent !important;
           border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-          fill: #a1a1aa !important;
-          color: #a1a1aa !important;
+          fill: #A3A3A3 !important;
+          color: #A3A3A3 !important;
           width: 32px !important;
           height: 32px !important;
         }
@@ -259,7 +259,7 @@ export function SchemaVisualizerPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find table..."
-              className="w-full h-9 bg-zinc-900 border border-zinc-800 focus:border-purple-500/60 rounded-xl pl-9 pr-4 text-xs text-white placeholder-zinc-500 outline-none transition-all font-sans"
+              className="w-full h-9 bg-[#0A0A0A] border border-[#262626] focus:border-[#404040] rounded-lg pl-9 pr-4 text-xs text-[#F5F5F5] placeholder-[#737373] outline-none transition-colors font-sans"
             />
           </div>
 
@@ -269,26 +269,26 @@ export function SchemaVisualizerPage() {
             disabled={rawTables.length === 0}
             className="h-9 py-0 px-3.5 text-xs font-mono gap-1.5"
           >
-            {copiedSql ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-zinc-400" />}
+            {copiedSql ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-[#A3A3A3]" />}
             <span>{copiedSql ? "Copied" : "Copy DDL"}</span>
           </PopButton>
 
           <PopButton
-            variant="purple"
+            variant="dark"
             onClick={handleAutoLayout}
-            className="h-9 py-0 px-4 text-xs font-bold gap-1.5"
+            className="h-9 py-0 px-4 text-xs font-medium gap-1.5"
           >
-            <Sparkles className="size-3.5 text-purple-200" />
+            <Sparkles className="size-3.5 text-[#D4D4D4]" />
             <span>Auto layout</span>
           </PopButton>
         </div>
       </div>
 
       {/* Main Large Interactive ReactFlow Canvas */}
-      <div className="w-full flex-1 min-h-0 rounded-lg border border-zinc-800 bg-black relative overflow-hidden shadow-2xl ">
+      <div className="w-full flex-1 min-h-0 rounded-xl border border-[#262626] bg-[#000000] relative overflow-hidden">
         {loading ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-zinc-400 font-mono text-xs z-30 bg-black">
-            <Layers className="size-8 text-zinc-300 animate-pulse" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[#737373] font-mono text-xs z-30 bg-[#000000]">
+            <Layers className="size-7 text-[#A3A3A3]" />
             <span>Connecting to PostgreSQL schema via DBMux ConnectRPC...</span>
           </div>
         ) : (
@@ -303,24 +303,24 @@ export function SchemaVisualizerPage() {
             minZoom={0.2}
             maxZoom={1.5}
             proOptions={{ hideAttribution: true }}
-            className="bg-zinc-950"
+            className="bg-[#000000]"
           >
             {/* Fine Dot Matrix Pattern */}
-            <Background color="#3f3f46" gap={24} size={1} />
-            <Controls className="!bg-black !border-zinc-800 !text-zinc-200 !rounded-lg overflow-hidden shadow-2xl" />
+            <Background color="#333333" gap={24} size={1} />
+            <Controls className="!bg-[#000000] !border-[#262626] !text-[#D4D4D4] !rounded-lg overflow-hidden" />
 
             {/* Dark MiniMap */}
             <MiniMap
-              nodeColor="#3f3f46"
-              maskColor="rgba(9, 9, 11, 0.85)"
-              className="!bg-black !border-zinc-800 !rounded-lg !shadow-2xl overflow-hidden"
+              nodeColor="#333333"
+              maskColor="rgba(0, 0, 0, 0.85)"
+              className="!bg-[#000000] !border-[#262626] !rounded-lg overflow-hidden"
               zoomable
               pannable
             />
 
             {/* Dark Legend Panel */}
             <Panel position="bottom-center" className="!mb-4">
-              <div className="flex items-center gap-6 px-5 py-2.5 rounded-lg bg-black  border border-zinc-800 text-xs font-mono text-zinc-300 shadow-2xl">
+              <div className="flex items-center gap-6 px-5 py-2.5 rounded-lg bg-[#000000] border border-[#262626] text-xs font-mono text-[#D4D4D4]">
                 <div className="flex items-center gap-1.5">
                   <Key className="size-3.5 text-amber-400" />
                   <span className="text-zinc-200 font-medium">Primary key</span>

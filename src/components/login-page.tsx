@@ -3,8 +3,24 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, AlertCircle, Sparkles, Mail, User, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Mail,
+  ShieldCheck,
+  User,
+} from "lucide-react";
+import { SiGithub, SiGoogle } from "react-icons/si";
 import { GATEWAY_URL } from "../config";
+
+function sanitizeRedirect(raw: string | null): string {
+  if (raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\")) {
+    return raw;
+  }
+  return "/dashboard";
+}
 
 export function LoginPage() {
   const router = useRouter();
@@ -16,17 +32,37 @@ export function LoginPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
 
-  // Status states
+  // Redirect & status states
+  const [safeRedirect, setSafeRedirect] = useState("/dashboard");
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   React.useEffect(() => {
-    // If user is already logged in, redirect them to /dashboard
-    const hasToken = localStorage.getItem("arcauth_token") || localStorage.getItem("authx_token");
-    if (hasToken) {
-      router.replace("/dashboard");
-    }
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const params = new URLSearchParams(window.location.search);
+      const nextPath = sanitizeRedirect(params.get("redirect"));
+      setSafeRedirect(nextPath);
+
+      const isExpired = params.get("expired") === "true";
+      if (isExpired) {
+        setSessionExpired(true);
+        return;
+      }
+
+      // If user is already logged in, redirect to sanitized target
+      const hasToken =
+        localStorage.getItem("arcauth_token") || localStorage.getItem("authx_token");
+      if (hasToken) {
+        router.replace(nextPath);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   // Handle Send OTP
@@ -59,10 +95,10 @@ export function LoginPage() {
       setSuccess(
         data.is_new_user
           ? `New registration for ${email}! 6-Digit OTP code sent to your email.`
-          : `Welcome back! 6-Digit OTP code sent to ${email}.`
+          : `Welcome back! 6-Digit OTP code sent to ${email}.`,
       );
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to send OTP code");
     } finally {
       setLoading(false);
     }
@@ -112,11 +148,15 @@ export function LoginPage() {
         }
         window.dispatchEvent(new Event("arcauth_login_success"));
         window.dispatchEvent(new Event("authx_login_success"));
-        setSuccess(data.is_new_user ? "Account created successfully! Redirecting..." : "Logged in successfully! Redirecting...");
-        setTimeout(() => router.push("/"), 1000);
+        setSuccess(
+          data.is_new_user
+            ? "Account created successfully! Redirecting..."
+            : "Logged in successfully! Redirecting...",
+        );
+        setTimeout(() => router.push(safeRedirect), 1000);
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "OTP verification failed");
     } finally {
       setLoading(false);
     }
@@ -124,163 +164,211 @@ export function LoginPage() {
 
   // Handle Social OAuth Redirect
   const handleSocialOAuth = (provider: "github" | "google") => {
-    const returnUrl = encodeURIComponent(window.location.origin);
+    const returnUrl = encodeURIComponent(`${window.location.origin}${safeRedirect}`);
     window.location.href = `${GATEWAY_URL}/api/auth/oauth/${provider}?redirect_url=${returnUrl}`;
   };
 
   return (
-    <div className="min-h-screen bg-olive-950 text-zinc-100 flex flex-col justify-center items-center px-4 relative overflow-hidden font-sans">
-      {/* Top back button */}
-      <div className="absolute top-6 left-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-100 transition-colors"
-        >
-          <ArrowLeft className="size-4" /> Go to Home
-        </Link>
-      </div>
-
-      {/* Main Login Card */}
-      <div className="w-full max-w-md bg-[#0c0c10] border border-zinc-800 rounded-lg p-8 relative z-10">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center size-11 rounded-lg bg-[#7950ee]/15 border border-[#7950ee]/30 text-[#a98ef7] mb-3">
-            <ShieldCheck className="size-5" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">Sign in to ArcOps</h1>
-          <p className="text-sm text-zinc-400 mt-1">1-Click Cloud Console</p>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#000000] text-[#F5F5F5] flex flex-col justify-center items-center px-4 py-10 sm:py-14 font-sans">
+      <div className="w-full max-w-md space-y-5">
+        {/* In-flow back link spaced cleanly below sticky navbar */}
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+          >
+            <ArrowLeft className="size-4" />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
-        {/* Error / Success Notifications */}
-        {error && (
-          <div className="mb-5 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
-            <AlertCircle className="size-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-        {success && (
-          <div className="mb-5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-2">
-            <CheckCircle2 className="size-4 shrink-0" />
-            <span>{success}</span>
-          </div>
-        )}
-
-        {/* EMAIL OTP FORM */}
-        <form onSubmit={otpSent ? handleVerifyOTP : handleSendOTP} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-neutral-300 mb-1.5 flex items-center gap-1.5">
-              <Mail className="size-3.5 text-neutral-400" /> Email Address
-            </label>
-            <input
-              type="email"
-              required
-              disabled={otpSent}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-              className="w-full bg-olive-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-olive-400/60 focus:outline-none focus:border-[#7950ee] transition-colors disabled:opacity-60"
-            />
+        {/* Main Login Card */}
+        <div className="w-full bg-[#111111] border border-[#262626] rounded-xl p-8">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center size-11 rounded-lg bg-[#7950EE]/15 border border-[#7950EE]/35 text-[#B28FF7] mb-3">
+              <ShieldCheck className="size-5" />
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#F5F5F5]">
+              Sign in to ArcOps Cloud
+            </h1>
+            <p className="text-sm text-[#A3A3A3] mt-1">1-Click Cloud Console</p>
           </div>
 
-          {/* Full Name field — ONLY appears when backend detects a new registration */}
-          {otpSent && isNewUser && (
-            <div className="animate-in fade-in duration-200">
-              <label className="block text-xs font-medium text-[#a98ef7] mb-1.5 flex items-center gap-1.5">
-                <User className="size-3.5 text-[#a98ef7]" /> Full Name (New User Registration)
-              </label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Your Name"
-                className="w-full bg-olive-950 border border-[#7950ee]/50 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-olive-400/60 focus:outline-none focus:border-[#7950ee] transition-colors"
-              />
+          {/* Session Expired Notice */}
+          {sessionExpired && !error && !success && (
+            <div
+              role="status"
+              className="mb-5 p-3 rounded-lg bg-[#000000] border border-amber-500/35 text-amber-300 text-xs flex items-center gap-2"
+            >
+              <Clock className="size-4 shrink-0" />
+              <span>Your session expired. Please sign in again to continue.</span>
             </div>
           )}
 
-          {otpSent && (
-            <div className="animate-in fade-in duration-200">
-              <label className="block text-xs font-medium text-zinc-100 mb-1.5 flex items-center gap-1.5">
-                <ShieldCheck className="size-3.5 text-[#a98ef7]" /> 6-Digit Email OTP Code
+          {/* Error / Success Notifications */}
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs flex items-center gap-2"
+            >
+              <AlertCircle className="size-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+          {success && (
+            <div
+              role="status"
+              className="mb-5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs flex items-center gap-2"
+            >
+              <CheckCircle2 className="size-4 shrink-0" />
+              <span>{success}</span>
+            </div>
+          )}
+
+          {/* EMAIL OTP FORM */}
+          <form onSubmit={otpSent ? handleVerifyOTP : handleSendOTP} className="space-y-4">
+            <div>
+              <label
+                htmlFor="login-email"
+                className="text-xs font-medium text-[#D4D4D4] mb-1.5 flex items-center gap-1.5"
+              >
+                <Mail className="size-3.5 text-[#A3A3A3]" /> Email Address
               </label>
               <input
-                type="text"
+                id="login-email"
+                type="email"
                 required
-                maxLength={6}
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value)}
-                placeholder="123456"
-                className="w-full bg-olive-950 border border-[#7950ee]/50 rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-olive-400/60 focus:outline-none focus:border-[#7950ee] transition-colors text-center tracking-widest font-mono text-lg"
+                autoComplete="email"
+                disabled={otpSent}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="w-full bg-[#000000] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#7950EE] transition-colors disabled:opacity-60"
               />
-              <div className="flex justify-between items-center mt-2">
-                <button
-                  type="button"
-                  onClick={() => { setOtpSent(false); setIsNewUser(false); setOtpCode(""); setError(null); setSuccess(null); }}
-                  className="text-[11px] text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+            </div>
+
+            {/* Full Name field — ONLY appears when backend detects a new registration */}
+            {otpSent && isNewUser && (
+              <div>
+                <label
+                  htmlFor="login-full-name"
+                  className="text-xs font-medium text-[#B28FF7] mb-1.5 flex items-center gap-1.5"
                 >
-                  Change Email
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSendOTP()}
-                  className="text-[11px] text-[#a98ef7] hover:text-zinc-100 font-medium transition-colors cursor-pointer"
-                >
-                  Resend Code
-                </button>
+                  <User className="size-3.5 text-[#B28FF7]" /> Full Name (New User Registration)
+                </label>
+                <input
+                  id="login-full-name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your Name"
+                  className="w-full bg-[#000000] border border-[#7950EE]/50 rounded-lg px-3.5 py-2.5 text-sm text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#7950EE] transition-colors"
+                />
               </div>
+            )}
+
+            {otpSent && (
+              <div>
+                <label
+                  htmlFor="login-otp-code"
+                  className="text-xs font-medium text-[#F5F5F5] mb-1.5 flex items-center gap-1.5"
+                >
+                  <ShieldCheck className="size-3.5 text-[#B28FF7]" /> 6-Digit Email OTP Code
+                </label>
+                <input
+                  id="login-otp-code"
+                  type="text"
+                  required
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder="123456"
+                  className="w-full bg-[#000000] border border-[#7950EE]/50 rounded-lg px-3.5 py-2.5 text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#7950EE] transition-colors text-center tracking-widest font-mono text-lg"
+                />
+                <div className="flex justify-between items-center mt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(false);
+                      setIsNewUser(false);
+                      setOtpCode("");
+                      setError(null);
+                      setSuccess(null);
+                    }}
+                    className="text-[11px] text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                  >
+                    Change Email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSendOTP()}
+                    className="text-[11px] text-[#B28FF7] hover:text-[#F5F5F5] font-medium transition-colors cursor-pointer"
+                  >
+                    Resend Code
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#7950EE] hover:bg-[#6940DE] text-white font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm mt-2 disabled:opacity-50 cursor-pointer"
+            >
+              {loading
+                ? "Processing..."
+                : otpSent
+                  ? isNewUser
+                    ? "Complete Registration"
+                    : "Verify Code & Sign In"
+                  : "Send Email OTP"}
+            </button>
+
+            <p className="text-[11px] font-mono text-[#737373] text-center pt-1">
+              OTPs delivered via{" "}
+              <Link href="/paperplane" className="text-[#B28FF7] hover:underline">
+                Paperplane
+              </Link>
+            </p>
+          </form>
+
+          {/* HORIZONTAL DIVIDER */}
+          <div className="relative my-6 text-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[#262626]" />
             </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm mt-2 disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? "Processing..." : otpSent ? (isNewUser ? "Complete Registration" : "Verify Code & Sign In") : "Send Email OTP"}
-          </button>
-        </form>
-
-        {/* HORIZONTAL DIVIDER */}
-        <div className="relative my-6 text-center">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-zinc-800" />
+            <span className="relative bg-[#111111] px-3 text-xs text-[#A3A3A3] font-medium">
+              Or continue with OAuth
+            </span>
           </div>
-          <span className="relative bg-[#0c0c10] px-3 text-xs text-zinc-400 font-medium">
-            Or continue with OAuth
-          </span>
-        </div>
 
-        {/* SOCIAL LOGINS (Google & GitHub) */}
-        <div className="flex items-center justify-center gap-4">
-          {/* Google Button */}
-          <button
-            type="button"
-            onClick={() => handleSocialOAuth("google")}
-            title="Sign in with Google"
-            className="flex-1 py-2.5 px-4 rounded-lg bg-olive-950 border border-zinc-800 flex items-center justify-center gap-2.5 hover:bg-zinc-900 hover:border-zinc-700 transition-colors cursor-pointer text-xs font-medium text-zinc-100"
-          >
-            <svg className="size-4 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-            </svg>
-            Google
-          </button>
+          {/* SOCIAL LOGINS (Google & GitHub) */}
+          <div className="flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => handleSocialOAuth("google")}
+              title="Sign in with Google"
+              className="flex-1 py-2.5 px-4 rounded-lg bg-[#000000] border border-[#262626] flex items-center justify-center gap-2.5 hover:bg-[#1C1C1C] hover:border-[#7950EE]/50 transition-colors cursor-pointer text-xs font-medium text-[#F5F5F5]"
+            >
+              <SiGoogle className="size-4 shrink-0 text-[#F5F5F5]" aria-hidden="true" />
+              <span>Google</span>
+            </button>
 
-          {/* GitHub Button */}
-          <button
-            type="button"
-            onClick={() => handleSocialOAuth("github")}
-            title="Sign in with GitHub"
-            className="flex-1 py-2.5 px-4 rounded-lg bg-olive-950 border border-zinc-800 flex items-center justify-center gap-2.5 hover:bg-zinc-900 hover:border-zinc-700 transition-colors cursor-pointer text-xs font-medium text-zinc-100"
-          >
-            <svg className="size-4 shrink-0 fill-current text-white transition-transform group-hover:scale-110" viewBox="0 0 24 24">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-            GitHub
-          </button>
+            <button
+              type="button"
+              onClick={() => handleSocialOAuth("github")}
+              title="Sign in with GitHub"
+              className="flex-1 py-2.5 px-4 rounded-lg bg-[#000000] border border-[#262626] flex items-center justify-center gap-2.5 hover:bg-[#1C1C1C] hover:border-[#7950EE]/50 transition-colors cursor-pointer text-xs font-medium text-[#F5F5F5]"
+            >
+              <SiGithub className="size-4 shrink-0 text-[#F5F5F5]" aria-hidden="true" />
+              <span>GitHub</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

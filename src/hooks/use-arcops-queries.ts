@@ -99,7 +99,7 @@ export function getPlanQuotaLimits(planTier?: number): PlanQuotaLimits {
         name: "Pro",
         postgresMaxMb: 4000, // 4 GB PostgreSQL
         redisMaxMb: 500,     // 500 MB Redis/Valkey
-        s3MaxGb: 15,         // 15 GB AS3
+        s3MaxGb: 15,         // 15 GB BuckStream Storage
         rateLimitRps: 50,
       };
     case 2:
@@ -108,7 +108,7 @@ export function getPlanQuotaLimits(planTier?: number): PlanQuotaLimits {
         name: "Premium",
         postgresMaxMb: 20000, // 20 GB Database
         redisMaxMb: 2500,    // 2.5 GB Redis
-        s3MaxGb: 100,        // 100 GB AS3
+        s3MaxGb: 100,        // 100 GB BuckStream Storage
         rateLimitRps: 250,
       };
     case 3:
@@ -127,8 +127,8 @@ export function getPlanQuotaLimits(planTier?: number): PlanQuotaLimits {
         name: "Hobby",
         postgresMaxMb: 600,  // 600 MB Postgres ($0 hard cap)
         redisMaxMb: 100,     // 100 MB Redis
-        s3MaxGb: 1,          // 1 GB AS3
-        rateLimitRps: 10,
+        s3MaxGb: 1,          // 1 GB BuckStream Storage
+        rateLimitRps: 20,
       };
   }
 }
@@ -287,7 +287,7 @@ export function useFrontedgeProjectsQuery() {
 }
 
 /**
- * 4. BuckStream S3 Objects Query (Shared between Card 07 & BuckStream Console)
+ * 4. BuckStream Storage Objects Query (Shared between Card 07 & BuckStream Console)
  */
 export function useBuckStreamObjectsQuery() {
   return useQuery<string[]>({

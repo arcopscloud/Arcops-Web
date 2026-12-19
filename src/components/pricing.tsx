@@ -42,10 +42,11 @@ import {
   Tag,
   Loader2,
   X,
+  Send,
 } from "lucide-react";
 
+import { BiLogoPostgresql } from "react-icons/bi";
 import {
-  SiPostgresql,
   SiMongodb,
   SiMysql,
   SiRedis,
@@ -81,14 +82,13 @@ interface PricingProps {
 }
 
 const defaultProps: PricingProps = {
-  heading: "Simple, predictable pricing.",
-  description:
-    "Start building for free. Scale seamlessly as your application grows.",
+  heading: "Simple, predictable pricing",
+  description: "Start free. Scale as you grow.",
   plans: [
     {
       id: "free",
       name: "Hobby",
-      description: "Free cloud tier for side projects and personal experiments.",
+      description: "Free forever with hard caps.",
       monthlyDisplayPrice: "$0",
       yearlyDisplayPrice: "$0",
       periodTextMonthly: "/forever free",
@@ -99,20 +99,21 @@ const defaultProps: PricingProps = {
         "600 MB Postgres Database ($0 hard cap)",
         "300K Edge Requests / mo",
         "100K Node.js Serverless Executions / mo",
-        "1 GB AS3 (ArcOps S3) Storage ($0 hard cap)",
+        "1 GB BuckStream Storage ($0 hard cap)",
         "100 MB Redis Cache Storage",
         "50 CI/CD Builds / mo",
         "20 Requests / sec Rate Limit",
+        "Paperplane Starter OTPs included (100 Email · 25 Mobile/mo)",
         "Standard Support (< 36h SLA)",
       ],
       button: { text: "Get Started Free", url: "/login" },
       cardStyle: "default",
-      badge: "Side Projects",
+      badge: "Starter Tier",
     },
     {
       id: "pro",
       name: "Pro",
-      description: "For indie hackers and early SaaS apps needing high throughput.",
+      description: "For growing apps and SaaS teams.",
       monthlyDisplayPrice: "$24",
       yearlyDisplayPrice: "$19",
       periodTextMonthly: "/month",
@@ -123,10 +124,11 @@ const defaultProps: PricingProps = {
         "3 Million Edge Requests / mo",
         "1 Million Node.js Serverless Executions / mo",
         "4 GB PostgreSQL Database Engine",
-        "15 GB AS3 (ArcOps S3) Storage",
+        "15 GB BuckStream Storage",
         "500 MB Valkey / Redis Cache",
         "300 CI/CD Builds / mo",
         "50 RPS Burst Rate Limit",
+        "Built-in Paperplane Email & Mobile OTP routing ($0 verify fee)",
         "Priority Support (< 24h SLA)",
         "Pay-as-you-go Overages",
       ],
@@ -137,7 +139,7 @@ const defaultProps: PricingProps = {
     {
       id: "premium",
       name: "Premium",
-      description: "5x or greater limits than Pro with 3-Region HA.",
+      description: "5x limits with 3-region high availability.",
       monthlyDisplayPrice: "$59",
       yearlyDisplayPrice: "$49",
       periodTextMonthly: "/month",
@@ -151,9 +153,10 @@ const defaultProps: PricingProps = {
         "20 GB Database Storage Included",
         "Multi-Engine Freedom: PostgreSQL, MongoDB, or MySQL",
         "2.5 GB Dedicated Valkey / Redis Cache",
-        "100 GB AS3 (ArcOps S3) Storage (+3x free egress)",
+        "100 GB BuckStream Storage (+3x free egress)",
         "1,000 CI/CD Builds / mo",
         "250 RPS Burst Rate Limit",
+        "Paperplane OTP routing + custom BYOP provider support",
         "Expedited Priority Support (< 12h SLA)",
       ],
       button: { text: "Get Started with Premium", url: "/login" },
@@ -163,7 +166,7 @@ const defaultProps: PricingProps = {
     {
       id: "enterprise",
       name: "Enterprise",
-      description: "For B2B platforms requiring isolated customer workspaces.",
+      description: "Isolated workspaces and dedicated SLAs.",
       monthlyDisplayPrice: "Custom",
       yearlyDisplayPrice: "Custom",
       periodTextMonthly: " pricing",
@@ -173,6 +176,7 @@ const defaultProps: PricingProps = {
       features: [
         "Starts from $599 / month",
         "Per-tenant workspace (isolated DB to bucket folder)",
+        "Air-gapped Paperplane / BYOP SMTP & SMPP v3.4 option",
         "Direct Slack Connect with engineering",
         "99.99% uptime SLA",
       ],
@@ -209,10 +213,18 @@ const comparisonCategories = [
   {
     name: "Storage & Network Performance",
     features: [
-      { name: "AS3 (ArcOps S3) Storage", free: "1 GB", pro: "15 GB", premium: "100 GB", enterprise: "Unlimited / Custom" },
-      { name: "AS3 Egress Bandwidth", free: "3 GB (3x free)", pro: "45 GB (3x free)", premium: "300 GB (3x free)", enterprise: "Custom / 3x+" },
+      { name: "BuckStream Storage", free: "1 GB", pro: "15 GB", premium: "100 GB", enterprise: "Unlimited / Custom" },
+      { name: "BuckStream Egress Bandwidth", free: "3 GB (3x free)", pro: "45 GB (3x free)", premium: "300 GB (3x free)", enterprise: "Custom / 3x+" },
       { name: "Valkey / Redis Cache Storage", free: "100 MB", pro: "500 MB", premium: "2.5 GB", enterprise: "Custom In-Memory" },
       { name: "API Burst Rate Limit", free: "20 RPS", pro: "50 RPS", premium: "250 RPS", enterprise: "500+ RPS / Custom" },
+    ],
+  },
+  {
+    name: "OTP & Messaging (Paperplane)",
+    features: [
+      { name: "Built-in Email & Mobile OTP Router", free: "Paperplane Starter", pro: "Paperplane Included", premium: "Paperplane + BYOP", enterprise: "Dedicated / Air-Gapped" },
+      { name: "OTP Verification Fee", free: "$0.00 Free", pro: "$0.00 Free", premium: "$0.00 Free", enterprise: "$0.00 Free" },
+      { name: "Custom Provider (BYOP) Routing", free: "Console /settings", pro: "Console /settings", premium: "Console /settings", enterprise: "Custom URL / SMPP" },
     ],
   },
   {
@@ -231,8 +243,8 @@ const overageItems = [
   { resource: "Edge Requests", included: "3M (Pro) / 15M (Prem)", rate: "+$0.50 / extra 1 Million requests" },
   { resource: "Node.js Serverless Executions", included: "1M (Pro) / 5M (Prem)", rate: "+$2.50 / extra 1 Million calls" },
   { resource: "Database Storage", included: "4GB (Pro) / 20GB (Prem)", rate: "+$1.00 / extra 5 GB" },
-  { resource: "AS3 (ArcOps S3) Storage", included: "15GB (Pro) / 100GB (Prem)", rate: "+$0.50 / extra 20 GB (+3x free egress)" },
-  { resource: "AS3 Egress Bandwidth", included: "3x Stored Volume Free", rate: "+$0.015 / extra 1 GB (after 3x storage)" },
+  { resource: "BuckStream Storage", included: "15GB (Pro) / 100GB (Prem)", rate: "+$0.50 / extra 20 GB (+3x free egress)" },
+  { resource: "BuckStream Egress Bandwidth", included: "3x Stored Volume Free", rate: "+$0.015 / extra 1 GB (after 3x storage)" },
   { resource: "Redis Cache Storage", included: "500MB (Pro) / 2.5GB (Prem)", rate: "+$4.00 / extra 1 GB" },
   { resource: "API Rate Limit Burst", included: "50 RPS (Pro) / 250 RPS (Prem)", rate: "+$0.50 / extra 15 RPS" },
 ];
@@ -241,7 +253,7 @@ const addons = [
   {
     id: "addon_database",
     icon: Database,
-    engines: [SiPostgresql, SiMongodb, SiMysql],
+    engines: [BiLogoPostgresql, SiMongodb, SiMysql],
     title: "Multi-Engine Database Pass",
     desc: "Deploy dedicated MongoDB 8.0, MySQL 8.4, or PostgreSQL 18 with automatic daily backups.",
     price: "$10",
@@ -358,7 +370,8 @@ const getFeatureIcon = (feature: string) => {
   if (f.includes("database") || f.includes("postgres")) return <Database className={iconClass} />;
   if (f.includes("frontend") || f.includes("edge") || f.includes("ha") || f.includes("3-region")) return <Globe className={iconClass} />;
   if (f.includes("serverless") || f.includes("execution") || f.includes("compute")) return <Cpu className={iconClass} />;
-  if (f.includes("as3") || f.includes("storage") || f.includes("s3")) return <HardDrive className={iconClass} />;
+  if (f.includes("buckstream") || f.includes("storage") || f.includes("s3")) return <HardDrive className={iconClass} />;
+  if (f.includes("paperplane") || f.includes("otp") || f.includes("smpp")) return <Send className={iconClass} />;
   if (f.includes("cache") || f.includes("redis") || f.includes("valkey")) return <Zap className={iconClass} />;
   if (f.includes("build") || f.includes("ci/cd")) return <GitBranch className={iconClass} />;
   if (f.includes("rate limit") || f.includes("rps")) return <Activity className={iconClass} />;
@@ -537,12 +550,12 @@ const Pricing = (props: PricingProps) => {
   const renderCellValue = (val: string | boolean) => {
     if (typeof val === "boolean") {
       return val ? (
-        <Check className="size-4 text-purple-400 mx-auto" />
+        <Check className="size-4 text-[#D4D4D4] mx-auto" />
       ) : (
-        <Minus className="size-3.5 text-zinc-600 mx-auto" />
+        <Minus className="size-3.5 text-[#3F3F3F] mx-auto" />
       );
     }
-    return <span className="text-zinc-300 font-mono text-xs">{val}</span>;
+    return <span className="text-[#D4D4D4] font-mono text-xs">{val}</span>;
   };
 
   // Renders the CTA area for a plan card with live auth status and BillingModal integration
@@ -550,12 +563,19 @@ const Pricing = (props: PricingProps) => {
     const userTier = currentUser?.plan_tier ?? -1;
 
     if (plan.id === "enterprise") {
+      if (userTier >= 3) {
+        return (
+          <div className="w-full sm:w-auto px-7 h-11 flex items-center justify-center gap-2 border border-[#2A2A2A] bg-[#161616] rounded-lg text-[#D4D4D4] font-medium text-sm">
+            Current plan <Check className="size-4 text-[#A3A3A3]" />
+          </div>
+        );
+      }
       const enterpriseUrl =
         plan.button.url ||
         "mailto:support@arcopscloud.in?subject=ArcOps%20Enterprise%20%26%20Custom%20Cloud%20Inquiry";
       return (
         <a href={enterpriseUrl} className="w-full sm:w-auto block no-underline">
-          <Button className="w-full sm:w-auto px-7 bg-white hover:bg-zinc-200 text-black font-semibold text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md">
+          <Button className="w-full sm:w-auto px-7 bg-white hover:bg-zinc-200 text-black font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
             {plan.button.text || "Contact Sales"}
           </Button>
         </a>
@@ -566,7 +586,7 @@ const Pricing = (props: PricingProps) => {
       if (!currentUser) {
         return (
           <a href="/login?redirect=/pricing" className="w-full block no-underline">
-            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+            <Button className="w-full bg-[#0A0A0A] hover:bg-zinc-800 text-white border border-[#262626] font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
               Get Started Free
             </Button>
           </a>
@@ -574,23 +594,36 @@ const Pricing = (props: PricingProps) => {
       }
       if (userTier === 0) {
         return (
-          <div className="w-full h-11 flex items-center justify-center gap-2 border border-zinc-700 bg-transparent rounded-full text-zinc-300 font-medium text-sm">
-            Current Plan <Check className="size-4 text-emerald-400" />
+          <div className="w-full h-11 flex items-center justify-center gap-2 border border-[#2A2A2A] bg-[#161616] rounded-lg text-[#D4D4D4] font-medium text-sm">
+            Current plan <Check className="size-4 text-[#A3A3A3]" />
           </div>
         );
       }
       return (
-        <div className="w-full h-11 flex items-center justify-center border border-zinc-800/80 bg-transparent rounded-full text-zinc-500 font-medium text-sm">
-          Included in Every Plan
+        <div
+          aria-disabled="true"
+          className="w-full h-11 flex items-center justify-center border border-[#262626] bg-[#0A0A0A]/60 rounded-lg text-zinc-500 font-medium text-sm select-none"
+        >
+          Included in Higher Tier
         </div>
       );
     }
 
     if (plan.id === "pro") {
-      if (userTier === 1 || userTier === 2) {
+      if (userTier === 1) {
         return (
-          <div className="w-full h-11 flex items-center justify-center gap-2 border border-purple-500 bg-transparent rounded-full text-purple-300 font-medium text-sm">
-            Current Plan <Check className="size-4 text-purple-400" />
+          <div className="w-full h-11 flex items-center justify-center gap-2 border border-[#2A2A2A] bg-[#161616] rounded-lg text-[#D4D4D4] font-medium text-sm">
+            Current plan <Check className="size-4 text-[#A3A3A3]" />
+          </div>
+        );
+      }
+      if (userTier >= 2) {
+        return (
+          <div
+            aria-disabled="true"
+            className="w-full h-11 flex items-center justify-center border border-[#262626] bg-[#0A0A0A]/60 rounded-lg text-zinc-500 font-medium text-sm select-none"
+          >
+            {userTier >= 3 ? "Included in Enterprise" : "Included in Higher Tier"}
           </div>
         );
       }
@@ -602,7 +635,7 @@ const Pricing = (props: PricingProps) => {
             <Button
               onClick={() => handlePayInCard("launch_3m")}
               disabled={payLoading}
-              className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full bg-[#7950EE] hover:bg-[#6940DE] text-white font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               {payLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -634,21 +667,21 @@ const Pricing = (props: PricingProps) => {
           <div className="space-y-2.5 w-full">
             {/* Promo Code Pill directly in card */}
             {cardCoupon ? (
-              <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono shadow-sm">
+              <div className="flex items-center justify-between px-3.5 py-1.5 rounded-lg bg-[#161616] border border-[#2E2E2E] text-[#F5F5F5] text-xs font-mono">
                 <span className="flex items-center gap-1.5 truncate">
-                  <Check className="size-3.5 shrink-0" />
+                  <Check className="size-3.5 text-[#10B981] shrink-0" />
                   <strong>{cardCoupon.code}</strong> applied ({cardCoupon.discount_percent}% OFF)
                 </span>
                 <button
                   onClick={() => setCardCoupon(null)}
-                  className="text-emerald-400/60 hover:text-emerald-200 ml-1.5 cursor-pointer p-0.5"
+                  className="text-[#A3A3A3] hover:text-white ml-1.5 cursor-pointer p-0.5"
                   title="Remove promo code"
                 >
                   <X className="size-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="relative flex items-center bg-[#101216] border border-purple-500/80 rounded-full p-1 pl-3 text-xs focus-within:ring-1 focus-within:ring-purple-400 transition-all shadow-sm">
+              <div className="relative flex items-center bg-[#000000] border border-[#2A2A2A] rounded-lg p-1 pl-3 text-xs focus-within:border-[#525252] transition-colors">
                 <Tag className="w-3.5 h-3.5 text-zinc-400 mr-2 shrink-0" />
                 <input
                   type="text"
@@ -664,7 +697,7 @@ const Pricing = (props: PricingProps) => {
                 <button
                   onClick={() => handleApplyCouponInCard("pro")}
                   disabled={cardCouponLoading}
-                  className="px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer transition-colors shrink-0 disabled:opacity-60"
+                  className="px-3 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer transition-colors shrink-0 disabled:opacity-60"
                 >
                   {cardCouponLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Apply"}
                 </button>
@@ -680,7 +713,7 @@ const Pricing = (props: PricingProps) => {
             <Button
               onClick={() => handlePayInCard("pro")}
               disabled={payLoading}
-              className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full bg-[#7950EE] hover:bg-[#6940DE] text-white font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               {payLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -711,7 +744,7 @@ const Pricing = (props: PricingProps) => {
         return (
           <div className="space-y-2 w-full">
             <a href="/login?redirect=/pricing" className="w-full block no-underline">
-              <Button className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              <Button className="w-full bg-[#7950EE] hover:bg-[#6940DE] text-white font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
                 Get Started with Pro
               </Button>
             </a>
@@ -721,7 +754,7 @@ const Pricing = (props: PricingProps) => {
                 setCardCoupon(null);
                 setCardCouponError("");
               }}
-              className="w-full text-center text-xs text-purple-400 hover:text-purple-300 font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
+              className="w-full text-center text-xs text-[#A3A3A3] hover:text-[#F5F5F5] font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
             >
               <span>Or get 3 Months for {currency === "INR" ? "₹1,900" : "$19"} (one-time)</span>
               <ChevronRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
@@ -738,7 +771,7 @@ const Pricing = (props: PricingProps) => {
               setCardCoupon(null);
               setCardCouponError("");
             }}
-            className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full bg-[#7950EE] hover:bg-[#6940DE] text-white font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
             Upgrade to Pro
           </Button>
@@ -748,7 +781,7 @@ const Pricing = (props: PricingProps) => {
               setCardCoupon(null);
               setCardCouponError("");
             }}
-            className="w-full text-center text-xs text-purple-400 hover:text-purple-300 font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
+            className="w-full text-center text-xs text-[#A3A3A3] hover:text-[#F5F5F5] font-medium py-1 cursor-pointer transition-colors flex items-center justify-center gap-1 group"
           >
             <span>Or get 3 Months for {currency === "INR" ? "₹1,900" : "$19"} (one-time)</span>
             <ChevronRight className="size-3 group-hover:translate-x-0.5 transition-transform" />
@@ -758,10 +791,20 @@ const Pricing = (props: PricingProps) => {
     }
 
     if (plan.id === "premium") {
-      if (userTier === 3 || userTier === 4) {
+      if (userTier === 2) {
         return (
-          <div className="w-full h-11 flex items-center justify-center gap-2 border border-purple-500 bg-transparent rounded-full text-purple-300 font-medium text-sm">
-            Current Plan <Check className="size-4 text-purple-400" />
+          <div className="w-full h-11 flex items-center justify-center gap-2 border border-[#2A2A2A] bg-[#161616] rounded-lg text-[#D4D4D4] font-medium text-sm">
+            Current plan <Check className="size-4 text-[#A3A3A3]" />
+          </div>
+        );
+      }
+      if (userTier >= 3) {
+        return (
+          <div
+            aria-disabled="true"
+            className="w-full h-11 flex items-center justify-center border border-[#262626] bg-[#0A0A0A]/60 rounded-lg text-zinc-500 font-medium text-sm select-none"
+          >
+            Included in Enterprise
           </div>
         );
       }
@@ -772,21 +815,21 @@ const Pricing = (props: PricingProps) => {
           <div className="space-y-2.5 w-full">
             {/* Promo Code Pill directly in card */}
             {cardCoupon ? (
-              <div className="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono shadow-sm">
+              <div className="flex items-center justify-between px-3.5 py-1.5 rounded-lg bg-[#161616] border border-[#2E2E2E] text-[#F5F5F5] text-xs font-mono">
                 <span className="flex items-center gap-1.5 truncate">
-                  <Check className="size-3.5 shrink-0" />
+                  <Check className="size-3.5 text-[#10B981] shrink-0" />
                   <strong>{cardCoupon.code}</strong> applied ({cardCoupon.discount_percent}% OFF)
                 </span>
                 <button
                   onClick={() => setCardCoupon(null)}
-                  className="text-emerald-400/60 hover:text-emerald-200 ml-1.5 cursor-pointer p-0.5"
+                  className="text-[#A3A3A3] hover:text-white ml-1.5 cursor-pointer p-0.5"
                   title="Remove promo code"
                 >
                   <X className="size-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="relative flex items-center bg-[#101216] border border-purple-500/80 rounded-full p-1 pl-3 text-xs focus-within:ring-1 focus-within:ring-purple-400 transition-all shadow-sm">
+              <div className="relative flex items-center bg-[#000000] border border-[#2A2A2A] rounded-lg p-1 pl-3 text-xs focus-within:border-[#525252] transition-colors">
                 <Tag className="w-3.5 h-3.5 text-zinc-400 mr-2 shrink-0" />
                 <input
                   type="text"
@@ -802,7 +845,7 @@ const Pricing = (props: PricingProps) => {
                 <button
                   onClick={() => handleApplyCouponInCard("premium")}
                   disabled={cardCouponLoading}
-                  className="px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer transition-colors shrink-0 disabled:opacity-60"
+                  className="px-3 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium cursor-pointer transition-colors shrink-0 disabled:opacity-60"
                 >
                   {cardCouponLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : "Apply"}
                 </button>
@@ -818,7 +861,7 @@ const Pricing = (props: PricingProps) => {
             <Button
               onClick={() => handlePayInCard("premium")}
               disabled={payLoading}
-              className="w-full bg-[#7950ee] hover:bg-[#6940de] text-white font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full bg-[#7950EE] hover:bg-[#6940DE] text-white font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               {payLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -848,7 +891,7 @@ const Pricing = (props: PricingProps) => {
       if (!currentUser) {
         return (
           <a href="/login?redirect=/pricing" className="w-full block no-underline">
-            <Button className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm">
+            <Button className="w-full bg-[#0A0A0A] hover:bg-zinc-800 text-white border border-[#262626] font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
               Get Started with Premium
             </Button>
           </a>
@@ -862,7 +905,7 @@ const Pricing = (props: PricingProps) => {
             setCardCoupon(null);
             setCardCouponError("");
           }}
-          className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
+          className="w-full bg-[#0A0A0A] hover:bg-zinc-800 text-white border border-[#262626] font-medium text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
         >
           Upgrade to Premium
         </Button>
@@ -873,21 +916,20 @@ const Pricing = (props: PricingProps) => {
   };
 
   return (
-    <section className={cn("relative pt-24 sm:pt-28 pb-16 sm:pb-20 bg-olive-950 text-zinc-100 selection:bg-[#7950ee] selection:text-white min-h-screen overflow-hidden", className)}>
-      <div className="container mx-auto max-w-[1200px] px-5 sm:px-8">
-        {/* Header */}
-        <div className="mx-auto mb-10 max-w-3xl text-center space-y-3">
-          <div className="inline-block px-3.5 py-1 rounded-full bg-transparent border border-zinc-800 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
-            Pricing
-          </div>
-          <h2 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-white">
+    <section className={cn("relative pt-24 sm:pt-28 pb-20 sm:pb-24 bg-[#000000] text-[#F5F5F5] min-h-screen overflow-hidden", className)}>
+      <div className="container mx-auto max-w-[1160px] px-5 sm:px-8">
+        {/* Clean Minimal Header */}
+        <div className="mx-auto mb-10 max-w-2xl text-center space-y-4">
+          <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.036em] leading-[1.08] text-[#F5F5F5]">
             {heading}
-          </h2>
-          <p className="text-zinc-400 text-sm sm:text-[15px] max-w-2xl mx-auto leading-relaxed">{description}</p>
+          </h1>
+          <p className="text-[#A3A3A3] text-[15px] sm:text-base max-w-[54ch] mx-auto leading-[1.65]">
+            {description}
+          </p>
         </div>
 
         <div className="flex flex-col items-center">
-          {/* Dedicated Short Launch Pass Option (hidden for existing Pro / Premium users) */}
+          {/* Quiet Launch Pass Option (hidden for existing Pro / Premium users) */}
           {(!currentUser || (currentUser.plan_tier !== undefined && currentUser.plan_tier < 1)) && (
             <button
               onClick={() => {
@@ -895,23 +937,23 @@ const Pricing = (props: PricingProps) => {
                 setCardCoupon(null);
                 setCardCouponError("");
               }}
-              className="group mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#101216] border border-zinc-800 hover:border-purple-500/60 text-xs text-zinc-300 hover:text-white transition-all cursor-pointer shadow-sm"
+              className="group mb-7 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0A0A0A] border border-[#262626] hover:border-[#3A3A3A] text-xs text-[#D4D4D4] hover:text-white transition-colors cursor-pointer"
             >
-              <span>3 Months Pro for {currency === "INR" ? "₹1,900" : "$19"} • Zero AutoPay</span>
-              <ChevronRight className="size-3 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+              <span>3 months of Pro for {currency === "INR" ? "₹1,900" : "$19"} · One-time, no AutoPay</span>
+              <ChevronRight className="size-3.5 text-[#737373] group-hover:text-[#F5F5F5] group-hover:translate-x-0.5 transition-transform" />
             </button>
           )}
 
           {/* Controls: Billing & Currency Switches */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-10 w-full max-w-2xl">
-            <div className="relative inline-flex items-center p-1 rounded-full bg-[#101216] border border-zinc-800 text-sm shadow-sm shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-12 w-full max-w-2xl">
+            <div className="relative inline-flex items-center p-1 rounded-lg bg-[#000000] border border-[#262626] text-xs shrink-0">
               <button
                 onClick={() => setIsYearly(false)}
                 className={cn(
-                  "px-5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  "px-4 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
                   !isYearly
-                    ? "bg-zinc-800 text-white shadow-sm"
-                    : "text-zinc-400 hover:text-white bg-transparent"
+                    ? "bg-[#222222] text-[#F5F5F5]"
+                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
                 )}
               >
                 Monthly
@@ -919,27 +961,27 @@ const Pricing = (props: PricingProps) => {
               <button
                 onClick={() => setIsYearly(true)}
                 className={cn(
-                  "flex items-center gap-2 px-5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  "flex items-center gap-2 px-4 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
                   isYearly
-                    ? "bg-zinc-800 text-white shadow-sm"
-                    : "text-zinc-400 hover:text-white bg-transparent"
+                    ? "bg-[#222222] text-[#F5F5F5]"
+                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
                 )}
               >
                 <span>Yearly</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-transparent text-purple-400 border border-purple-500 font-medium ml-1">
+                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#161616] text-[#D4D4D4] border border-[#2A2A2A]">
                   -20%
                 </span>
               </button>
             </div>
 
-            <div className="relative inline-flex items-center p-1 rounded-full bg-[#101216] border border-zinc-800 text-xs font-mono shadow-sm shrink-0">
+            <div className="relative inline-flex items-center p-1 rounded-lg bg-[#000000] border border-[#262626] text-xs font-mono shrink-0">
               <button
                 onClick={() => setCurrency("INR")}
                 className={cn(
-                  "px-3.5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  "px-3.5 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
                   currency === "INR"
-                    ? "bg-zinc-800 text-white shadow-sm"
-                    : "text-zinc-400 hover:text-white bg-transparent"
+                    ? "bg-[#222222] text-[#F5F5F5]"
+                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
                 )}
               >
                 INR (₹)
@@ -947,10 +989,10 @@ const Pricing = (props: PricingProps) => {
               <button
                 onClick={() => setCurrency("USD")}
                 className={cn(
-                  "px-3.5 py-2 font-medium rounded-full transition-all duration-200 cursor-pointer select-none",
+                  "px-3.5 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
                   currency === "USD"
-                    ? "bg-zinc-800 text-white shadow-sm"
-                    : "text-zinc-400 hover:text-white bg-transparent"
+                    ? "bg-[#222222] text-[#F5F5F5]"
+                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
                 )}
               >
                 USD ($)
@@ -958,83 +1000,102 @@ const Pricing = (props: PricingProps) => {
             </div>
           </div>
 
-          {/* Top 3 Tiers Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full items-stretch">
+          {/* Top 3 Tiers Grid — Clean Single-Layer Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full items-stretch">
             {primaryPlans.map((plan) => {
               const numPrice = isYearly ? parseNumericPrice(plan.yearlyDisplayPrice) : parseNumericPrice(plan.monthlyDisplayPrice);
               const isHighlighted = plan.cardStyle === "highlighted" || plan.id === "pro";
               const featuresLabel =
                 plan.id === "free"
-                  ? "Hobby plan includes:"
+                  ? "Hobby includes"
                   : plan.id === "pro"
-                    ? "Everything in Hobby, plus:"
-                    : "Everything in Pro, plus:";
+                    ? "Everything in Hobby, plus"
+                    : "Everything in Pro, plus";
+
+              const billingSubtext =
+                plan.id === "free"
+                  ? "Free forever, hard capped"
+                  : plan.id === "pro"
+                    ? isYearly
+                      ? currency === "INR"
+                        ? "Billed annually (₹1,900/mo · ₹22,800/yr)"
+                        : "Billed annually ($19/mo · $228/yr)"
+                      : currency === "INR"
+                        ? "Billed monthly (₹2,400/mo)"
+                        : "Billed monthly ($24/mo)"
+                    : plan.id === "premium"
+                      ? isYearly
+                        ? currency === "INR"
+                          ? "Billed annually (₹4,900/mo · ₹58,800/yr)"
+                          : "Billed annually ($49/mo · $588/yr)"
+                        : currency === "INR"
+                          ? "Billed monthly (₹5,900/mo)"
+                          : "Billed monthly ($59/mo)"
+                      : isYearly
+                        ? plan.subTextYearly
+                        : plan.subTextMonthly;
 
               return (
                 <div
                   key={plan.id}
                   className={cn(
-                    "relative flex flex-col justify-between rounded-[28px] p-2 bg-[#0b0c10] transition-all duration-200",
+                    "relative flex flex-col justify-between rounded-xl p-6 sm:p-7 transition-colors duration-200",
                     isHighlighted
-                      ? "border-2 border-purple-500 shadow-xl shadow-black/80 z-10"
-                      : "border border-zinc-800 hover:border-zinc-700 shadow-md"
+                      ? "bg-[#0A0A0A] border border-[#3A3A3A]"
+                      : "bg-[#000000] border border-[#222222] hover:border-[#2E2E2E]"
                   )}
                 >
                   <div>
-                    {/* Top Panel - Solid clean surface */}
-                    <div className="rounded-[20px] p-7 sm:p-8 mb-6 bg-[#101216] border border-zinc-800/80">
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                      <h2 className="text-xl font-medium tracking-[-0.02em] text-[#F5F5F5]">
+                        {plan.name}
+                      </h2>
                       {plan.badge && (
-                        <span
-                          className={cn(
-                            "inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider mb-4 border bg-transparent",
-                            isHighlighted
-                              ? "text-purple-400 border-purple-500 font-medium"
-                              : plan.id === "premium"
-                                ? "text-purple-300 border-purple-600/60 font-semibold"
-                                : "text-zinc-400 border-zinc-800"
-                          )}
-                        >
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-[#262626] bg-[#161616] text-[#D4D4D4]">
                           {plan.badge}
                         </span>
                       )}
-                      <h3 className="text-2xl font-semibold tracking-tight text-white mb-2">
-                        {plan.name}
-                      </h3>
-                      <p className="text-sm text-zinc-400 leading-relaxed min-h-[44px]">
-                        {plan.description}
-                      </p>
                     </div>
 
-                    {/* Pricing & CTA */}
-                    <div className="px-5 sm:px-6 pb-2">
-                      <div className="flex items-baseline gap-2 mb-6">
-                        <span className="text-[44px] sm:text-5xl font-semibold tracking-tight text-white font-mono leading-none">
+                    <p className="text-sm text-[#A3A3A3] leading-relaxed min-h-[42px] mb-6">
+                      {plan.description}
+                    </p>
+
+                    {/* Price */}
+                    <div className="mb-6">
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className="text-4xl sm:text-[44px] font-medium tracking-[-0.03em] text-[#F5F5F5] leading-none">
                           {numPrice !== null ? (
                             <RollingValue amount={numPrice} currency={currency} />
                           ) : (
                             isYearly ? plan.yearlyDisplayPrice : plan.monthlyDisplayPrice
                           )}
                         </span>
-                        <span className="text-xs sm:text-sm text-zinc-400 font-normal">
-                          / Month
+                        <span className="text-xs text-[#737373]">
+                          / month
                         </span>
                       </div>
+                      {billingSubtext && (
+                        <div className="mt-2 text-xs text-[#737373]">
+                          {billingSubtext}
+                        </div>
+                      )}
+                    </div>
 
-                      <div className="mb-2">
-                        {renderPlanCTA(plan)}
-                      </div>
+                    <div className="mb-7">
+                      {renderPlanCTA(plan)}
+                    </div>
 
-                      <DottedRule className="my-8 text-zinc-800" />
-
-                      <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-zinc-500 mb-5">
+                    <div className="pt-6 border-t border-[#222222]">
+                      <div className="text-xs font-medium text-[#737373] mb-4">
                         {featuresLabel}
                       </div>
 
-                      <ul className="space-y-4 text-sm mb-6">
+                      <ul className="space-y-3 text-sm">
                         {plan.features.map((feature, idx) => (
-                          <li key={idx} className="flex items-start gap-3">
+                          <li key={idx} className="flex items-start gap-2.5">
                             {getFeatureIcon(feature)}
-                            <span className="leading-snug">{renderFeatureText(feature)}</span>
+                            <span className="leading-snug text-[#D4D4D4]">{renderFeatureText(feature)}</span>
                           </li>
                         ))}
                       </ul>
@@ -1045,38 +1106,36 @@ const Pricing = (props: PricingProps) => {
             })}
           </div>
 
-          {/* Full-Width Enterprise Row */}
+          {/* Full-Width Enterprise Row — Clean Single-Layer Card */}
           {enterprisePlan && (
-            <div className="w-full mt-6 rounded-[28px] bg-[#0b0c10] border border-zinc-800 p-2 sm:p-2.5 overflow-hidden shadow-xl">
-              <div className="flex flex-col lg:flex-row items-stretch gap-4 sm:gap-6">
-                {/* Left Column */}
-                <div className="lg:w-[35%] rounded-[20px] bg-[#101216] border border-zinc-800/80 p-7 sm:p-8 flex flex-col justify-between">
-                  <div>
-                    <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider mb-4 border bg-transparent text-zinc-400 border-zinc-800">
-                      {enterprisePlan.badge || "Custom Solutions"}
-                    </span>
-                    <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mb-2.5">
+            <div className="w-full mt-5 rounded-xl bg-[#000000] border border-[#222222] p-6 sm:p-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#F5F5F5]">
                       {enterprisePlan.name}
-                    </h3>
-                    <p className="text-sm text-zinc-400 leading-relaxed mb-6">
-                      {enterprisePlan.description}
-                    </p>
+                    </h2>
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-[#262626] bg-[#161616] text-[#A3A3A3]">
+                      {enterprisePlan.badge || "Custom"}
+                    </span>
                   </div>
-                  <div>
+                  <p className="text-sm text-[#A3A3A3] leading-relaxed max-w-[44ch]">
+                    {enterprisePlan.description}
+                  </p>
+                  <div className="pt-1">
                     {renderPlanCTA(enterprisePlan)}
                   </div>
                 </div>
 
-                {/* Right Column */}
-                <div className="lg:w-[65%] p-6 sm:p-8 flex flex-col justify-center">
-                  <div className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-zinc-500 mb-6">
-                    Enterprise Capabilities &amp; SLAs
+                <div className="lg:col-span-7 lg:pl-6 lg:border-l lg:border-[#222222]">
+                  <div className="text-xs font-medium text-[#737373] mb-4">
+                    Enterprise capabilities &amp; SLAs
                   </div>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
                     {enterprisePlan.features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
+                      <li key={idx} className="flex items-start gap-2.5">
                         {getFeatureIcon(feat)}
-                        <span className="leading-snug">{renderFeatureText(feat)}</span>
+                        <span className="leading-snug text-[#D4D4D4]">{renderFeatureText(feat)}</span>
                       </li>
                     ))}
                   </ul>
@@ -1085,33 +1144,34 @@ const Pricing = (props: PricingProps) => {
             </div>
           )}
 
-          {/* Pay-As-You-Go Overages */}
-          <div className="w-full max-w-4xl mx-auto mt-20 border-t border-zinc-800/80 pt-16">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          {/* Pay-As-You-Go Overages (No Full-Width Section Line) */}
+          <div className="w-full max-w-4xl mx-auto mt-24">
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
               <div>
-                <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight flex items-center gap-2.5">
-                  <Sliders className="size-5 text-zinc-400" /> Pay-As-You-Go Overages
-                </h3>
-                <p className="text-sm text-zinc-400 mt-2">
+                <h2 className="text-2xl font-medium text-[#F5F5F5] tracking-[-0.025em] flex items-center gap-2.5">
+                  <Sliders className="size-4 text-[#737373]" />
+                  <span>Pay-as-you-go overages</span>
+                </h2>
+                <p className="text-sm text-[#A3A3A3] mt-1.5 max-w-[58ch]">
                   2-tier fullstack scaling: Edge requests (+$0.50/1M) cover incoming routing, and Serverless executions (+$2.50/1M) apply when backend compute runs.
                 </p>
               </div>
-              <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider text-zinc-400 border border-zinc-800 bg-transparent">
-                Pro &amp; Premium Tier
+              <span className="text-xs text-[#737373]">
+                Pro &amp; Premium plans
               </span>
             </div>
 
-            <div className="rounded-[24px] bg-[#0b0c10] border border-zinc-800 divide-y divide-zinc-800/70 overflow-hidden shadow-lg">
+            <div className="rounded-xl bg-[#000000] border border-[#222222] divide-y divide-[#1C1C1C] overflow-hidden">
               {overageItems.map((item, index) => (
                 <div
                   key={index}
-                  className="py-4 px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-xs hover:bg-[#101216]/50 transition-colors"
+                  className="py-4 px-5 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-xs hover:bg-[#0A0A0A] transition-colors"
                 >
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-medium text-sm text-zinc-200">{item.resource}</span>
-                    <span className="text-xs font-mono text-zinc-500">({item.included})</span>
+                    <span className="font-medium text-sm text-[#F5F5F5]">{item.resource}</span>
+                    <span className="text-xs font-mono text-[#737373]">({item.included})</span>
                   </div>
-                  <div className="font-mono text-xs text-zinc-300 bg-[#101216] border border-zinc-800 px-3 py-1 rounded-full shrink-0 w-fit">
+                  <div className="font-mono text-xs text-[#D4D4D4] bg-[#161616] border border-[#262626] px-3 py-1 rounded-md shrink-0 w-fit">
                     {item.rate}
                   </div>
                 </div>
@@ -1119,143 +1179,134 @@ const Pricing = (props: PricingProps) => {
             </div>
           </div>
 
-          {/* Add-ons */}
-          <div className="w-full max-w-[1200px] mx-auto mt-20 border-t border-zinc-800/80 pt-16 text-left">
+          {/* Add-ons — Clean Single-Layer Cards (No Full-Width Section Line) */}
+          <div className="w-full max-w-[1160px] mx-auto mt-24 text-left">
             <div className="mb-8">
-              <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight flex items-center gap-2.5">
-                <Boxes className="size-5 text-zinc-400" /> Modular Power-ups &amp; Add-ons
-              </h3>
-              <p className="text-sm text-zinc-400 mt-2">
-                Unlock specialized database engines or worker runtimes independently.
+              <h2 className="text-2xl font-medium text-[#F5F5F5] tracking-[-0.025em] flex items-center gap-2.5">
+                <Boxes className="size-4 text-[#737373]" />
+                <span>Modular add-ons</span>
+              </h2>
+              <p className="text-sm text-[#A3A3A3] mt-1.5">
+                Add specialized database engines or worker runtimes independently.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
               {addons.map((addon) => {
                 const Icon = addon.icon;
                 return (
                   <div
                     key={addon.id}
-                    className="flex flex-col justify-between rounded-[28px] p-2 bg-[#0b0c10] border border-zinc-800 hover:border-zinc-700 transition-all duration-200 shadow-md min-h-[360px]"
+                    className="flex flex-col justify-between rounded-xl p-6 bg-[#000000] border border-[#222222] hover:border-[#2E2E2E] transition-colors duration-200"
                   >
                     <div>
-                      {/* Addon Header Panel */}
-                      <div className="rounded-[20px] p-6 sm:p-7 bg-[#101216] border border-zinc-800/80 mb-5">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex size-10 items-center justify-center bg-[#0b0c10] border border-zinc-800 text-purple-400 rounded-xl">
-                            <Icon className="size-4" />
-                          </div>
-                          <div className="flex items-center gap-1.5 bg-[#0b0c10] border border-zinc-800 px-2.5 py-1 text-[10px] font-mono text-zinc-400 rounded-full">
-                            {addon.engines.map((Eng, i) => (
-                              <Eng key={i} className="size-3 text-purple-400" />
-                            ))}
-                          </div>
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex size-9 items-center justify-center bg-[#161616] border border-[#262626] text-[#D4D4D4] rounded-lg">
+                          <Icon className="size-4" />
                         </div>
-
-                        <h4 className="text-xl font-semibold text-white tracking-tight mb-2">
-                          {addon.title}
-                        </h4>
-                        <p className="text-sm text-zinc-400 leading-relaxed min-h-[44px]">
-                          {addon.desc}
-                        </p>
-                      </div>
-
-                      {/* Price & Perks */}
-                      <div className="px-5 sm:px-6 pb-2">
-                        <div className="flex items-baseline gap-1.5 mb-5">
-                          <span className="text-4xl font-semibold tracking-tight text-white font-mono">
-                            {(() => {
-                              const addonUsd = parseNumericPrice(addon.price);
-                              if (currency === "INR" && addonUsd !== null) {
-                                return `₹${(addonUsd * 100).toLocaleString("en-IN")}`;
-                              }
-                              return addon.price;
-                            })()}
-                          </span>
-                          <span className="text-xs text-zinc-400 font-normal">/ month</span>
-                        </div>
-
-                        <DottedRule className="my-5 text-zinc-800" />
-
-                        <ul className="space-y-3 text-sm mb-6">
-                          {addon.perks.map((perk, i) => (
-                            <li key={i} className="flex items-start gap-2.5">
-                              <Check className="size-4 text-purple-400 shrink-0 mt-0.5" />
-                              <span className="text-zinc-300 text-xs sm:text-sm leading-snug">{perk}</span>
-                            </li>
+                        <div className="flex items-center gap-1.5 bg-[#161616] border border-[#262626] px-2.5 py-1 text-[10px] font-mono text-[#A3A3A3] rounded-md">
+                          {addon.engines.map((Eng, i) => (
+                            <Eng key={i} className="size-3 text-[#A3A3A3]" />
                           ))}
-                        </ul>
+                        </div>
                       </div>
+
+                      <h3 className="text-lg font-medium text-[#F5F5F5] tracking-[-0.02em] mb-1.5">
+                        {addon.title}
+                      </h3>
+                      <p className="text-sm text-[#A3A3A3] leading-relaxed min-h-[42px] mb-5">
+                        {addon.desc}
+                      </p>
+
+                      <div className="flex items-baseline gap-1.5 mb-5 tabular-nums">
+                        <span className="text-3xl font-medium tracking-[-0.03em] text-[#F5F5F5]">
+                          {(() => {
+                            const addonUsd = parseNumericPrice(addon.price);
+                            if (currency === "INR" && addonUsd !== null) {
+                              return `₹${(addonUsd * 100).toLocaleString("en-IN")}`;
+                            }
+                            return addon.price;
+                          })()}
+                        </span>
+                        <span className="text-xs text-[#737373]">/ month</span>
+                      </div>
+
+                      <ul className="space-y-2.5 text-sm pt-5 border-t border-[#222222] mb-6">
+                        {addon.perks.map((perk, i) => (
+                          <li key={i} className="flex items-start gap-2.5">
+                            <Check className="size-4 text-[#A3A3A3] shrink-0 mt-0.5" />
+                            <span className="text-[#D4D4D4] text-xs sm:text-sm leading-snug">{perk}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
 
-                    <div className="px-5 sm:px-6 pb-4">
-                      <Button
-                        onClick={() => handlePayInCard(addon.id)}
-                        disabled={payLoading}
-                        className="w-full bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium text-sm h-11 rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
-                      >
-                        {payLoading ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <>
-                            <span>{addon.cta}</span>
-                            <ChevronRight className="size-4 text-zinc-400" />
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                    <Button
+                      onClick={() => handlePayInCard(addon.id)}
+                      disabled={payLoading}
+                      className="w-full bg-[#161616] hover:bg-[#1E1E1E] text-[#F5F5F5] border border-[#262626] font-medium text-sm h-10 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    >
+                      {payLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          <span>{addon.cta}</span>
+                          <ChevronRight className="size-4 text-[#737373]" />
+                        </>
+                      )}
+                    </Button>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Feature Comparison Table */}
-          <div className="w-full max-w-7xl mt-20 border-t border-zinc-800/80 pt-16 flex flex-col items-center">
+          {/* Feature Comparison Table (No Full-Width Section Line) */}
+          <div className="w-full max-w-[1160px] mt-20 flex flex-col items-center">
             <Button
               variant="outline"
               onClick={() => setShowComparison(!showComparison)}
-              className="px-7 h-11 rounded-full border border-zinc-800 bg-[#101216] hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-2 shadow-sm"
+              className="px-6 h-10 rounded-lg border border-[#262626] bg-[#0A0A0A] hover:bg-[#1C1C1C] text-[#D4D4D4] hover:text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center gap-2"
             >
-              <span>{showComparison ? "Hide Detailed Feature Comparison" : "Compare All Features & Capabilities"}</span>
+              <span>{showComparison ? "Hide feature comparison" : "Compare all features"}</span>
               {showComparison ? (
-                <ChevronUp className="size-4 text-purple-400" />
+                <ChevronUp className="size-4 text-[#A3A3A3]" />
               ) : (
-                <ChevronDown className="size-4 text-purple-400" />
+                <ChevronDown className="size-4 text-[#A3A3A3]" />
               )}
             </Button>
 
             {showComparison && (
-              <div className="w-full mt-8 rounded-[24px] border border-zinc-800 bg-[#0b0c10] overflow-hidden shadow-xl animate-in fade-in duration-300">
+              <div className="w-full mt-8 rounded-xl border border-[#222222] bg-[#000000] overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[760px]">
                     <thead>
-                      <tr className="border-b border-zinc-800 bg-[#101216] text-[12px] text-zinc-400 font-mono">
-                        <th className="py-4 px-6 font-semibold w-[36%]">Features &amp; Capabilities</th>
-                        <th className="py-4 px-4 text-center font-semibold w-[16%]">Hobby</th>
-                        <th className="py-4 px-4 text-center font-semibold w-[16%] text-purple-300 bg-[#14161c] border-x border-zinc-800">
-                          Pro (Popular)
+                      <tr className="border-b border-[#222222] bg-[#0A0A0A] text-xs text-[#A3A3A3]">
+                        <th className="py-3.5 px-6 font-medium w-[36%]">Feature</th>
+                        <th className="py-3.5 px-4 text-center font-medium w-[16%]">Hobby</th>
+                        <th className="py-3.5 px-4 text-center font-medium w-[16%] text-[#F5F5F5] bg-[#161616] border-x border-[#222222]">
+                          Pro
                         </th>
-                        <th className="py-4 px-4 text-center font-semibold w-[16%]">Premium</th>
-                        <th className="py-4 px-4 text-center font-semibold w-[16%]">Enterprise</th>
+                        <th className="py-3.5 px-4 text-center font-medium w-[16%]">Premium</th>
+                        <th className="py-3.5 px-4 text-center font-medium w-[16%]">Enterprise</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-800/60 text-xs">
+                    <tbody className="divide-y divide-[#1C1C1C] text-xs">
                       {comparisonCategories.map((cat, catIdx) => (
                         <React.Fragment key={catIdx}>
-                          <tr className="bg-[#101216]/80 border-t border-zinc-800/80">
+                          <tr className="bg-[#0A0A0A]">
                             <td
                               colSpan={5}
-                              className="py-3 px-6 font-mono font-medium text-[11px] uppercase tracking-[0.12em] text-zinc-400"
+                              className="py-2.5 px-6 font-medium text-xs text-[#A3A3A3]"
                             >
                               {cat.name}
                             </td>
                           </tr>
                           {cat.features.map((feat, featIdx) => (
-                            <tr key={featIdx} className="hover:bg-zinc-900/40 transition-colors">
-                              <td className="py-3.5 px-6 font-medium text-zinc-300">{feat.name}</td>
+                            <tr key={featIdx} className="hover:bg-[#0A0A0A]/60 transition-colors">
+                              <td className="py-3.5 px-6 text-[#D4D4D4]">{feat.name}</td>
                               <td className="py-3.5 px-4 text-center">{renderCellValue(feat.free)}</td>
-                              <td className="py-3.5 px-4 text-center bg-[#14161c]/60 border-x border-zinc-800/80 font-semibold">
+                              <td className="py-3.5 px-4 text-center bg-[#161616]/60 border-x border-[#222222] font-medium">
                                 {renderCellValue(feat.pro)}
                               </td>
                               <td className="py-3.5 px-4 text-center">{renderCellValue(feat.premium)}</td>
@@ -1269,6 +1320,19 @@ const Pricing = (props: PricingProps) => {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Tiny Paperplane Pricing Redirect Line */}
+          <div className="w-full max-w-[1160px] mx-auto mt-10 text-center">
+            <a
+              href="https://usepaperplane.tech/#pricing"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-white/80 hover:text-white transition-colors"
+            >
+              <span>Paperplane pricing</span>
+              <ArrowRight className="size-3" />
+            </a>
           </div>
         </div>
       </div>

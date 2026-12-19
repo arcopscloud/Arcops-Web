@@ -420,7 +420,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
     setSqlMessage(null);
     try {
       const res = await dbmux.executeSQL(sqlScriptInput);
-      setSqlMessage(`✅ Executed successfully! Rows affected / returned: ${res?.rowCount || res?.rows?.length || 0}`);
+      setSqlMessage(`Executed successfully. Rows affected or returned: ${res?.rowCount || res?.rows?.length || 0}`);
       setSqlScriptInput("");
 
       // Refresh DB size after SQL execution
@@ -435,7 +435,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
         }
       }
     } catch (err: any) {
-      setSqlMessage(`❌ SQL Execution failed: ${err.message}`);
+      setSqlMessage(`SQL execution failed: ${err.message}`);
     } finally {
       setIsExecutingSql(false);
       refetchQuota();
@@ -445,29 +445,29 @@ CREATE TABLE IF NOT EXISTS tenant_records (
   const renderDbIcon = (type: DatabaseConfig["iconName"]) => {
     switch (type) {
       case "postgres":
-        return <Database className="size-4 text-purple-400 shrink-0" />;
+        return <Database className="size-4 text-[#D4D4D4] shrink-0" />;
       case "redis":
-        return <Cpu className="size-4 text-red-400 shrink-0" />;
+        return <Cpu className="size-4 text-[#D4D4D4] shrink-0" />;
       case "mysql":
-        return <Server className="size-4 text-blue-400 shrink-0" />;
+        return <Server className="size-4 text-[#D4D4D4] shrink-0" />;
       case "mongo":
-        return <Boxes className="size-4 text-emerald-400 shrink-0" />;
+        return <Boxes className="size-4 text-[#D4D4D4] shrink-0" />;
       case "vector":
-        return <Layers className="size-4 text-amber-400 shrink-0" />;
+        return <Layers className="size-4 text-[#D4D4D4] shrink-0" />;
     }
   };
 
   return (
     <div className={cn("w-full h-full p-5 flex flex-col justify-start gap-4 overflow-hidden relative", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-zinc-800 relative z-10">
+      <div className="flex items-center justify-between pb-3 border-b border-[#1C1C1C] relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-zinc-900 border border-zinc-700">
-            <Database className="size-4 text-zinc-300" />
+          <div className="p-2 rounded-lg bg-[#0A0A0A] border border-[#262626]">
+            <Database className="size-4 text-[#D4D4D4]" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-zinc-100 font-sans">Database Clusters & Proxies</h2>
-            <p className="text-xs text-zinc-400 font-sans">
+            <h2 className="text-sm font-semibold text-[#F5F5F5] font-sans">Database Clusters &amp; Pools</h2>
+            <p className="text-xs text-[#737373] font-sans">
               {user ? `Tenant: ${user.email}` : "Authentication Required"}
             </p>
           </div>
@@ -483,16 +483,16 @@ CREATE TABLE IF NOT EXISTS tenant_records (
           return (
             <div
               key={db.id}
-              className="flex flex-col gap-2 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] hover:bg-white/[0.05] transition-all group"
+              className="flex flex-col gap-2 p-3.5 rounded-xl bg-[#0A0A0A] border border-[#222222] hover:border-[#3A3A3A] transition-colors group"
             >
               <div className="flex items-center justify-between min-w-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-xl bg-white/[0.05] border border-white/[0.07] group-hover:scale-105 transition-transform shrink-0">
+                  <div className="p-2 rounded-lg bg-[#000000] border border-[#262626] shrink-0">
                     {renderDbIcon(db.iconName)}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-sm font-bold text-zinc-100 font-sans truncate">{db.name}</span>
-                    <span className="text-xs text-zinc-400 font-sans truncate">{db.category}</span>
+                    <span className="text-sm font-medium text-[#F5F5F5] font-sans truncate">{db.name}</span>
+                    <span className="text-xs text-[#737373] font-sans truncate">{db.category}</span>
                   </div>
                 </div>
 
@@ -500,12 +500,12 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                   <button
                     onClick={() => handleCardClick(db)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer shrink-0 shadow-xs",
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer shrink-0",
                       isManaged
-                        ? "bg-zinc-900 text-emerald-400 border-zinc-700 hover:bg-zinc-800"
+                        ? "bg-[#000000] text-emerald-400 border-[#262626] hover:border-[#404040]"
                         : isByodActive
-                          ? "bg-zinc-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800"
-                          : "bg-zinc-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800"
+                          ? "bg-[#000000] text-[#D4D4D4] border-[#262626] hover:border-[#404040]"
+                          : "bg-[#000000] text-[#D4D4D4] border-[#262626] hover:border-[#404040]"
                     )}
                   >
                     {isManaged ? (
@@ -522,16 +522,16 @@ CREATE TABLE IF NOT EXISTS tenant_records (
 
               {/* Quota Progress Bar ONLY when logged in and in Managed mode */}
               {user && isManaged && db.quotaMaxMb > 0 && (
-                <div className="w-full flex flex-col gap-1 mt-1 pt-2 border-t border-white/[0.04]">
-                  <div className="flex justify-between items-center text-[10px] font-mono text-zinc-400">
+                <div className="w-full flex flex-col gap-1 mt-1 pt-2 border-t border-[#1C1C1C]">
+                  <div className="flex justify-between items-center text-[10px] font-mono text-[#737373]">
                     <span>Quota Usage</span>
                     <span>
                       {db.quotaUsedMb} MB / {db.quotaMaxMb} MB ({Math.round((db.quotaUsedMb / db.quotaMaxMb) * 100)}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#1C1C1C] overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                      className="h-full bg-[#7950EE] rounded-full"
                       style={{ width: `${Math.min(100, Math.max(1, (db.quotaUsedMb / db.quotaMaxMb) * 100))}%` }}
                     />
                   </div>
@@ -544,22 +544,22 @@ CREATE TABLE IF NOT EXISTS tenant_records (
 
       {/* Authentication Required Warning Modal */}
       {showAuthModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-lg p-6 sm:p-7 shadow-2xl flex flex-col gap-5 text-center relative font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+          <div className="w-full max-w-md bg-[#0A0A0A] border border-[#262626] rounded-xl p-6 sm:p-7 flex flex-col gap-5 text-center relative font-sans">
             <button
               onClick={() => setShowAuthModal(false)}
-              className="absolute top-4 right-4 p-1.5 text-zinc-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+              className="absolute top-4 right-4 p-1.5 text-[#737373] hover:text-[#F5F5F5] rounded-lg hover:bg-[#161616] transition-colors cursor-pointer"
             >
               <X className="size-5" />
             </button>
 
-            <div className="mx-auto p-3.5 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200">
+            <div className="mx-auto p-3.5 rounded-lg bg-[#000000] border border-[#262626] text-[#D4D4D4]">
               <AlertCircle className="size-7" />
             </div>
 
             <div>
-              <h3 className="text-lg font-bold text-white font-sans">Authentication Required</h3>
-              <p className="text-xs sm:text-sm text-zinc-400 font-sans mt-1">
+              <h3 className="text-lg font-semibold text-[#F5F5F5] font-sans">Authentication Required</h3>
+              <p className="text-xs sm:text-sm text-[#A3A3A3] font-sans mt-1">
                 Please sign in or register an account to configure database clusters, access BYODB encryption, and view storage quotas.
               </p>
             </div>
@@ -569,7 +569,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                 setShowAuthModal(false);
                 window.location.href = "/login";
               }}
-              className="w-full h-10 bg-[#7950ee] hover:bg-[#6940de] text-white font-sans font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md shadow-purple-600/25 cursor-pointer"
+              className="w-full h-10 bg-[#F5F5F5] hover:bg-white text-[#000000] font-sans font-medium rounded-lg text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <LogIn className="size-4" />
               <span>Go to Sign In</span>
@@ -580,57 +580,57 @@ CREATE TABLE IF NOT EXISTS tenant_records (
 
       {/* Database Detail Modal */}
       {activeDb && user && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  animate-in fade-in duration-200">
-          <div className="w-full max-w-xl bg-zinc-950 border border-zinc-800 rounded-lg p-6 sm:p-7 shadow-2xl flex flex-col gap-5 relative font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+          <div className="w-full max-w-xl bg-[#0A0A0A] border border-[#262626] rounded-xl p-6 sm:p-7 flex flex-col gap-5 relative font-sans">
             <button
               onClick={() => setActiveDb(null)}
-              className="absolute top-4 right-4 p-1.5 text-zinc-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
+              className="absolute top-4 right-4 p-1.5 text-[#737373] hover:text-[#F5F5F5] rounded-lg hover:bg-[#161616] transition-colors cursor-pointer"
             >
               <X className="size-5" />
             </button>
 
             <div className="flex items-center gap-3.5">
-              <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200">
+              <div className="p-3 rounded-lg bg-[#000000] border border-[#262626] text-[#D4D4D4]">
                 {renderDbIcon(activeDb.iconName)}
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white font-sans">{activeDb.name} Settings</h3>
-                <p className="text-xs font-sans text-purple-300 font-medium">{activeDb.category}</p>
+                <h3 className="text-lg font-semibold text-[#F5F5F5] font-sans">{activeDb.name} Settings</h3>
+                <p className="text-xs font-sans text-[#A3A3A3] font-medium">{activeDb.category}</p>
               </div>
             </div>
 
             {/* Mode Switcher */}
-            <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-zinc-900 border border-zinc-800 flex-wrap gap-3">
+            <div className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-[#000000] border border-[#222222] flex-wrap gap-3">
               <div className="flex items-center gap-2.5">
-                <ArrowRightLeft className="size-4 text-zinc-300 shrink-0" />
-                <span className="text-xs font-semibold text-zinc-300 font-sans">Current Mode:</span>
+                <ArrowRightLeft className="size-4 text-[#A3A3A3] shrink-0" />
+                <span className="text-xs font-medium text-[#A3A3A3] font-sans">Current Mode:</span>
                 {activeDb.status === "managed" ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-zinc-950 border border-zinc-700 text-emerald-400">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans font-medium bg-[#0A0A0A] border border-[#262626] text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     Managed Cloud Pool
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-zinc-950 border border-zinc-700 text-zinc-200">
-                    <Lock className="size-3 text-zinc-300" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans font-medium bg-[#0A0A0A] border border-[#262626] text-[#D4D4D4]">
+                    <Lock className="size-3 text-[#A3A3A3]" />
                     BYODB Custom Database
                   </span>
                 )}
               </div>
               <button
                 onClick={() => toggleManagedByodMode(activeDb.id)}
-                className="h-9 px-3.5 rounded-xl font-sans font-semibold text-xs bg-zinc-900 border border-zinc-800 hover:bg-white/10 hover:text-white text-zinc-200 shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+                className="h-9 px-3.5 rounded-lg font-sans font-medium text-xs bg-[#0A0A0A] border border-[#262626] hover:border-[#404040] text-[#D4D4D4] hover:text-[#F5F5F5] transition-colors cursor-pointer flex items-center gap-1.5"
               >
-                <ArrowRightLeft className="size-3.5 text-zinc-400" />
+                <ArrowRightLeft className="size-3.5 text-[#737373]" />
                 <span>Switch to {activeDb.status === "managed" ? "BYODB" : "Managed"}</span>
               </button>
             </div>
 
             {/* Connection Details & Downloads */}
             <div className="flex flex-col gap-3">
-              <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider font-sans">
-                Connection Endpoint & Schemas
+              <h4 className="text-xs font-medium text-[#A3A3A3] font-sans">
+                Connection Endpoint &amp; Schemas
               </h4>
-              <div className="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 font-mono text-xs text-emerald-400 flex items-center justify-between">
+              <div className="p-3.5 rounded-lg bg-[#000000] border border-[#222222] font-mono text-xs text-emerald-400 flex items-center justify-between">
                 <span className="truncate">{activeDb.endpoint}</span>
                 <ShieldCheck className="size-4 text-emerald-400 shrink-0 ml-2" />
               </div>
@@ -638,7 +638,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
               <div className="grid grid-cols-2 gap-3 mt-1">
                 <button
                   onClick={() => handleDownloadSchema(activeDb)}
-                  className="h-10 flex items-center justify-center gap-2 px-4 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 rounded-xl text-xs sm:text-sm font-bold font-sans transition-all cursor-pointer"
+                  className="h-10 flex items-center justify-center gap-2 px-4 bg-[#000000] hover:bg-[#141414] text-[#F5F5F5] border border-[#262626] hover:border-[#404040] rounded-lg text-xs sm:text-sm font-medium font-sans transition-colors cursor-pointer"
                 >
                   <Download className="size-4" />
                   <span>Download Schema</span>
@@ -647,7 +647,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                 {activeDb.id === "postgres" && (
                   <button
                     onClick={() => setShowSqlEditorModal(true)}
-                    className="h-10 flex items-center justify-center gap-2 px-4 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs sm:text-sm font-bold font-sans transition-all cursor-pointer"
+                    className="h-10 flex items-center justify-center gap-2 px-4 bg-[#000000] hover:bg-[#141414] text-[#F5F5F5] border border-[#262626] hover:border-[#404040] rounded-lg text-xs sm:text-sm font-medium font-sans transition-colors cursor-pointer"
                   >
                     <Terminal className="size-4" />
                     <span>Run SQL Script</span>
@@ -657,9 +657,9 @@ CREATE TABLE IF NOT EXISTS tenant_records (
             </div>
 
             {/* BYODB DSN Form */}
-            <div className="flex flex-col gap-3 pt-4 border-t border-zinc-800">
-              <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider font-sans flex items-center gap-1.5">
-                <Lock className="size-3.5 text-purple-400" />
+            <div className="flex flex-col gap-3 pt-4 border-t border-[#1C1C1C]">
+              <h4 className="text-xs font-medium text-[#A3A3A3] font-sans flex items-center gap-1.5">
+                <Lock className="size-3.5 text-[#A3A3A3]" />
                 <span>Configure BYODB Connection (AES-256 Encrypted)</span>
               </h4>
 
@@ -668,23 +668,23 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                 value={dsnInput}
                 onChange={(e) => setDsnInput(e.target.value)}
                 placeholder={`Enter custom ${activeDb.name} DSN (e.g. postgresql://user:pass@host:5432/dbname)`}
-                className="w-full h-10 px-4 bg-zinc-900 border border-zinc-800 rounded-xl text-xs sm:text-sm font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-600 transition-all"
+                className="w-full h-10 px-4 bg-[#000000] border border-[#262626] rounded-lg text-xs sm:text-sm font-mono text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#404040] transition-colors"
               />
 
               <button
                 onClick={handleRegisterByod}
                 disabled={isEncrypting || !dsnInput.trim()}
-                className="w-full h-10 bg-[#7950ee] hover:bg-[#6940de] disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold font-sans transition-all shadow-md shadow-purple-600/25 cursor-pointer flex items-center justify-center gap-2"
+                className="w-full h-10 bg-[#F5F5F5] hover:bg-white disabled:opacity-50 text-[#000000] rounded-lg text-xs sm:text-sm font-medium font-sans transition-colors cursor-pointer flex items-center justify-center gap-2"
               >
                 {isEncrypting ? (
                   <>
-                    <RefreshCw className="size-4 animate-spin text-white" />
-                    <span>Encrypting & Connecting...</span>
+                    <RefreshCw className="size-4 animate-spin" />
+                    <span>Encrypting &amp; Connecting...</span>
                   </>
                 ) : (
                   <>
-                    <ShieldCheck className="size-4 text-purple-200" />
-                    <span>Encrypt & Connect BYODB</span>
+                    <ShieldCheck className="size-4" />
+                    <span>Encrypt &amp; Connect BYODB</span>
                   </>
                 )}
               </button>
@@ -695,8 +695,8 @@ CREATE TABLE IF NOT EXISTS tenant_records (
 
       {/* SQL Script Execution Modal */}
       {showSqlEditorModal && user && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  animate-in fade-in duration-200">
-          <div className="w-full max-w-2xl bg-zinc-950 border border-zinc-800 rounded-lg p-6 sm:p-7 shadow-2xl flex flex-col gap-5 relative font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+          <div className="w-full max-w-2xl bg-[#0A0A0A] border border-[#262626] rounded-xl p-6 sm:p-7 flex flex-col gap-5 relative font-sans">
             <button
               onClick={() => setShowSqlEditorModal(false)}
               className="absolute top-4 right-4 p-1.5 text-zinc-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors"

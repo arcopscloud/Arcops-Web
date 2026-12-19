@@ -21,20 +21,20 @@ export interface ApiKeyItem {
 // ── Role meta (badge colour + label + description) ───────────────────────────
 
 const ROLE_META: Record<KeyRole, { label: string; cls: string; desc: string }> = {
+  sbx: {
+    label: "Sandbox Key",
+    cls: "text-[#F5F5F5] bg-[#161616] border-[#2E2E2E]",
+    desc: "Isolated sandbox DB, files & auth + Direct & GitHub prod deploy",
+  },
   anon: {
     label: "Anon Key",
     cls: "text-blue-400 bg-blue-500/10 border-blue-500/20",
-    desc: "Public read-only client access (Safe for frontend bundles)",
+    desc: "Client-safe production access (OAuth, OTPs, Checkout, safe reads)",
   },
   admin: {
     label: "Admin Key",
     cls: "text-red-400 bg-red-500/10 border-red-500/20",
-    desc: "Full DB & service privileges (Do NOT give to AI agents)",
-  },
-  sbx: {
-    label: "Sandbox Key",
-    cls: "text-zinc-300 bg-zinc-900 border-zinc-700",
-    desc: "Isolated sandbox for AI Agents & Vibe Coders",
+    desc: "Server-only full production control (Do NOT give to AI agents)",
   },
 };
 
@@ -78,9 +78,9 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
-  const [newKeyRole, setNewKeyRole] = useState<KeyRole>("anon");
+  const [newKeyRole, setNewKeyRole] = useState<KeyRole>("sbx");
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
-  const [generatedRole, setGeneratedRole] = useState<KeyRole>("anon");
+  const [generatedRole, setGeneratedRole] = useState<KeyRole>("sbx");
   const [copied, setCopied] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -168,9 +168,9 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
   const closeModal = () => {
     setIsModalOpen(false);
     setNewKeyName("");
-    setNewKeyRole("anon");
+    setNewKeyRole("sbx");
     setGeneratedKey(null);
-    setGeneratedRole("anon");
+    setGeneratedRole("sbx");
     setCopied(false);
     setCreateError(null);
   };
@@ -185,16 +185,16 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-zinc-800 relative z-10">
+      <div className="flex items-center justify-between pb-3 border-b border-[#1C1C1C] relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-zinc-900 border border-zinc-700">
-            <Key className="size-4 text-zinc-300" />
+          <div className="p-2 rounded-lg bg-[#0A0A0A] border border-[#262626]">
+            <Key className="size-4 text-[#D4D4D4]" />
           </div>
-          <span className="text-base font-bold text-white">API Keys</span>
+          <span className="text-base font-semibold text-[#F5F5F5]">API Keys</span>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#7950ee] hover:bg-[#683de3] text-white transition-all shadow-md cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-medium bg-[#F5F5F5] hover:bg-white text-[#000000] transition-colors cursor-pointer"
         >
           <Plus className="size-3.5" />
           <span>Create Key</span>
@@ -215,7 +215,7 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
           keys.map((item) => (
             <div
               key={item.id}
-              className="w-full p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 hover:border-zinc-700/80 hover:bg-[#0c0c10] transition-all shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 group relative overflow-hidden"
+              className="w-full p-3.5 rounded-xl bg-[#0A0A0A] border border-[#222222] hover:border-[#333333] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group relative overflow-hidden"
             >
               <div className="flex flex-col min-w-0 gap-1.5 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -250,7 +250,7 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
       {/* Key Creation Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md p-6 rounded-lg bg-[#0c0c10] border border-zinc-800 shadow-2xl flex flex-col gap-4">
+          <div className="w-full max-w-md p-6 rounded-lg bg-[#0B0B0B] border border-zinc-800 shadow-2xl flex flex-col gap-4">
             {/* Modal Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -290,7 +290,7 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
                     Key Type / Role
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {(["anon", "admin", "sbx"] as KeyRole[]).map((role) => {
+                    {(["sbx", "anon", "admin"] as KeyRole[]).map((role) => {
                       const meta = ROLE_META[role];
                       const active = newKeyRole === role;
                       return (
@@ -302,11 +302,11 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
                             "flex flex-col items-start gap-1 p-2.5 rounded-xl border text-left transition-all cursor-pointer",
                             active
                               ? role === "admin"
-                                ? "border-red-500 bg-red-500/10 text-white shadow-sm"
+                                ? "border-red-500/70 bg-red-500/10 text-white"
                                 : role === "anon"
-                                ? "border-blue-500 bg-blue-500/10 text-white shadow-sm"
-                                : "border-zinc-500 bg-zinc-800 text-white shadow-sm"
-                              : "border-zinc-800 bg-[#0c0c10] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                                ? "border-blue-500/70 bg-blue-500/10 text-white"
+                                : "border-[#7950EE] bg-[#141414] text-white"
+                              : "border-[#222222] bg-[#000000] text-[#A3A3A3] hover:border-[#3A3A3A] hover:text-[#F5F5F5]"
                           )}
                         >
                           <div className="flex items-center gap-1.5 w-full">
@@ -318,16 +318,16 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
                                     ? "text-red-400"
                                     : role === "anon"
                                     ? "text-blue-400"
-                                    : "text-purple-400"
-                                  : "text-zinc-500"
+                                    : "text-[#F5F5F5]"
+                                  : "text-[#737373]"
                               )}
                             />
-                            <span className="font-bold text-xs truncate">{meta.label.replace(" Key", "")}</span>
+                            <span className="font-semibold text-xs truncate">{meta.label.replace(" Key", "")}</span>
                           </div>
-                          <span className="text-[10px] font-normal text-zinc-500 leading-tight line-clamp-2">
+                          <span className="text-[10px] font-normal text-[#737373] leading-tight line-clamp-2">
+                            {role === "sbx" && "Dev & AI agents (default)"}
                             {role === "anon" && "Public client key"}
-                            {role === "admin" && "Full DB admin (Prod only)"}
-                            {role === "sbx" && "For AI Agents & Vibe Coders"}
+                            {role === "admin" && "Full prod admin only"}
                           </span>
                         </button>
                       );
@@ -355,7 +355,7 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
                     type="submit"
                     disabled={isSubmitting}
                     className={cn(
-                      "px-4 py-2 rounded-xl text-sm font-bold bg-[#7950ee] hover:bg-[#683de3] text-white transition-all shadow-md flex items-center gap-2",
+                      "px-4 h-9 rounded-lg text-xs font-medium bg-[#F5F5F5] hover:bg-white text-[#000000] transition-colors flex items-center gap-2 cursor-pointer",
                       isSubmitting && "opacity-60 cursor-not-allowed"
                     )}
                   >

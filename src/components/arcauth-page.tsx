@@ -2,161 +2,190 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Cookie, Database, Globe, KeyRound, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import {
+  ArcAuthBoundaryCutaway,
+  ArcAuthMinimalPreview,
+  ArcAuthOpticalPrismHero,
+} from "@/components/arcauth-diagrams";
 
-const INPUT_LANES = [
+const KEY_ROLES = [
   {
-    title: "Mobile OTP",
-    detail: "Twilio, Twilio Verify, Messagebird, Vonage, Textlocal",
-    icon: <Smartphone className="size-4 text-[#a98ef7]" />,
+    name: "Sandbox key",
+    detail: "Always-living agent workspace plus Direct or GitHub deploys",
   },
   {
-    title: "Email & Reset",
-    detail: "Resend REST API, SendGrid, SES, Custom SMTP",
-    icon: <Mail className="size-4 text-sky-300" />,
+    name: "Public (Anon) key",
+    detail: "Safe for browser & mobile sign-in, OTPs, and checkout",
   },
   {
-    title: "OAuth 2.0",
-    detail: "GitHub and Google workspace sign-in",
-    icon: <Globe className="size-4 text-emerald-300" />,
+    name: "Admin key",
+    detail: "Server-only key for full production control",
   },
-];
-
-const OUTPUT_TARGETS = [
-  {
-    title: "HttpOnly Sessions",
-    detail: "Secure, SameSite=Lax cookies cached in Redis",
-    icon: <Cookie className="size-4 text-amber-300" />,
-  },
-  {
-    title: "Scoped API Keys",
-    detail: "SHA-256 hashed arc_live_ tokens for CLI and SDKs",
-    icon: <KeyRound className="size-4 text-[#a98ef7]" />,
-  },
-  {
-    title: "Multi-DB Persistence",
-    detail: "PostgreSQL, MySQL, and embedded SQLite",
-    icon: <Database className="size-4 text-sky-300" />,
-  },
-];
-
-const CAPABILITIES = [
-  {
-    title: "Five Mobile OTP adapters",
-    body: "Switch SMS providers between Twilio, Twilio Verify, Messagebird, Vonage, and Textlocal through environment config without touching application code.",
-  },
-  {
-    title: "Sessions and machine tokens",
-    body: "Browser users stay inside HttpOnly cookies with Redis TTL caching while CLIs and backend workers authenticate with SHA-256 hashed Bearer keys.",
-  },
-  {
-    title: "Postgres, MySQL, or SQLite",
-    body: "Compiled as an ~8 MB static Go binary that persists identities in PostgreSQL, MySQL, or zero-config embedded SQLite.",
-  },
-];
+] as const;
 
 export function ArcAuthPage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-olive-950 text-zinc-100 font-sans antialiased selection:bg-[#7950ee] selection:text-white">
-      {/* Screen 1: Full-Viewport Hero + 3-Lane Flow Diagram */}
-      <section className="min-h-[calc(100vh-4.5rem)] flex flex-col justify-center max-w-6xl mx-auto px-6 lg:px-8 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
-        >
-          <div className="lg:col-span-6 space-y-6">
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.03em] text-white leading-[1.05]">
-              Authentication built for multi-tenant apps.
+    <div className="min-h-screen bg-[#000000] text-[#F5F5F5] font-sans antialiased overflow-x-clip">
+      {/* SECTION 1: HERO + MINIMALIST UPRIGHT-ICON HEXAGONAL HUB */}
+      <section className="max-w-6xl mx-auto px-6 lg:px-8 pt-20 sm:pt-24 pb-16 lg:pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="text-xs font-medium text-[#737373]">
+              ArcAuth
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.1rem] font-medium tracking-[-0.036em] leading-[1.08] text-[#F5F5F5]">
+              Auth and checkout in one key
             </h1>
-            <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
-              Mobile OTP across five SMS adapters, Email OTP, GitHub and Google OAuth, HttpOnly session cookies, and scoped Bearer tokens in a single Go service.
+
+            <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch]">
+              OAuth, Email and Mobile OTPs, and Stripe or Razorpay Checkout API,
+              separated between sandbox and production by API key.
             </p>
-            <div className="flex flex-wrap items-center gap-5 pt-2">
+
+            <div className="flex flex-wrap items-center gap-5 pt-1">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 active:scale-[0.98] text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7950ee]"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-sm font-medium transition-colors"
               >
-                <span>Open sign-in</span>
+                <span>Open console</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/pricing"
-                className="text-sm font-medium text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7950ee] rounded"
+                href="/paperplane"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
               >
-                Compare plans
+                <span>Paperplane OTP</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[#1C1C1C] text-xs">
+              <div>
+                <div className="font-medium text-[#F5F5F5]">Sign-in &amp; OTP</div>
+                <div className="text-[#737373] mt-1">OAuth + bot defense</div>
+              </div>
+              <div>
+                <div className="font-medium text-[#F5F5F5]">Checkout API</div>
+                <div className="text-[#737373] mt-1">Stripe &amp; Razorpay</div>
+              </div>
+              <div>
+                <div className="font-medium text-[#F5F5F5]">API keys</div>
+                <div className="text-[#737373] mt-1">3 isolated scopes</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <ArcAuthOpticalPrismHero />
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: ONE CLOUD, SEPARATED PURELY BY API KEY */}
+      <section>
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <div className="text-xs font-medium text-[#737373]">
+                API-key isolation
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.12] text-[#F5F5F5]">
+                One cloud, separated purely by API key
+              </h2>
+              <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch]">
+                Switch any key to see what it reaches. Sandbox and production
+                stay strictly separated.
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#1C1C1C] border-t border-b border-[#1C1C1C]">
+              {KEY_ROLES.map((item) => (
+                <div key={item.name} className="py-4 space-y-1">
+                  <div className="text-xs font-medium text-[#F5F5F5]">
+                    {item.name}
+                  </div>
+                  <p className="text-xs text-[#A3A3A3] leading-relaxed">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <ArcAuthBoundaryCutaway />
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: COMPACT INTERACTIVE PREVIEW + QUIET 1-LINE PAPERPLANE NOTE */}
+      <section>
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-24 space-y-12">
+          <div className="max-w-2xl space-y-3">
+            <div className="text-xs font-medium text-[#737373]">
+              Interactive preview
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.12] text-[#F5F5F5]">
+              Sign-in and checkout out of the box
+            </h2>
+          </div>
+
+          <ArcAuthMinimalPreview />
+
+          {/* Quiet 1-Line Paperplane Note */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-[#A3A3A3]">
+            <span>
+              Email &amp; Mobile OTPs are powered out of the box by{" "}
+              <span className="text-[#F5F5F5] font-medium">Paperplane</span> ($0 verification fees).
+            </span>
+            <div className="flex flex-wrap items-center gap-6 shrink-0">
+              <a
+                href="https://usepaperplane.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-[#F5F5F5] hover:text-white transition-colors"
+              >
+                <span>Explore Paperplane</span>
+                <ExternalLink className="size-3.5" />
+              </a>
+              <Link
+                href="/settings"
+                className="inline-flex items-center gap-1 text-[#737373] hover:text-[#F5F5F5] transition-colors"
+              >
+                <span>Custom providers in Settings</span>
+                <ArrowRight className="size-3" />
               </Link>
             </div>
           </div>
 
-          {/* 3-Lane Input -> Core -> Output Flow Diagram */}
-          <div className="lg:col-span-6">
-            <div className="relative rounded-2xl border border-zinc-800/90 bg-gradient-to-b from-white/[0.03] to-[#0c0c10] p-6 sm:p-8 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {INPUT_LANES.map((lane) => (
-                  <div
-                    key={lane.title}
-                    className="rounded-xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-1.5"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      {lane.icon}
-                      <span>{lane.title}</span>
-                    </div>
-                    <p className="text-[11px] text-zinc-400 leading-snug">{lane.detail}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Animated Pulse Connector */}
-              <div className="relative flex items-center justify-center py-2">
-                <div className="h-px w-full bg-zinc-800" />
-                <motion.div
-                  aria-hidden="true"
-                  className="absolute left-0 h-0.5 w-16 bg-gradient-to-r from-transparent via-[#7950ee] to-transparent"
-                  animate={{ x: ["0%", "420%"] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: "linear" }}
-                />
-                <div className="relative z-10 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#7950ee]/50 bg-[#0c0c10] text-xs font-semibold text-white shadow-lg">
-                  <ShieldCheck className="size-3.5 text-[#a98ef7]" />
-                  <span>ArcAuth Core</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {OUTPUT_TARGETS.map((out) => (
-                  <div
-                    key={out.title}
-                    className="rounded-xl border border-zinc-800/80 bg-[#0c0c10] p-3.5 space-y-1.5"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                      {out.icon}
-                      <span>{out.title}</span>
-                    </div>
-                    <p className="text-[11px] text-zinc-400 leading-snug">{out.detail}</p>
-                  </div>
-                ))}
-              </div>
+          {/* Bottom CTA */}
+          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <p className="text-sm text-[#A3A3A3]">
+              Start building with ArcAuth in one click.
+            </p>
+            <div className="flex flex-wrap items-center gap-6 shrink-0">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#F5F5F5] hover:bg-white text-sm font-medium text-[#000000] transition-colors"
+              >
+                <span>Open console</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+              <Link
+                href="/buckstream"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+              >
+                <span>Explore BuckStream</span>
+                <ArrowRight className="size-4" />
+              </Link>
             </div>
           </div>
-        </motion.div>
-      </section>
-
-      {/* Screen 2: Three-Column Specification */}
-      <section className="border-t border-zinc-800/80">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-24 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {CAPABILITIES.map((cap) => (
-            <div
-              key={cap.title}
-              className="rounded-2xl border border-zinc-800/80 bg-[#0c0c10] p-7 space-y-3 hover:-translate-y-0.5 transition-transform"
-            >
-              <h2 className="text-lg font-semibold text-white">{cap.title}</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">{cap.body}</p>
-            </div>
-          ))}
         </div>
       </section>
     </div>
   );
 }
+
+export default ArcAuthPage;
