@@ -535,6 +535,22 @@ export default function GetStartedPage() {
             </AnimatePresence>
           )}
         </div>
+        <div className="mt-5 flex items-center justify-center gap-5">
+          {step !== 3 && (
+            <Link
+              href="/dashboard"
+              className="text-xs text-[#A3A3A3] hover:text-[#F5F5F5] underline underline-offset-4 transition-colors"
+            >
+              Go to dashboard
+            </Link>
+          )}
+          <Link
+            href="/docs"
+            className="text-xs text-[#A3A3A3] hover:text-[#F5F5F5] underline underline-offset-4 transition-colors"
+          >
+            Go to docs
+          </Link>
+        </div>
       </div>
     </div>
   );

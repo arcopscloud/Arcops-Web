@@ -1,0 +1,23 @@
+# ArcOps Cloud Documentation
+
+> Unified backend for humans and AI agents: databases (DBMux), object storage (BuckStream), identity & API keys (ArcAuth), deployments (Frontedge), and OTP/email (Paperplane).
+
+Base API URL: https://api.arcopscloud.in
+Open-Source Self-Host: https://oss.arcopscloud.in
+
+## Getting Started
+- [Documentation Overview](https://arcopscloud.in/docs.md): Quickstart, gateway URL, authentication headers, and API key types.
+
+## SDKs
+- [TypeScript SDK](https://arcopscloud.in/ts-docs.md): Install `arcops@1.0.1` from npm and call Auth, DB, KV, State, Queue, PubSub, Storage, Deploy, and Telemetry.
+- [Python SDK](https://arcopscloud.in/python-docs.md): Install `arcops==1.0.1` from PyPI and use the synchronous Python client.
+- [Go SDK](https://arcopscloud.in/go-docs.md): Use `github.com/arcops/sdk-go` with context-aware HTTP/ConnectRPC calls.
+- [Java SDK](https://arcopscloud.in/java-docs.md): Use `io.arcops:arcops-sdk` (Java 17+) with built-in HttpClient.
+
+## Services
+- [DBMux](https://arcopscloud.in/dbmux-docs.md): ConnectRPC gateway for PostgreSQL, MySQL, SQLite, MongoDB, Vector search, KV, State, Queue, PubSub, Secrets, and Cron.
+- [BuckStream](https://arcopscloud.in/buckstream-docs.md): Upload, list, download (authenticated bytes or direct proxy), and delete files.
+- [ArcAuth](https://arcopscloud.in/arcauth-docs.md): Signup, login, OAuth (GitHub/Google), OTP, Magic Links, JWTs, and API key management.
+- [Frontedge](https://arcopscloud.in/frontedge-docs.md): GitHub-backed builds, deployments, and live SSE build logs.
+- [Paperplane](https://arcopscloud.in/paperplane-docs.md): Transactional email and WhatsApp OTP API (`https://api.usepaperplane.tech`).
+

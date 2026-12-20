@@ -100,7 +100,7 @@ export class DBMuxWrapper {
   // Check DBMux Health via Gateway
   async checkHealth(): Promise<{ status: string }> {
     try {
-      const res = await fetch(`${GATEWAY_URL}/rpc/healthz`, { credentials: "include" });
+      const res = await fetch(`${GATEWAY_URL}/rpc/healthz`);
       if (res.ok) return { status: "online" };
     } catch {}
     return { status: "offline" };

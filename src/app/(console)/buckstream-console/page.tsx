@@ -9,20 +9,18 @@ import {
   FileText,
   Download,
   Trash2,
-  Copy,
-  Check,
   Search,
   RefreshCw,
 } from "lucide-react";
 import { GATEWAY_URL } from "@/config";
-import { getBuckStreamClient } from "@/lib/buckstream";
+import { getAuthToken, getBuckStreamClient } from "@/lib/buckstream";
 import { useBuckStreamObjectsQuery, useInvalidateArcOps } from "@/hooks/use-arcops-queries";
 
 export default function BuckstreamConsolePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
 
   const BROKER_URL = `${GATEWAY_URL}/api/storage`;
 
@@ -31,32 +29,43 @@ export default function BuckstreamConsolePage() {
   const { invalidateObjects } = useInvalidateArcOps();
 
   const assets = useMemo(() => {
-    if (rawObjects && rawObjects.length > 0) {
-      return rawObjects.map((k) => ({
-        name: k.replace(/^uploads\/(tenant_[^/]+\/)?/, "").replace(/^sandbox\/(prj_[^/]+\/)?/, ""),
-        rawKey: k,
-        size: "File",
-        time: "Active",
-        downloadUrl: `${BROKER_URL}/api/download/${k}`,
-      }));
-    }
-    return [
-      {
-        name: "favicon.ico",
-        rawKey: "uploads/favicon.ico",
-        size: "3.1 KB",
-        time: "Just now",
-        downloadUrl: "#",
-      },
-      {
-        name: "sandbox_test_document.txt",
-        rawKey: "uploads/sandbox_test_document.txt",
-        size: "540 B",
-        time: "Today",
-        downloadUrl: "#",
-      },
-    ];
+    if (!rawObjects || rawObjects.length === 0) return [];
+    return rawObjects.map((k) => ({
+      name: k.replace(/^uploads\/(tenant_[^/]+\/)?/, "").replace(/^sandbox\/(prj_[^/]+\/)?/, ""),
+      rawKey: k,
+      size: "File",
+      time: "Active",
+      downloadUrl: `${BROKER_URL}/api/download/${k}`,
+    }));
   }, [rawObjects, BROKER_URL]);
+
+  const handleDownload = async (asset: { rawKey: string; name: string; downloadUrl: string }) => {
+    setDownloadingKey(asset.rawKey);
+    try {
+      const token = getAuthToken();
+      const res = await fetch(asset.downloadUrl, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const msg = await res.text().catch(() => "");
+        throw new Error(`Download failed (${res.status}): ${msg}`);
+      }
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = asset.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objUrl);
+    } catch (err) {
+      console.error("BuckStream download error:", err);
+      alert(err instanceof Error ? err.message : "Download failed");
+    } finally {
+      setDownloadingKey(null);
+    }
+  };
 
   const handleFileUpload = async (file: File) => {
     setUploading(true);
@@ -79,13 +88,6 @@ export default function BuckstreamConsolePage() {
     } catch (err) {
       console.error("BuckStream delete error:", err);
     }
-  };
-
-  const handleCopyLink = (name: string) => {
-    const link = `https://storage.arcops.dev/assets/${name}`;
-    navigator.clipboard.writeText(link);
-    setCopiedKey(name);
-    setTimeout(() => setCopiedKey(null), 2000);
   };
 
   const filteredAssets = assets.filter((a) =>
@@ -200,26 +202,13 @@ export default function BuckstreamConsolePage() {
                     <td className="py-3 px-5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
-                          onClick={() => handleCopyLink(asset.name)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] transition-colors text-[11px] font-mono cursor-pointer"
-                          title="Copy File URL"
-                        >
-                          {copiedKey === asset.name ? (
-                            <Check className="size-3 text-emerald-400" />
-                          ) : (
-                            <Copy className="size-3" />
-                          )}
-                          <span>{copiedKey === asset.name ? "Copied" : "URL"}</span>
-                        </button>
-                        <a
-                          href={asset.downloadUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] transition-colors text-[11px] font-mono"
+                          onClick={() => handleDownload(asset)}
+                          disabled={downloadingKey === asset.rawKey}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] transition-colors text-[11px] font-mono cursor-pointer disabled:opacity-50"
                         >
                           <Download className="size-3" />
-                          <span>Get</span>
-                        </a>
+                          <span>{downloadingKey === asset.rawKey ? "..." : "Get"}</span>
+                        </button>
                         <button
                           onClick={() => handleDelete(asset.rawKey)}
                           className="p-1.5 rounded-md text-[#737373] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"

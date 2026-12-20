@@ -87,7 +87,6 @@ export class DBMuxClient {
     const response = await fetch(`${this.baseUrl}${path}`, {
       method: "POST",
       headers,
-      credentials: "include",
       body: JSON.stringify(payload),
     });
 

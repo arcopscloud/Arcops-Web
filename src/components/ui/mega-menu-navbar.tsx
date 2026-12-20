@@ -670,6 +670,16 @@ export function MegaMenuNavbar({
                   </Link>
                 </li>
 
+                <li>
+                  <Link
+                    href="/docs"
+                    onClick={closeDesktop}
+                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#A3A3A3] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
+                  >
+                    Docs
+                  </Link>
+                </li>
+
                 <li className="relative" onMouseEnter={() => setOpenMenu("resources")}>
                   <MenuTrigger
                     id="resources-mega-menu"
@@ -887,6 +897,14 @@ export function MegaMenuNavbar({
             className="block border-b border-[#262626] py-4 text-sm font-medium text-[#F5F5F5] hover:text-white transition-colors"
           >
             Pricing
+          </Link>
+
+          <Link
+            href="/docs"
+            onClick={closeMobile}
+            className="block border-b border-[#262626] py-4 text-sm font-medium text-[#F5F5F5] hover:text-white transition-colors"
+          >
+            Docs
           </Link>
 
           <MobileAccordion

@@ -30,10 +30,12 @@ export function HeroGatewaySection() {
             </Link>
 
             <a
-              href="#story"
+              href="https://oss.arcopscloud.in"
+              target="_blank"
+              rel="noopener noreferrer"
               className="group inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-[#262626] hover:border-[#404040] hover:bg-[#0A0A0A] text-sm font-medium text-[#D4D4D4] hover:text-[#F5F5F5] transition-colors"
             >
-              <span>See how it works</span>
+              <span>Open Source</span>
               <ArrowRight
                 className="size-4 text-[#A3A3A3] group-hover:text-[#F5F5F5] transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"

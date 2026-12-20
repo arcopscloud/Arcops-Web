@@ -2,8 +2,9 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { FileText, Copy, Check, Folder } from "lucide-react";
+import { FileText, Download, Folder } from "lucide-react";
 import { GATEWAY_URL } from "@/config";
+import { getAuthToken } from "@/lib/buckstream";
 import { useBuckStreamObjectsQuery } from "@/hooks/use-arcops-queries";
 
 function parseObjectKey(rawKey: string): { fileName: string; folder: string } {
@@ -28,17 +29,32 @@ function getExt(filename: string): string {
 
 export function DashboardCard07() {
   const { data: objects = [], isLoading: loading } = useBuckStreamObjectsQuery();
-  const [copied, setCopied] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   const files = useMemo(() => objects.slice(0, 5), [objects]);
 
-  const cdnLink = (filename: string) =>
-    `${GATEWAY_URL}/api/storage/api/download/${encodeURIComponent(filename)}`;
-
-  const handleCopy = (filename: string) => {
-    navigator.clipboard.writeText(cdnLink(filename));
-    setCopied(filename);
-    setTimeout(() => setCopied(null), 2000);
+  const handleDownload = async (rawKey: string, fileName: string) => {
+    setDownloading(rawKey);
+    try {
+      const token = getAuthToken();
+      const res = await fetch(`${GATEWAY_URL}/api/storage/api/download/${rawKey}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`Download failed (${res.status})`);
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objUrl);
+    } catch (err) {
+      console.error("BuckStream download error:", err);
+    } finally {
+      setDownloading(null);
+    }
   };
 
   return (
@@ -75,7 +91,7 @@ export function DashboardCard07() {
                 <tr>
                   <th className="px-2 py-2 text-left font-medium">File</th>
                   <th className="px-2 py-2 text-left font-medium">Type</th>
-                  <th className="px-2 py-2 text-right font-medium">Link</th>
+                  <th className="px-2 py-2 text-right font-medium">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1C1C1C]">
@@ -110,20 +126,12 @@ export function DashboardCard07() {
                       </td>
                       <td className="px-2 py-2 text-right">
                         <button
-                          onClick={() => handleCopy(filename)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] hover:border-[#3A3A3A] transition-colors cursor-pointer"
+                          onClick={() => handleDownload(filename, fileName)}
+                          disabled={downloading === filename}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] hover:border-[#3A3A3A] transition-colors cursor-pointer disabled:opacity-50"
                         >
-                          {copied === filename ? (
-                            <>
-                              <Check className="size-3 text-emerald-400" />
-                              <span className="text-emerald-400">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="size-3 text-[#737373]" />
-                              <span>Link</span>
-                            </>
-                          )}
+                          <Download className="size-3 text-[#737373]" />
+                          <span>{downloading === filename ? "..." : "Get"}</span>
                         </button>
                       </td>
                     </tr>
