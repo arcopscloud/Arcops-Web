@@ -91,8 +91,8 @@ await arcops.auth.signup({ email: "a@b.com", password: "secret", fullName: "Ada"
 const session = await arcops.auth.login({ email: "a@b.com", password: "secret" });
 const me = await arcops.auth.me();
 
-await arcops.auth.sendOTP({ recipient: "a@b.com" });
-await arcops.auth.verifyOTP({ recipient: "a@b.com", code: "123456" });
+await arcops.auth.sendOTP({ target: "a@b.com" });
+await arcops.auth.verifyOTP({ target: "a@b.com", code: "123456" });
 
 const key = await arcops.auth.createAPIKey({ name: "ci-runner", role: "sbx" });
 ```

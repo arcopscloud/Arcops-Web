@@ -66,6 +66,7 @@ Use `DownloadFile()` to fetch private tenant object bytes with authentication he
 _, err := client.Storage.Upload(ctx, "reports/q1.txt", []byte("hello world"))
 list, err := client.Storage.List(ctx, "reports/")
 data, err := client.Storage.DownloadFile(ctx, "reports/q1.txt")
+fmt.Println(list, len(data), err)
 _, err = client.Storage.Delete(ctx, "reports/q1.txt")
 ```
 

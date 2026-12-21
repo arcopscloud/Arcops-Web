@@ -81,7 +81,7 @@ curl -X POST ${gateway}/api/projects \\
 
   const storageDeleteRow =
     role === "sbx" || role === "admin"
-      ? `\n| Delete file | \`DELETE /api/storage/api/delete?key=uploads/avatar.png\` | *(None)* |`
+      ? `\n| Delete file | \`DELETE /api/storage/api/delete?key=uploads/tenant_<tenant_id>/avatar.png\` | *(None)* |`
       : "";
 
   const sectionNumDb = role === "anon" ? 3 : 4;
@@ -184,9 +184,9 @@ client := arcops.NewClient(arcops.Config{
 | Operation | Method & Endpoint | Payload |
 | :--- | :--- | :--- |
 | Upload intent | \`POST /api/storage/api/upload-intent\` | \`{"filename":"avatar.png","size":1024}\` |
-| Direct stream upload | \`POST /api/storage/api/upload/proxy?key=uploads/avatar.png\` | Raw binary body |
+| Direct stream upload | \`POST /api/storage/api/upload/proxy?key=uploads/tenant_<tenant_id>/avatar.png\` | Raw binary body |
 | Download / signed URL | \`GET /api/storage/api/download/{key}\` | *(None)* |
-| List files | \`GET /api/storage/api/list?prefix=uploads/\` | *(None)* |${storageDeleteRow}
+| List files | \`GET /api/storage/api/list\` | *(None — always scoped to tenant prefix)* |${storageDeleteRow}
 
 ---
 
@@ -194,8 +194,8 @@ client := arcops.NewClient(arcops.Config{
 
 | Operation | Method & Endpoint | Payload |
 | :--- | :--- | :--- |
-| Send Email / Mobile OTP | \`POST /api/auth/otp/send\` | \`{"recipient":"user@example.com"}\` or \`{"recipient":"+9198..."}\` |
-| Verify OTP | \`POST /api/auth/otp/verify\` | \`{"recipient":"user@example.com","code":"123456"}\` |
+| Send Email / Mobile OTP | \`POST /api/auth/otp/send\` | \`{"target":"user@example.com"}\` or \`{"target":"+9198..."}\` |
+| Verify OTP | \`POST /api/auth/otp/verify\` | \`{"target":"user@example.com","code":"123456"}\` |
 | Send Magic Link | \`POST /api/auth/magic-link/send\` | \`{"email":"user@example.com"}\` |
 | OAuth Login | \`GET /api/auth/oauth/{google|github}\` | Browser redirect |
 | Current User | \`GET /api/auth/me\` | \`Authorization: Bearer <JWT>\` |
