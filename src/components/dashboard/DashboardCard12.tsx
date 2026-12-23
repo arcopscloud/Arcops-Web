@@ -115,14 +115,14 @@ export function DashboardCard12() {
   const repoName = (repo: string) => repo.split("/").pop() ?? repo;
 
   return (
-    <div className="col-span-full xl:col-span-6 bg-[#000000] border border-[#262626] rounded-xl transition-colors hover:border-[#3A3A3A]">
-      <header className="px-5 py-3.5 border-b border-[#1C1C1C] flex items-center justify-between">
-        <h2 className="font-semibold text-[#F5F5F5] tracking-tight text-sm">
+    <div className="group/card col-span-full xl:col-span-6 bg-[#07060A] border border-[#221D2D] rounded-xl transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#3B3152] hover:bg-[#0B0911] motion-safe:hover:-translate-y-0.5">
+      <header className="px-5 py-3.5 border-b border-[#181421] flex items-center justify-between">
+        <h2 className="font-semibold text-[#F4F2F8] tracking-[-0.015em] text-sm">
           Frontedge Projects
         </h2>
         <Link
           href="/frontedge-console"
-          className="text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+          className="arc-link text-xs font-medium text-[#9B93AD] hover:text-[#DCD0FC]"
         >
           View Console &rarr;
         </Link>
@@ -130,16 +130,16 @@ export function DashboardCard12() {
 
       <div className="p-3">
         <div>
-          <div className="text-xs font-medium text-[#A3A3A3] bg-[#0A0A0A] border border-[#222222] rounded-lg px-3 py-2 mb-2">
+          <div className="text-[11px] font-medium text-[#9B93AD] bg-[#0D0B14] border border-[#1E1928] rounded-lg px-3 py-2 mb-2">
             Active deployments
           </div>
 
           {loading ? (
-            <div className="px-2 py-6 text-xs text-[#737373] font-mono text-center">
+            <div className="px-2 py-6 text-xs text-[#7A728B] font-mono text-center">
               Loading projects...
             </div>
           ) : rows.length === 0 ? (
-            <div className="px-2 py-6 text-xs text-[#737373] font-mono text-center">
+            <div className="px-2 py-6 text-xs text-[#7A728B] font-mono text-center">
               No projects deployed yet.
             </div>
           ) : (
@@ -153,15 +153,15 @@ export function DashboardCard12() {
                 const ago = timeAgo(b?.updated_at ?? b?.created_at);
 
                 return (
-                  <li key={p.id} className="flex px-2 py-1">
-                    <div className="w-8 h-8 rounded-lg shrink-0 bg-[#0A0A0A] border border-[#262626] my-2 mr-3 flex items-center justify-center text-[#D4D4D4]">
+                  <li key={p.id} className="flex px-2 py-1 hover:bg-[#100D18]/80 transition-colors duration-150 rounded-md">
+                    <div className="w-8 h-8 rounded-lg shrink-0 bg-[#100D18] border border-[#241F30] my-2 mr-3 flex items-center justify-center text-[#B99DF7]">
                       <Zap className="size-4" />
                     </div>
-                    <div className="grow flex items-center border-b border-[#1C1C1C] text-sm py-2">
+                    <div className="grow flex items-center border-b border-[#181421] text-sm py-2">
                       <div className="grow flex justify-between items-center">
                         <div className="self-center min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-medium text-[#F5F5F5] truncate text-xs">
+                            <span className="font-medium text-[#F4F2F8] truncate text-xs">
                               {name}
                             </span>
                             <span
@@ -173,13 +173,13 @@ export function DashboardCard12() {
                               {status}
                             </span>
                           </div>
-                          <div className="text-xs text-[#737373] font-mono mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <div className="text-xs text-[#7A728B] font-mono mt-0.5 flex items-center gap-1.5 flex-wrap">
                             {deployUrl ? (
                               <a
                                 href={deployUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="hover:underline flex items-center gap-0.5 text-[#D4D4D4] truncate max-w-[180px]"
+                                className="hover:underline flex items-center gap-0.5 text-[#D1CBE0] truncate max-w-[180px]"
                               >
                                 <span className="truncate">
                                   {deployUrl.replace(/^https?:\/\//, "")}
@@ -187,7 +187,7 @@ export function DashboardCard12() {
                                 <ExternalLink className="size-2.5 opacity-60 shrink-0" />
                               </a>
                             ) : (
-                              <span className="text-[#737373]">
+                              <span className="text-[#7A728B]">
                                 no deploy url
                               </span>
                             )}
@@ -195,7 +195,7 @@ export function DashboardCard12() {
                               <>
                                 <span>·</span>
                                 <span className="flex items-center gap-0.5">
-                                  <GitBranch className="size-3 text-[#737373]" />
+                                  <GitBranch className="size-3 text-[#7A728B]" />
                                   <span>{commit}</span>
                                 </span>
                               </>
@@ -207,7 +207,7 @@ export function DashboardCard12() {
 
                         <div className="shrink-0 self-center ml-2">
                           <Link
-                            className="font-medium text-xs text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+                            className="arc-link font-medium text-xs text-[#9B93AD] hover:text-[#DCD0FC]"
                             href="/frontedge-console"
                           >
                             View &rarr;
