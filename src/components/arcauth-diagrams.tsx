@@ -487,15 +487,16 @@ export function ArcAuthOpticalPrismHero() {
 
           <polygon
             points={outerHex}
-            fill="#0A0A0A"
-            stroke="#3F3F3F"
+            fill="#09080E"
+            stroke="#3B3152"
             strokeWidth={1.25}
             strokeLinejoin="round"
+            className="arc-node-breathe"
           />
           <polygon
             points={innerHex}
-            fill="#161616"
-            stroke="#2E2E2E"
+            fill="#120E1D"
+            stroke="#2E2640"
             strokeWidth={1}
             strokeLinejoin="round"
           />
@@ -516,7 +517,7 @@ export function ArcAuthOpticalPrismHero() {
             textAnchor="middle"
             fontSize={11}
             fontWeight={500}
-            fill="#F5F5F5"
+            fill="#DCD0FC"
             style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
           >
             One key
@@ -633,12 +634,12 @@ export function ArcAuthBoundaryCutaway() {
 
   return (
     <div className="w-full space-y-5 select-none">
-      {/* Clean Pill Key Switcher — Zero Horizontal Divider */}
+      {/* Clean Pill Key Switcher */}
       <div className="flex justify-start">
         <div
           role="tablist"
           aria-label="Inspect API key permissions"
-          className="inline-flex items-center rounded-lg border border-[#262626] bg-[#000000] p-1 text-xs font-medium"
+          className="inline-flex items-center rounded-lg border border-[#221D2D] bg-[#050408] p-1 text-xs font-medium"
         >
           <AnimatedBackground
             defaultValue={activeKey}
@@ -647,7 +648,7 @@ export function ArcAuthBoundaryCutaway() {
                 setActiveKey(id);
               }
             }}
-            className="rounded-md bg-[#1C1C1C] border border-[#2E2E2E]"
+            className="rounded-md bg-[#181326] border border-[#3B2E5E]"
             transition={{
               type: "spring",
               bounce: 0.15,
@@ -661,10 +662,10 @@ export function ArcAuthBoundaryCutaway() {
                 role="tab"
                 data-id={keyId}
                 aria-selected={activeKey === keyId}
-                className={`px-3 py-1.5 transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 transition-colors duration-200 cursor-pointer ${
                   activeKey === keyId
-                    ? "text-[#F5F5F5]"
-                    : "text-[#737373] hover:text-[#F5F5F5]"
+                    ? "text-[#DCD0FC]"
+                    : "text-[#7A728B] hover:text-[#D1CBE0]"
                 }`}
               >
                 {KEY_SPECS[keyId].label}
@@ -677,22 +678,23 @@ export function ArcAuthBoundaryCutaway() {
       {/* Crisp Left-to-Right 2D Vector Diagram */}
       <div className="w-full">
         <svg
-          viewBox="0 0 640 258"
+          viewBox="0 0 656 258"
           className="block w-full h-auto overflow-visible"
           role="img"
           aria-label={`Flat 2D permission diagram showing what ${spec.label} can reach`}
         >
-          {/* Smooth 2D Bézier Curves */}
+          {/* Smooth 2D Bézier Curves + Flowing Signal Pulses */}
           {SCOPE_TARGETS.map((target, idx) => {
             const allowed = target.allowedFor.includes(activeKey);
+            const curveD = `M 188 129 C 264 129, 264 ${target.y}, 338 ${target.y}`;
             return (
               <g key={`curve-${target.id}`}>
                 <motion.path
                   key={`path-${target.id}-${activeKey}`}
-                  d={`M 188 129 C 264 129, 264 ${target.y}, 338 ${target.y}`}
+                  d={curveD}
                   fill="none"
-                  stroke={allowed ? "#7950EE" : "#262626"}
-                  strokeWidth={allowed ? 1.6 : 1.1}
+                  stroke={allowed ? (activeKey === "admin" ? "#D884B8" : "#8B67F2") : "#221D2D"}
+                  strokeWidth={allowed ? 1.55 : 1.1}
                   strokeLinecap="round"
                   initial={reduceMotion || !allowed ? false : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
@@ -702,17 +704,33 @@ export function ArcAuthBoundaryCutaway() {
                     ease: SMOOTH_EASE,
                   }}
                 />
+                {allowed && (
+                  <path
+                    d={curveD}
+                    className="arc-flow-pulse"
+                    stroke={activeKey === "admin" ? "#F0B4D6" : "#DCD0FC"}
+                    strokeWidth={1.85}
+                    style={{ animationDelay: `${idx * 0.45}s` }}
+                  />
+                )}
                 <circle
                   cx={338}
                   cy={target.y}
                   r={2.5}
-                  fill={allowed ? "#7950EE" : "#3A3A3A"}
+                  fill={allowed ? (activeKey === "admin" ? "#F0B4D6" : "#B99DF7") : "#342B47"}
+                  style={{ transition: "fill 220ms ease" }}
                 />
               </g>
             );
           })}
 
-          <circle cx={188} cy={129} r={2.5} fill="#7950EE" />
+          <circle
+            cx={188}
+            cy={129}
+            r={2.5}
+            fill={activeKey === "admin" ? "#D884B8" : "#8B67F2"}
+            style={{ transition: "fill 220ms ease" }}
+          />
 
           {/* Left: Single Active Key Card */}
           <g>
@@ -722,9 +740,10 @@ export function ArcAuthBoundaryCutaway() {
               width={172}
               height={90}
               rx={14}
-              fill="#0A0A0A"
-              stroke="#7950EE"
+              fill={activeKey === "admin" ? "#160D16" : "#0E0B16"}
+              stroke={activeKey === "admin" ? "#D884B8" : "#7950EE"}
               strokeWidth={1.25}
+              className="arc-node-interactive arc-node-breathe"
             />
             <rect
               x={30}
@@ -732,11 +751,15 @@ export function ArcAuthBoundaryCutaway() {
               width={36}
               height={36}
               rx={9}
-              fill="#161616"
-              stroke="#2E2E2E"
+              fill={activeKey === "admin" ? "#221222" : "#161124"}
+              stroke={activeKey === "admin" ? "#D884B8" : "#342B47"}
               strokeWidth={1}
+              className="arc-node-interactive"
             />
-            <g transform="translate(39, 118)" style={{ color: "#F5F5F5" }}>
+            <g
+              transform="translate(39, 118)"
+              style={{ color: activeKey === "admin" ? "#F0B4D6" : "#DCD0FC" }}
+            >
               <KeyRound size={18} strokeWidth={1.75} />
             </g>
             <text
@@ -744,7 +767,7 @@ export function ArcAuthBoundaryCutaway() {
               y={124}
               fontSize={12.5}
               fontWeight={500}
-              fill="#F5F5F5"
+              fill="#F4F2F8"
               style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
             >
               {spec.short}
@@ -753,14 +776,14 @@ export function ArcAuthBoundaryCutaway() {
               x={78}
               y={142}
               fontSize={10.5}
-              fill="#737373"
+              fill={activeKey === "admin" ? "#F0B4D6" : "#B99DF7"}
               style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
             >
               {spec.prefix}
             </text>
           </g>
 
-          {/* Right: 4 Clean Target Rows */}
+          {/* Right: 4 Clean Target Rows (widened for generous padding) */}
           {SCOPE_TARGETS.map((target) => {
             const allowed = target.allowedFor.includes(activeKey);
             return (
@@ -768,12 +791,13 @@ export function ArcAuthBoundaryCutaway() {
                 <rect
                   x={338}
                   y={target.y - 21}
-                  width={286}
+                  width={302}
                   height={42}
                   rx={10}
-                  fill={allowed ? "#111111" : "#0B0B0B"}
-                  stroke={allowed ? "#2E2E2E" : "#222222"}
+                  fill={allowed ? "#0D0A14" : "#07060A"}
+                  stroke={allowed ? "#342B47" : "#1E1928"}
                   strokeWidth={1.1}
+                  className="arc-node-interactive"
                 />
                 <rect
                   x={347}
@@ -781,13 +805,14 @@ export function ArcAuthBoundaryCutaway() {
                   width={28}
                   height={28}
                   rx={7}
-                  fill="#161616"
-                  stroke="#262626"
+                  fill={allowed ? "#161124" : "#0F0C16"}
+                  stroke={allowed ? "#3B3152" : "#221D2D"}
                   strokeWidth={1}
+                  className="arc-node-interactive"
                 />
                 <g
                   transform={`translate(353.5, ${target.y - 7.5})`}
-                  style={{ color: allowed ? "#F5F5F5" : "#525252" }}
+                  style={{ color: allowed ? "#B99DF7" : "#4A4160", transition: "color 220ms ease" }}
                 >
                   {target.renderIcon()}
                 </g>
@@ -796,31 +821,32 @@ export function ArcAuthBoundaryCutaway() {
                   y={target.y + 4}
                   fontSize={12.5}
                   fontWeight={500}
-                  fill={allowed ? "#F5F5F5" : "#737373"}
-                  style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+                  fill={allowed ? "#F4F2F8" : "#6D6580"}
+                  style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)", transition: "fill 220ms ease" }}
                 >
                   {target.label}
                 </text>
 
                 {/* Crisp Right-Aligned Status Pill */}
                 <rect
-                  x={550}
+                  x={566}
                   y={target.y - 11}
                   width={64}
                   height={22}
                   rx={6}
-                  fill={allowed ? "#0D2119" : "#1F1216"}
-                  stroke={allowed ? "#143629" : "#381D24"}
+                  fill={allowed ? "rgba(16,185,129,0.1)" : "rgba(216,132,184,0.1)"}
+                  stroke={allowed ? "rgba(16,185,129,0.28)" : "rgba(216,132,184,0.3)"}
                   strokeWidth={1}
+                  className="arc-node-interactive"
                 />
                 <text
-                  x={582}
+                  x={598}
                   y={target.y + 3.5}
                   textAnchor="middle"
                   fontSize={10}
                   fontWeight={500}
-                  fill={allowed ? "#6EE7B7" : "#FDA4AF"}
-                  style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+                  fill={allowed ? "#6EE7B7" : "#F0B4D6"}
+                  style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", transition: "fill 220ms ease" }}
                 >
                   {allowed ? "Allowed" : "Blocked"}
                 </text>
