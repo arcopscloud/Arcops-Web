@@ -391,35 +391,47 @@ export function BuckStreamDiverterDiagram() {
           cx={218}
           cy={170}
           r={42}
-          fill="#0A0A0A"
-          stroke="#3F3F3F"
-          strokeWidth={1.2}
+          fill="#0B0911"
+          stroke="#3B3152"
+          strokeWidth={1.25}
         />
         <circle
           cx={218}
           cy={170}
           r={18}
-          fill="#161616"
-          stroke="#2E2E2E"
+          fill="#141020"
+          stroke="#2E2640"
           strokeWidth={1}
         />
-        <motion.line
-          x1={218}
-          y1={170}
-          x2={252}
-          y2={170}
-          stroke="#F5F5F5"
-          strokeWidth={2}
-          strokeLinecap="round"
-          style={{ originX: "218px", originY: "170px" }}
-          animate={{ rotate: isDirect ? -26 : 26 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 220, damping: 24 }
-          }
+        <g transform="translate(218, 170)">
+          <motion.g
+            animate={{ rotate: isDirect ? -26 : 26 }}
+            style={{ transformOrigin: "0px 0px" }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { type: "spring", stiffness: 220, damping: 24 }
+            }
+          >
+            <line
+              x1={0}
+              y1={0}
+              x2={34}
+              y2={0}
+              stroke={isDirect ? "#DCD0FC" : "#F0B4D6"}
+              strokeWidth={2}
+              strokeLinecap="round"
+              style={{ transition: "stroke 220ms ease" }}
+            />
+          </motion.g>
+        </g>
+        <circle
+          cx={218}
+          cy={170}
+          r={4}
+          fill={isDirect ? "#DCD0FC" : "#F0B4D6"}
+          style={{ transition: "fill 220ms ease" }}
         />
-        <circle cx={218} cy={170} r={4} fill="#F5F5F5" />
         <text
           x={218}
           y={230}
@@ -588,7 +600,7 @@ export function BuckStreamQuotaCutawayDiagram({
     return { incoming, toSandbox, toProd };
   }, []);
 
-  const gateStroke = isNormal ? "#3F3F3F" : "#E57373";
+  const gateStroke = isNormal ? "#3B3152" : "#D884B8";
   const gateTitle = isNormal
     ? "Allowed"
     : isOversize
@@ -604,60 +616,93 @@ export function BuckStreamQuotaCutawayDiagram({
         aria-label="Flat 2D diagram showing Size guard stopping oversize or over-quota uploads and separating Sandbox key folders from Production key folders"
       >
         {/* Incoming Upload Ribbon */}
-        <path d={ribbons.incoming.body} fill="#161616" />
+        <path
+          d={ribbons.incoming.body}
+          fill="#13101B"
+          className="arc-node-interactive"
+        />
         <path
           d={ribbons.incoming.leftStroke}
           fill="none"
-          stroke={isOversize ? "#E57373" : "#7950EE"}
+          stroke={isOversize ? "#D884B8" : "#8B67F2"}
           strokeWidth={1.25}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.incoming.rightStroke}
           fill="none"
-          stroke={isOversize ? "#E57373" : "#7950EE"}
+          stroke={isOversize ? "#D884B8" : "#7950EE"}
           strokeWidth={1.25}
           strokeLinecap="round"
+          className="arc-node-interactive"
+        />
+        <path
+          d={ribbons.incoming.centerLine}
+          className="arc-flow-pulse"
+          stroke={isOversize ? "#F0B4D6" : "#DCD0FC"}
+          strokeWidth={1.7}
+        />
+        <circle
+          cx={16}
+          cy={160}
+          r={3.5}
+          fill={isOversize ? "#D884B8" : "#8B67F2"}
+          style={{ transition: "fill 220ms ease" }}
         />
 
         {/* Gate -> Sandbox Ribbon */}
         <path
           d={ribbons.toSandbox.body}
-          fill={isNormal ? "#161616" : "#111111"}
+          fill={isNormal ? "#13101B" : "#0A090E"}
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toSandbox.leftStroke}
           fill="none"
-          stroke={isNormal ? "#7950EE" : "#2E2E2E"}
-          strokeWidth={isNormal ? 1.2 : 0.9}
+          stroke={isNormal ? "#8B67F2" : "#241F30"}
+          strokeWidth={isNormal ? 1.2 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toSandbox.rightStroke}
           fill="none"
-          stroke={isNormal ? "#7950EE" : "#262626"}
-          strokeWidth={isNormal ? 1.2 : 0.9}
+          stroke={isNormal ? "#7950EE" : "#1E1928"}
+          strokeWidth={isNormal ? 1.2 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
+        {isNormal && (
+          <path
+            d={ribbons.toSandbox.centerLine}
+            className="arc-flow-pulse arc-flow-pulse-delayed"
+            stroke="#DCD0FC"
+            strokeWidth={1.7}
+          />
+        )}
 
         {/* Gate -> Production Ribbon */}
         <path
           d={ribbons.toProd.body}
-          fill={isNormal || isQuota ? "#161616" : "#111111"}
+          fill={isNormal || isQuota ? "#13101B" : "#0A090E"}
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toProd.leftStroke}
           fill="none"
-          stroke={isQuota ? "#E57373" : isNormal ? "#7950EE" : "#2E2E2E"}
-          strokeWidth={isNormal || isQuota ? 1.25 : 0.9}
+          stroke={isQuota ? "#D884B8" : isNormal ? "#8B67F2" : "#241F30"}
+          strokeWidth={isNormal || isQuota ? 1.25 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toProd.rightStroke}
           fill="none"
-          stroke={isQuota ? "#E57373" : isNormal ? "#7950EE" : "#262626"}
-          strokeWidth={isNormal || isQuota ? 1.25 : 0.9}
+          stroke={isQuota ? "#D884B8" : isNormal ? "#7950EE" : "#1E1928"}
+          strokeWidth={isNormal || isQuota ? 1.25 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
         {isNormal && (
           <>
@@ -691,6 +736,14 @@ export function BuckStreamQuotaCutawayDiagram({
             />
           </>
         )}
+        {isQuota && (
+          <path
+            d={ribbons.toProd.centerLine}
+            className="arc-flow-pulse-soft"
+            stroke="#F0B4D6"
+            strokeWidth={1.5}
+          />
+        )}
 
         {/* Size Guard Gate Card */}
         <rect
@@ -699,13 +752,17 @@ export function BuckStreamQuotaCutawayDiagram({
           width={148}
           height={112}
           rx={12}
-          fill="#161616"
+          fill="#0B0911"
           stroke={gateStroke}
-          strokeWidth={1.2}
+          strokeWidth={1.25}
+          className="arc-node-interactive arc-node-breathe"
         />
         <g
           transform="translate(141, 124)"
-          style={{ color: isNormal ? "#6EE7B7" : "#E57373" }}
+          style={{
+            color: isNormal ? "#6EE7B7" : "#F0B4D6",
+            transition: "color 220ms ease",
+          }}
         >
           {isNormal ? (
             <CheckCircle2 size={22} strokeWidth={1.8} />
@@ -719,7 +776,7 @@ export function BuckStreamQuotaCutawayDiagram({
           textAnchor="middle"
           fontSize={13}
           fontWeight={500}
-          fill="#F5F5F5"
+          fill="#F4F2F8"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Size guard
@@ -730,8 +787,11 @@ export function BuckStreamQuotaCutawayDiagram({
           textAnchor="middle"
           fontSize={11}
           fontWeight={500}
-          fill={isNormal ? "#6EE7B7" : "#E57373"}
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          fill={isNormal ? "#6EE7B7" : "#F0B4D6"}
+          style={{
+            fontFamily: "var(--font-sans, system-ui, sans-serif)",
+            transition: "fill 220ms ease",
+          }}
         >
           {gateTitle}
         </text>
@@ -743,9 +803,24 @@ export function BuckStreamQuotaCutawayDiagram({
           width={8}
           height={232}
           rx={4}
-          fill="#161616"
-          stroke="#3F3F3F"
+          fill="#110E18"
+          stroke="#2E2640"
           strokeWidth={1.1}
+        />
+        {/* Gate pass-through junction dots */}
+        <circle
+          cx={316}
+          cy={102}
+          r={3.2}
+          fill={isNormal ? "#B99DF7" : "#3E3452"}
+          style={{ transition: "fill 220ms ease" }}
+        />
+        <circle
+          cx={316}
+          cy={218}
+          r={3.2}
+          fill={isQuota ? "#F0B4D6" : isNormal ? "#DCD0FC" : "#3E3452"}
+          style={{ transition: "fill 220ms ease" }}
         />
 
         {/* Chamber 1: Sandbox folder */}
@@ -755,11 +830,18 @@ export function BuckStreamQuotaCutawayDiagram({
           width={242}
           height={104}
           rx={12}
-          fill="#0A0A0A"
-          stroke="#2E2E2E"
-          strokeWidth={1.1}
+          fill={isNormal ? "#0B0911" : "#07060A"}
+          stroke={isNormal ? "#342B47" : "#221D2D"}
+          strokeWidth={1.15}
+          className="arc-node-interactive"
         />
-        <g transform="translate(396, 66)" style={{ color: "#A3A3A3" }}>
+        <g
+          transform="translate(396, 66)"
+          style={{
+            color: isNormal ? "#B99DF7" : "#7A728B",
+            transition: "color 220ms ease",
+          }}
+        >
           <KeyRound size={18} strokeWidth={1.8} />
         </g>
         <text
@@ -767,22 +849,41 @@ export function BuckStreamQuotaCutawayDiagram({
           y={79}
           fontSize={13}
           fontWeight={500}
-          fill="#F5F5F5"
+          fill="#F4F2F8"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Sandbox folder
         </text>
         <text
+          x={596}
+          y={79}
+          textAnchor="end"
+          fontSize={10.5}
+          fontWeight={500}
+          fill="#9B93AD"
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          32%
+        </text>
+        <text
           x={396}
           y={104}
           fontSize={11}
-          fill="#737373"
+          fill="#7A728B"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Sandbox key only
         </text>
-        <rect x={396} y={120} width={200} height={8} rx={4} fill="#222222" />
-        <rect x={396} y={120} width={64} height={8} rx={4} fill="#525252" />
+        <rect x={396} y={120} width={200} height={8} rx={4} fill="#181421" />
+        <rect
+          x={396}
+          y={120}
+          width={64}
+          height={8}
+          rx={4}
+          fill={isNormal ? "#8B67F2" : "#3E3452"}
+          style={{ transition: "fill 260ms ease" }}
+        />
 
         {/* Chamber 2: Production folder */}
         <rect
@@ -791,11 +892,18 @@ export function BuckStreamQuotaCutawayDiagram({
           width={242}
           height={104}
           rx={12}
-          fill={isNormal ? "#161616" : "#111111"}
-          stroke={isQuota ? "#E57373" : isNormal ? "#3F3F3F" : "#2E2E2E"}
+          fill={isNormal ? "#0D0B14" : isQuota ? "#140D16" : "#07060A"}
+          stroke={isQuota ? "#D884B8" : isNormal ? "#3B3152" : "#221D2D"}
           strokeWidth={1.2}
+          className="arc-node-interactive"
         />
-        <g transform="translate(396, 194)" style={{ color: "#D4D4D4" }}>
+        <g
+          transform="translate(396, 194)"
+          style={{
+            color: isQuota ? "#F0B4D6" : isNormal ? "#DCD0FC" : "#7A728B",
+            transition: "color 220ms ease",
+          }}
+        >
           <ShieldCheck size={18} strokeWidth={1.8} />
         </g>
         <text
@@ -803,28 +911,40 @@ export function BuckStreamQuotaCutawayDiagram({
           y={207}
           fontSize={13}
           fontWeight={500}
-          fill="#F5F5F5"
+          fill="#F4F2F8"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Production folder
         </text>
         <text
+          x={596}
+          y={207}
+          textAnchor="end"
+          fontSize={10.5}
+          fontWeight={500}
+          fill={isQuota ? "#F0B4D6" : "#9B93AD"}
+          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+        >
+          {isQuota ? "100%" : "54%"}
+        </text>
+        <text
           x={396}
           y={232}
           fontSize={11}
-          fill="#737373"
+          fill="#7A728B"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Anon and admin keys
         </text>
-        <rect x={396} y={248} width={200} height={8} rx={4} fill="#222222" />
+        <rect x={396} y={248} width={200} height={8} rx={4} fill="#181421" />
         <rect
           x={396}
           y={248}
           width={isQuota ? 200 : 108}
           height={8}
           rx={4}
-          fill={isQuota ? "#E57373" : "#737373"}
+          fill={isQuota ? "#D884B8" : "#B99DF7"}
+          style={{ transition: "width 380ms cubic-bezier(0.22, 1, 0.36, 1), fill 260ms ease" }}
         />
       </svg>
     </div>
