@@ -604,17 +604,21 @@ export function FrontedgeXRayBladeSculpture({
   return (
     <div className="w-full select-none bg-[#000000]">
       <svg
-        viewBox="0 0 640 310"
+        viewBox="0 0 676 310"
         className="w-full h-auto block"
         role="img"
         aria-label="Flat 2D three-stage security gate: Agent Direct deploy or GitHub deploy enters, server shifts sandbox access to production and scrubs private keys, and clean live production ships over HTTPS"
       >
         {/* Sandbox -> Gate Ribbon */}
-        <path d={ribbons.left.body} fill="#161616" />
+        <path
+          d={ribbons.left.body}
+          fill="#13101B"
+          className="arc-node-interactive"
+        />
         <path
           d={ribbons.left.leftStroke}
           fill="none"
-          stroke="#7950EE"
+          stroke="#8B67F2"
           strokeWidth={1.25}
           strokeLinecap="round"
         />
@@ -625,68 +629,98 @@ export function FrontedgeXRayBladeSculpture({
           strokeWidth={1.25}
           strokeLinecap="round"
         />
+        <path
+          d={ribbons.left.centerLine}
+          className="arc-flow-pulse"
+          stroke="#DCD0FC"
+          strokeWidth={1.7}
+        />
 
         {/* Gate -> Blocked Ribbon */}
         <path
           d={ribbons.toBlock.body}
-          fill={isSwap ? "#1D1216" : "#111111"}
+          fill={isSwap ? "#1A1018" : "#0A090E"}
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toBlock.leftStroke}
           fill="none"
-          stroke={isSwap ? "#FB7185" : "#2D2D2D"}
-          strokeWidth={isSwap ? 1.25 : 0.9}
+          stroke={isSwap ? "#D884B8" : "#241F30"}
+          strokeWidth={isSwap ? 1.25 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toBlock.rightStroke}
           fill="none"
-          stroke={isSwap ? "#FB7185" : "#262626"}
-          strokeWidth={isSwap ? 1.25 : 0.9}
+          stroke={isSwap ? "#D884B8" : "#1E1928"}
+          strokeWidth={isSwap ? 1.25 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
+        {isSwap && (
+          <path
+            d={ribbons.toBlock.centerLine}
+            className="arc-flow-pulse arc-flow-pulse-delayed"
+            stroke="#F0B4D6"
+            strokeWidth={1.7}
+          />
+        )}
 
         {/* Gate -> Live Prod Ribbon */}
         <path
           d={ribbons.toLive.body}
-          fill={isLive ? "#161616" : "#111111"}
+          fill={isLive ? "#13101B" : "#0A090E"}
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toLive.leftStroke}
           fill="none"
-          stroke={isLive ? "#7950EE" : "#2D2D2D"}
-          strokeWidth={isLive ? 1.25 : 0.9}
+          stroke={isLive ? "#8B67F2" : "#241F30"}
+          strokeWidth={isLive ? 1.25 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
         <path
           d={ribbons.toLive.rightStroke}
           fill="none"
-          stroke={isLive ? "#7950EE" : "#262626"}
-          strokeWidth={isLive ? 1.25 : 0.9}
+          stroke={isLive ? "#7950EE" : "#1E1928"}
+          strokeWidth={isLive ? 1.25 : 0.95}
           strokeLinecap="round"
+          className="arc-node-interactive"
         />
-        {isLive &&
-          (reduceMotion ? (
+        {isLive && (
+          <>
+            {reduceMotion ? (
+              <path
+                d={ribbons.toLive.centerLine}
+                fill="none"
+                stroke="#DCD0FC"
+                strokeWidth={1.2}
+                strokeLinecap="round"
+              />
+            ) : (
+              <motion.path
+                key={`live-trace-${stage}`}
+                d={ribbons.toLive.centerLine}
+                fill="none"
+                stroke="#DCD0FC"
+                strokeOpacity={0.35}
+                strokeWidth={1.2}
+                strokeLinecap="round"
+                initial={{ pathLength: 0.05 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+              />
+            )}
             <path
               d={ribbons.toLive.centerLine}
-              fill="none"
-              stroke="#F5F5F5"
-              strokeWidth={1.2}
-              strokeLinecap="round"
+              className="arc-flow-pulse"
+              stroke="#DCD0FC"
+              strokeWidth={1.75}
             />
-          ) : (
-            <motion.path
-              key={`live-trace-${stage}`}
-              d={ribbons.toLive.centerLine}
-              fill="none"
-              stroke="#F5F5F5"
-              strokeWidth={1.2}
-              strokeLinecap="round"
-              initial={{ pathLength: 0.05 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-            />
-          ))}
+          </>
+        )}
 
         {/* Stage 01: Agent deploy */}
         <rect
@@ -695,13 +729,17 @@ export function FrontedgeXRayBladeSculpture({
           width={158}
           height={102}
           rx={12}
-          fill={isPreview ? "#161616" : "#111111"}
-          stroke={isPreview ? "#525252" : "#262626"}
+          fill={isPreview ? "#110E1A" : "#08070B"}
+          stroke={isPreview ? "#7950EE" : "#221D2D"}
           strokeWidth={isPreview ? 1.25 : 1}
+          className={`arc-node-interactive${isPreview ? " arc-node-breathe" : ""}`}
         />
         <g
           transform="translate(93, 122)"
-          style={{ color: isPreview ? "#F5F5F5" : "#A3A3A3" }}
+          style={{
+            color: isPreview ? "#DCD0FC" : "#9B93AD",
+            transition: "color 220ms ease",
+          }}
         >
           <FolderArchive size={20} strokeWidth={1.75} />
         </g>
@@ -711,7 +749,7 @@ export function FrontedgeXRayBladeSculpture({
           textAnchor="middle"
           fontSize={12.5}
           fontWeight={500}
-          fill="#F5F5F5"
+          fill="#F4F2F8"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Agent deploy
@@ -721,8 +759,11 @@ export function FrontedgeXRayBladeSculpture({
           y={186}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#A3A3A3"
-          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+          fill={isPreview ? "#B99DF7" : "#7A728B"}
+          style={{
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            transition: "fill 220ms ease",
+          }}
         >
           sbx_...
         </text>
@@ -734,13 +775,17 @@ export function FrontedgeXRayBladeSculpture({
           width={156}
           height={166}
           rx={14}
-          fill={isSwap ? "#161616" : "#111111"}
-          stroke={isSwap ? "#525252" : "#2E2E2E"}
+          fill={isSwap ? "#120E1D" : "#09080E"}
+          stroke={isSwap ? "#7950EE" : "#2D2640"}
           strokeWidth={isSwap ? 1.3 : 1}
+          className={`arc-node-interactive${isSwap ? " arc-node-breathe" : ""}`}
         />
         <g
           transform="translate(309, 102)"
-          style={{ color: isSwap ? "#F5F5F5" : "#D4D4D4" }}
+          style={{
+            color: isSwap ? "#DCD0FC" : "#B99DF7",
+            transition: "color 220ms ease",
+          }}
         >
           <KeyRound size={22} strokeWidth={1.75} />
         </g>
@@ -750,7 +795,7 @@ export function FrontedgeXRayBladeSculpture({
           textAnchor="middle"
           fontSize={13}
           fontWeight={500}
-          fill="#F5F5F5"
+          fill="#F4F2F8"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Shift &amp; scrub
@@ -760,8 +805,11 @@ export function FrontedgeXRayBladeSculpture({
           y={174}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#A3A3A3"
-          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+          fill={isSwap ? "#B99DF7" : "#9B93AD"}
+          style={{
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            transition: "fill 220ms ease",
+          }}
         >
           Sandbox → Prod
         </text>
@@ -770,63 +818,77 @@ export function FrontedgeXRayBladeSculpture({
           y={196}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#737373"
+          fill="#7A728B"
           style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
         >
           Strip secrets
         </text>
 
-        {/* Blocked Tray: .env & Server Files */}
+        {/* Blocked Tray: .env & Server Files (widened so monospace label fits cleanly) */}
         <rect
           x={454}
           y={40}
-          width={162}
+          width={202}
           height={88}
           rx={12}
-          fill={isSwap ? "#1D1216" : "#111111"}
-          stroke={isSwap ? "#FB7185" : "#262626"}
+          fill={isSwap ? "#1A1018" : "#08070B"}
+          stroke={isSwap ? "#D884B8" : "#221D2D"}
           strokeWidth={isSwap ? 1.25 : 1}
+          className="arc-node-interactive"
         />
         <g
           transform="translate(472, 74)"
-          style={{ color: isSwap ? "#FB7185" : "#737373" }}
+          style={{
+            color: isSwap ? "#F0B4D6" : "#7A728B",
+            transition: "color 220ms ease",
+          }}
         >
           <ShieldAlert size={18} strokeWidth={1.75} />
         </g>
         <text
           x={500}
           y={80}
-          fontSize={12}
+          fontSize={12.5}
           fontWeight={500}
-          fill={isSwap ? "#F5F5F5" : "#A3A3A3"}
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          fill={isSwap ? "#F4F2F8" : "#9B93AD"}
+          style={{
+            fontFamily: "var(--font-sans, system-ui, sans-serif)",
+            transition: "fill 220ms ease",
+          }}
         >
           Secrets blocked
         </text>
         <text
           x={500}
-          y={99}
-          fontSize={10.5}
-          fill={isSwap ? "#FB7185" : "#737373"}
-          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+          y={100}
+          fontSize={10}
+          fill={isSwap ? "#F0B4D6" : "#7A728B"}
+          style={{
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            transition: "fill 220ms ease",
+          }}
         >
           sbx_ · admin_ · server
         </text>
 
-        {/* Stage 03: Live in prod */}
+        {/* Stage 03: Live in prod (matched width) */}
         <rect
           x={454}
           y={172}
-          width={162}
+          width={202}
           height={98}
           rx={12}
-          fill={isLive ? "#161616" : "#111111"}
-          stroke={isLive ? "#525252" : "#262626"}
+          fill={isLive ? "#110E1A" : "#08070B"}
+          stroke={isLive ? "#7950EE" : "#221D2D"}
           strokeWidth={isLive ? 1.25 : 1}
+          className={`arc-node-interactive${isLive ? " arc-node-breathe" : ""}`}
         />
         <g
           transform="translate(472, 208)"
-          style={{ color: isLive ? "#F5F5F5" : "#A3A3A3" }}
+          style={{
+            color: isLive ? "#DCD0FC" : "#9B93AD",
+            transition: "color 220ms ease",
+          }}
         >
           <Globe size={20} strokeWidth={1.75} />
         </g>
@@ -835,7 +897,7 @@ export function FrontedgeXRayBladeSculpture({
           y={216}
           fontSize={12.5}
           fontWeight={500}
-          fill="#F5F5F5"
+          fill="#F4F2F8"
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
         >
           Live in prod
@@ -844,11 +906,32 @@ export function FrontedgeXRayBladeSculpture({
           x={502}
           y={236}
           fontSize={10.5}
-          fill={isLive ? "#10B981" : "#737373"}
-          style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
+          fill={isLive ? "#6EE7B7" : "#7A728B"}
+          style={{
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+            transition: "fill 220ms ease",
+          }}
         >
           Zero code edits
         </text>
+
+        {/* Crisp Junction Dots */}
+        <circle cx={182} cy={155} r={2.5} fill="#8B67F2" />
+        <circle cx={242} cy={155} r={2.5} fill="#B99DF7" />
+        <circle
+          cx={454}
+          cy={84}
+          r={2.5}
+          fill={isSwap ? "#F0B4D6" : "#3E3452"}
+          style={{ transition: "fill 220ms ease" }}
+        />
+        <circle
+          cx={454}
+          cy={222}
+          r={2.5}
+          fill={isLive ? "#DCD0FC" : "#3E3452"}
+          style={{ transition: "fill 220ms ease" }}
+        />
       </svg>
     </div>
   );
