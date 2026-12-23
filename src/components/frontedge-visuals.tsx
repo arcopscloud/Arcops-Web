@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Check,
@@ -983,33 +983,33 @@ export function FrontedgeDeploymentViewer() {
   const [activeStep, setActiveStep] = useState<number>(3);
 
   return (
-    <div className="rounded-xl border border-[#262626] bg-[#000000] overflow-hidden">
+    <div className="rounded-2xl border border-[#221D2D] bg-[#060509] overflow-hidden transition-colors duration-300 hover:border-[#342B47]">
       {/* Window Header Chrome */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#222222] bg-[#0A0A0A]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#181421] bg-[#09080E]">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-[#2E2E2E]" />
-            <span className="size-2.5 rounded-full bg-[#2E2E2E]" />
-            <span className="size-2.5 rounded-full bg-[#2E2E2E]" />
+            <span className="size-2.5 rounded-full bg-[#2A233A]" />
+            <span className="size-2.5 rounded-full bg-[#2A233A]" />
+            <span className="size-2.5 rounded-full bg-[#2A233A]" />
           </div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#A3A3A3] truncate">
-            <Lock className="size-3 text-[#10B981] shrink-0" aria-hidden="true" />
-            <span className="text-[#F5F5F5] truncate">app.yourdomain.com</span>
-            <span className="size-1.5 rounded-full bg-[#10B981] shrink-0" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#221D2D] bg-[#050408] text-xs font-mono text-[#9B93AD] truncate">
+            <Lock className="size-3 text-emerald-400 shrink-0" aria-hidden="true" />
+            <span className="text-[#F4F2F8] truncate">app.yourdomain.com</span>
+            <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
           </div>
         </div>
 
         <div
           role="tablist"
           aria-label="Deployment visual mode"
-          className="inline-flex items-center rounded-lg border border-[#262626] bg-[#000000] p-1 self-start sm:self-auto"
+          className="inline-flex items-center rounded-lg border border-[#221D2D] bg-[#050408] p-1 self-start sm:self-auto"
         >
           <AnimatedBackground
             defaultValue={view}
             onValueChange={(id) => {
               if (id === "pipeline" || id === "split") setView(id);
             }}
-            className="rounded-md bg-[#1C1C1C] border border-[#2E2E2E]"
+            className="rounded-md bg-[#181326] border border-[#3B2E5E]"
             transition={{
               type: "spring",
               bounce: 0.15,
@@ -1021,10 +1021,10 @@ export function FrontedgeDeploymentViewer() {
               role="tab"
               data-id="pipeline"
               aria-selected={view === "pipeline"}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-medium transition-colors duration-200 cursor-pointer ${
                 view === "pipeline"
-                  ? "text-[#F5F5F5]"
-                  : "text-[#737373] hover:text-[#A3A3A3]"
+                  ? "text-[#DCD0FC]"
+                  : "text-[#7A728B] hover:text-[#D1CBE0]"
               }`}
             >
               Deploy pipeline
@@ -1034,10 +1034,10 @@ export function FrontedgeDeploymentViewer() {
               role="tab"
               data-id="split"
               aria-selected={view === "split"}
-              className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-medium transition-colors duration-200 cursor-pointer ${
                 view === "split"
-                  ? "text-[#F5F5F5]"
-                  : "text-[#737373] hover:text-[#A3A3A3]"
+                  ? "text-[#DCD0FC]"
+                  : "text-[#7A728B] hover:text-[#D1CBE0]"
               }`}
             >
               Sandbox vs Prod
@@ -1047,254 +1047,282 @@ export function FrontedgeDeploymentViewer() {
       </div>
 
       {/* Visual Interior */}
-      {view === "pipeline" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#222222]">
-          {/* Left: Interactive Visual Step Timeline */}
-          <div className="lg:col-span-6 p-5 sm:p-6 space-y-2">
-            {PIPELINE_STEPS.map((step, idx) => {
-              const Icon = step.Icon;
-              const isSelected = activeStep === idx;
-              const isDone = idx <= activeStep;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => setActiveStep(idx)}
-                  className={`w-full text-left flex items-start gap-3.5 p-3 rounded-lg border transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-[#161616] border-[#2E2E2E]"
-                      : "bg-transparent border-transparent hover:bg-[#0A0A0A]"
-                  }`}
-                >
-                  <div className="flex flex-col items-center pt-0.5 shrink-0">
-                    <span
-                      className={`size-7 rounded-md border flex items-center justify-center transition-colors ${
-                        isSelected
-                          ? "bg-[#181818] border-[#7950EE] text-[#F5F5F5]"
-                          : isDone
-                            ? "bg-[#161616] border-[#2E2E2E] text-[#D4D4D4]"
-                            : "bg-[#000000] border-[#222222] text-[#737373]"
-                      }`}
-                    >
-                      <Icon className="size-3.5" aria-hidden="true" />
-                    </span>
-                    {idx < PIPELINE_STEPS.length - 1 && (
+      <AnimatePresence mode="wait" initial={false}>
+        {view === "pipeline" ? (
+          <motion.div
+            key="view-pipeline"
+            initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+            className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#181421]"
+          >
+            {/* Left: Interactive Visual Step Timeline */}
+            <div className="lg:col-span-6 p-5 sm:p-6 space-y-2 bg-[#07060B]">
+              {PIPELINE_STEPS.map((step, idx) => {
+                const Icon = step.Icon;
+                const isSelected = activeStep === idx;
+                const isDone = idx <= activeStep;
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => setActiveStep(idx)}
+                    className={`w-full text-left flex items-start gap-3.5 p-3 rounded-xl border transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                      isSelected
+                        ? "bg-[#120E1D] border-[#342B47]"
+                        : "bg-transparent border-transparent hover:bg-[#0D0A14] hover:border-[#221D2D]"
+                    }`}
+                  >
+                    <div className="flex flex-col items-center pt-0.5 shrink-0">
                       <span
-                        aria-hidden="true"
-                        className={`w-px h-5 mt-1.5 ${
-                          idx < activeStep ? "bg-[#7950EE]" : "bg-[#262626]"
-                        }`}
-                      />
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-sm font-medium ${
-                          isDone ? "text-[#F5F5F5]" : "text-[#A3A3A3]"
+                        className={`size-7 rounded-md border flex items-center justify-center transition-colors duration-200 ${
+                          isSelected
+                            ? "bg-[#1A1429] border-[#7950EE] text-[#DCD0FC]"
+                            : isDone
+                              ? "bg-[#120E1D] border-[#342B47] text-[#B99DF7]"
+                              : "bg-[#050408] border-[#221D2D] text-[#6D6580]"
                         }`}
                       >
-                        {step.title}
+                        <Icon className="size-3.5" aria-hidden="true" />
                       </span>
-                      <span
-                        className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                          "live" in step && step.live && isDone
-                            ? "border-[#143629] bg-[#0D2119] text-[#6EE7B7]"
-                            : "blocked" in step && step.blocked && isDone
-                              ? "border-[#3B1D24] bg-[#211115] text-[#FDA4AF]"
-                              : "border-[#262626] bg-[#0A0A0A] text-[#A3A3A3]"
-                        }`}
-                      >
-                        {step.badge}
-                      </span>
+                      {idx < PIPELINE_STEPS.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className={`w-px h-5 mt-1.5 transition-colors duration-300 ${
+                            idx < activeStep
+                              ? "bg-gradient-to-b from-[#7950EE] to-[#B99DF7]"
+                              : "bg-[#221D2D]"
+                          }`}
+                        />
+                      )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {step.chips.map((chip) => (
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
                         <span
-                          key={chip}
-                          className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
-                            "blocked" in step && step.blocked
-                              ? "border-[#2D1A20] bg-[#170F12] text-[#A3A3A3] line-through"
-                              : "border-[#222222] bg-[#000000] text-[#A3A3A3]"
+                          className={`text-sm font-medium transition-colors duration-200 ${
+                            isDone ? "text-[#F4F2F8]" : "text-[#9B93AD]"
                           }`}
                         >
-                          {chip}
+                          {step.title}
                         </span>
+                        <span
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded-md border transition-colors duration-200 ${
+                            "live" in step && step.live && isDone
+                              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                              : "blocked" in step && step.blocked && isDone
+                                ? "border-[#D884B8]/35 bg-[#1F1222] text-[#F0B4D6]"
+                                : "border-[#241F30] bg-[#0B0911] text-[#9B93AD]"
+                          }`}
+                        >
+                          {step.badge}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {step.chips.map((chip) => (
+                          <span
+                            key={chip}
+                            className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
+                              "blocked" in step && step.blocked
+                                ? "border-[#D884B8]/25 bg-[#160D16] text-[#D1A2BE] line-through"
+                                : "border-[#1E1928] bg-[#050408] text-[#9B93AD]"
+                            }`}
+                          >
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Visual Mini Browser & Live Deployment Canvas */}
+            <div className="lg:col-span-6 p-5 sm:p-6 bg-[#050408] flex flex-col justify-between gap-5">
+              {/* Mini App Frame */}
+              <div className="rounded-xl border border-[#221D2D] bg-[#08070B] overflow-hidden">
+                {/* Mini Browser Top Bar */}
+                <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#181421] bg-[#0E0B16]">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`size-2 rounded-full transition-colors duration-200 ${
+                        activeStep >= 3 ? "bg-emerald-400" : "bg-[#B99DF7]"
+                      }`}
+                    />
+                    <span className="text-[11px] font-mono text-[#D1CBE0]">
+                      {activeStep >= 3
+                        ? "https://app.yourdomain.com"
+                        : "Deploying build..."}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-[11px] font-mono ${
+                      activeStep >= 2 ? "text-[#B99DF7]" : "text-[#7A728B]"
+                    }`}
+                  >
+                    {activeStep >= 2 ? "Production" : "Sandbox bundle"}
+                  </span>
+                </div>
+
+                {/* Clean Geometric UI Preview of Deployed App */}
+                <div className="p-4 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="size-5 rounded-md bg-[#181326] border border-[#2E2640]" />
+                      <span className="h-2.5 w-20 rounded bg-[#1E1928]" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-10 rounded bg-[#1C1726]" />
+                      <span className="h-5 w-14 rounded-md bg-gradient-to-r from-[#7950EE] to-[#B99DF7]" />
+                    </div>
+                  </div>
+
+                  {/* Mini Metric Tiles */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {[
+                      { label: "Database", value: activeStep >= 2 ? "Prod DB" : "Sandbox" },
+                      { label: "Storage", value: activeStep >= 2 ? "Prod files" : "Sandbox" },
+                      { label: "Auth", value: activeStep >= 2 ? "Live OTP" : "Test" },
+                    ].map((tile) => (
+                      <div
+                        key={tile.label}
+                        className="rounded-lg border border-[#221D2D] bg-[#0B0911] hover:border-[#342B47] p-2.5 space-y-1 transition-colors duration-200"
+                      >
+                        <div className="text-[10px] text-[#7A728B]">
+                          {tile.label}
+                        </div>
+                        <div className="text-xs font-medium text-[#F4F2F8]">
+                          {tile.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Minimal Chart Bars inside Mini Browser */}
+                  <div className="rounded-lg border border-[#1E1928] bg-[#0B0911] p-3">
+                    <div className="flex items-end gap-2 h-16">
+                      {[38, 52, 44, 68, 60, 82, 74, 92].map((h, idx) => (
+                        <motion.div
+                          key={idx}
+                          className={`flex-1 rounded-t-sm transition-colors duration-200 ${
+                            idx === 7 && activeStep >= 3
+                              ? "bg-gradient-to-t from-[#7950EE] via-[#9B7BF4] to-[#D884B8]"
+                              : activeStep >= 2 && idx >= 5
+                                ? "bg-[#302647]"
+                                : "bg-[#1E1929]"
+                          }`}
+                          initial={reducedMotion ? false : { height: "20%" }}
+                          animate={{ height: `${activeStep >= 2 ? h : Math.round(h * 0.6)}%` }}
+                          transition={{
+                            duration: reducedMotion ? 0 : 0.35,
+                            ease: SMOOTH_EASE,
+                          }}
+                        />
                       ))}
                     </div>
                   </div>
-                </button>
-              );
-            })}
-          </div>
+                </div>
+              </div>
 
-          {/* Right: Visual Mini Browser & Live Deployment Canvas */}
-          <div className="lg:col-span-6 p-5 sm:p-6 bg-[#000000] flex flex-col justify-between gap-5">
-            {/* Mini App Frame */}
-            <div className="rounded-lg border border-[#262626] bg-[#000000] overflow-hidden">
-              {/* Mini Browser Top Bar */}
-              <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#222222] bg-[#161616]">
-                <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-[#10B981]" />
-                  <span className="text-[11px] font-mono text-[#D4D4D4]">
-                    {activeStep >= 3
-                      ? "https://app.yourdomain.com"
-                      : "Deploying build..."}
+              {/* Quiet Bottom Status Strip */}
+              <div className="flex items-center justify-between gap-3 pt-1 text-xs">
+                <span className="inline-flex items-center gap-2 text-[#9B93AD]">
+                  <Check className="size-3.5 text-emerald-400" aria-hidden="true" />
+                  <span>AI agent stays inside Sandbox</span>
+                </span>
+                <span className="font-mono text-[#7A728B] tabular-nums">
+                  Step {activeStep + 1} / 4
+                </span>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          /* View 2: Visual Side-by-Side Comparison (Agent Sandbox vs Live Prod) */
+          <motion.div
+            key="view-split"
+            initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+            className="p-5 sm:p-6 bg-[#050408]"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+              {/* Left Visual Card: Agent Workspace */}
+              <div className="md:col-span-5 rounded-xl border border-[#221D2D] bg-[#0B0911] hover:border-[#3B3152] transition-colors duration-200 p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F4F2F8]">
+                    <SiCursor className="size-3.5 text-[#B99DF7]" aria-hidden="true" />
+                    <span>AI Agent Workspace</span>
+                  </div>
+                  <span className="text-[11px] font-mono text-[#DCD0FC] px-2 py-0.5 rounded-md border border-[#342B47] bg-[#141020]">
+                    Sandbox only
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-[#737373]">
-                  {activeStep >= 2 ? "Production" : "Sandbox bundle"}
+
+                <div className="rounded-lg border border-[#1E1928] bg-[#050408] p-3.5 font-mono text-[11px] space-y-2 text-[#9B93AD]">
+                  <div className="flex items-center gap-2 text-[#F4F2F8]">
+                    <Terminal className="size-3 text-[#B99DF7]" aria-hidden="true" />
+                    <span>arcops deploy ./dist</span>
+                  </div>
+                  <div className="text-[#7A728B]">→ Uploading bundle...</div>
+                  <div className="text-emerald-300">✓ Deployed to app.yourdomain.com</div>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-[#7A728B]">
+                  <span>Production credentials</span>
+                  <span className="font-mono text-[#D1CBE0]">Never exposed</span>
+                </div>
+              </div>
+
+              {/* Center Visual Connector */}
+              <div className="md:col-span-1 flex flex-col items-center justify-center gap-1.5 py-2">
+                <span className="size-9 rounded-full border border-[#7950EE] bg-[#141020] flex items-center justify-center text-[#DCD0FC]">
+                  <ArrowRight className="size-4 rotate-90 md:rotate-0" aria-hidden="true" />
+                </span>
+                <span className="text-[10px] font-mono text-[#7A728B] text-center">
+                  Server shift
                 </span>
               </div>
 
-              {/* Clean Geometric UI Preview of Deployed App */}
-              <div className="p-4 space-y-4">
+              {/* Right Visual Card: Live Production */}
+              <div className="md:col-span-5 rounded-xl border border-[#342B47] bg-[#0B0911] hover:border-[#4A3B6E] transition-colors duration-200 p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="size-5 rounded bg-[#222222] border border-[#2E2E2E]" />
-                    <span className="h-2.5 w-20 rounded bg-[#272727]" />
+                  <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F4F2F8]">
+                    <Globe className="size-3.5 text-emerald-400" aria-hidden="true" />
+                    <span>Live Production</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-10 rounded bg-[#222222]" />
-                    <span className="h-5 w-14 rounded bg-[#7950EE]" />
-                  </div>
+                  <span className="text-[11px] font-mono text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-500/25 bg-emerald-500/10">
+                    HTTPS Live
+                  </span>
                 </div>
 
-                {/* Mini Metric Tiles */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  {[
-                    { label: "Database", value: activeStep >= 2 ? "Prod DB" : "Sandbox" },
-                    { label: "Storage", value: activeStep >= 2 ? "Prod files" : "Sandbox" },
-                    { label: "Auth", value: activeStep >= 2 ? "Live OTP" : "Test" },
-                  ].map((tile) => (
-                    <div
-                      key={tile.label}
-                      className="rounded-md border border-[#222222] bg-[#0A0A0A] p-2.5 space-y-1"
-                    >
-                      <div className="text-[10px] text-[#737373]">
-                        {tile.label}
-                      </div>
-                      <div className="text-xs font-medium text-[#F5F5F5]">
-                        {tile.value}
-                      </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-lg border border-[#1E1928] bg-[#050408] p-3 space-y-1">
+                    <div className="text-[10px] text-[#7A728B]">Domain</div>
+                    <div className="text-xs font-mono text-[#F4F2F8] truncate">
+                      app.yourdomain.com
                     </div>
-                  ))}
-                </div>
-
-                {/* Minimal Chart Bars inside Mini Browser */}
-                <div className="rounded-md border border-[#222222] bg-[#0A0A0A] p-3">
-                  <div className="flex items-end gap-2 h-16">
-                    {[38, 52, 44, 68, 60, 82, 74, 92].map((h, idx) => (
-                      <motion.div
-                        key={idx}
-                        className={`flex-1 rounded-t-sm ${
-                          idx === 7 && activeStep >= 3
-                            ? "bg-[#7950EE]"
-                            : "bg-[#262626]"
-                        }`}
-                        initial={reducedMotion ? false : { height: "20%" }}
-                        animate={{ height: `${activeStep >= 2 ? h : Math.round(h * 0.6)}%` }}
-                        transition={{
-                          duration: reducedMotion ? 0 : 0.35,
-                          ease: SMOOTH_EASE,
-                        }}
-                      />
-                    ))}
+                  </div>
+                  <div className="rounded-lg border border-[#1E1928] bg-[#050408] p-3 space-y-1">
+                    <div className="text-[10px] text-[#7A728B]">Backend</div>
+                    <div className="text-xs font-mono text-[#F4F2F8]">
+                      Production DB &amp; Files
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            {/* Quiet Bottom Status Strip */}
-            <div className="flex items-center justify-between gap-3 pt-1 text-xs">
-              <span className="inline-flex items-center gap-2 text-[#A3A3A3]">
-                <Check className="size-3.5 text-[#10B981]" aria-hidden="true" />
-                <span>AI agent stays inside Sandbox</span>
-              </span>
-              <span className="font-mono text-[#737373]">
-                Step {activeStep + 1} / 4
-              </span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* View 2: Visual Side-by-Side Comparison (Agent Sandbox vs Live Prod) */
-        <div className="p-5 sm:p-6 bg-[#000000]">
-          <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
-            {/* Left Visual Card: Agent Workspace */}
-            <div className="md:col-span-5 rounded-lg border border-[#262626] bg-[#0A0A0A] p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-                  <SiCursor className="size-3.5 text-[#A3A3A3]" aria-hidden="true" />
-                  <span>AI Agent Workspace</span>
-                </div>
-                <span className="text-[11px] font-mono text-[#A3A3A3] px-2 py-0.5 rounded border border-[#262626] bg-[#000000]">
-                  Sandbox only
-                </span>
-              </div>
-
-              <div className="rounded-md border border-[#222222] bg-[#000000] p-3.5 font-mono text-[11px] space-y-2 text-[#A3A3A3]">
-                <div className="flex items-center gap-2 text-[#D4D4D4]">
-                  <Terminal className="size-3 text-[#737373]" aria-hidden="true" />
-                  <span>arcops deploy ./dist</span>
-                </div>
-                <div className="text-[#737373]">→ Uploading bundle...</div>
-                <div className="text-[#6EE7B7]">✓ Deployed to app.yourdomain.com</div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-[#737373]">
-                <span>Production credentials</span>
-                <span className="font-mono text-[#D4D4D4]">Never exposed</span>
-              </div>
-            </div>
-
-            {/* Center Visual Connector */}
-            <div className="md:col-span-1 flex flex-col items-center justify-center gap-1.5 py-2">
-              <span className="size-9 rounded-full border border-[#7950EE] bg-[#161616] flex items-center justify-center text-[#F5F5F5]">
-                <ArrowRight className="size-4 rotate-90 md:rotate-0" aria-hidden="true" />
-              </span>
-              <span className="text-[10px] font-mono text-[#737373] text-center">
-                Server shift
-              </span>
-            </div>
-
-            {/* Right Visual Card: Live Production */}
-            <div className="md:col-span-5 rounded-lg border border-[#2A2A2A] bg-[#0A0A0A] p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-[#F5F5F5]">
-                  <Globe className="size-3.5 text-[#10B981]" aria-hidden="true" />
-                  <span>Live Production</span>
-                </div>
-                <span className="text-[11px] font-mono text-[#6EE7B7] px-2 py-0.5 rounded border border-[#143629] bg-[#0D2119]">
-                  HTTPS Live
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-md border border-[#222222] bg-[#000000] p-3 space-y-1">
-                  <div className="text-[10px] text-[#737373]">Domain</div>
-                  <div className="text-xs font-mono text-[#F5F5F5] truncate">
-                    app.yourdomain.com
-                  </div>
-                </div>
-                <div className="rounded-md border border-[#222222] bg-[#000000] p-3 space-y-1">
-                  <div className="text-[10px] text-[#737373]">Backend</div>
-                  <div className="text-xs font-mono text-[#F5F5F5]">
-                    Production DB &amp; Files
-                  </div>
+                <div className="flex items-center justify-between text-xs text-[#7A728B]">
+                  <span>Secrets scrubbed</span>
+                  <span className="font-mono text-[#F0B4D6]">.env blocked</span>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between text-xs text-[#737373]">
-                <span>Secrets scrubbed</span>
-                <span className="font-mono text-[#6EE7B7]">.env blocked</span>
-              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
