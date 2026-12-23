@@ -250,44 +250,65 @@ export function DBMuxManifoldHeroDiagram() {
             <g key={`rib-${eng.id}`}>
               <path
                 d={ribbon.body}
-                fill={isSel ? "#161616" : "#111111"}
+                fill={isSel ? "#13101B" : "#0A090E"}
+                className="arc-node-interactive"
               />
               <path
                 d={ribbon.leftStroke}
                 fill="none"
-                stroke={isSel ? "#7950EE" : "#2E2E2E"}
-                strokeWidth={isSel ? 1.25 : 0.9}
+                stroke={isSel ? "#8B67F2" : "#241F30"}
+                strokeWidth={isSel ? 1.25 : 0.95}
                 strokeLinecap="round"
+                className="arc-node-interactive"
               />
               <path
                 d={ribbon.rightStroke}
                 fill="none"
-                stroke={isSel ? "#7950EE" : "#262626"}
-                strokeWidth={isSel ? 1.25 : 0.9}
+                stroke={isSel ? "#7950EE" : "#1E1928"}
+                strokeWidth={isSel ? 1.25 : 0.95}
                 strokeLinecap="round"
+                className="arc-node-interactive"
               />
-              {isSel &&
-                (shouldReduceMotion ? (
+              {isSel && (
+                <>
+                  {shouldReduceMotion ? (
+                    <path
+                      d={ribbon.centerLine}
+                      fill="none"
+                      stroke="#DCD0FC"
+                      strokeWidth={1.2}
+                      strokeLinecap="round"
+                    />
+                  ) : (
+                    <motion.path
+                      key={`beam-${eng.id}`}
+                      d={ribbon.centerLine}
+                      fill="none"
+                      stroke="#DCD0FC"
+                      strokeOpacity={0.35}
+                      strokeWidth={1.2}
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0.08 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                    />
+                  )}
                   <path
                     d={ribbon.centerLine}
-                    fill="none"
-                    stroke="#F5F5F5"
-                    strokeWidth={1.25}
-                    strokeLinecap="round"
+                    className="arc-flow-pulse"
+                    stroke="#DCD0FC"
+                    strokeWidth={1.85}
                   />
-                ) : (
-                  <motion.path
-                    key={`beam-${eng.id}`}
-                    d={ribbon.centerLine}
-                    fill="none"
-                    stroke="#F5F5F5"
-                    strokeWidth={1.25}
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0.08 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-                  />
-                ))}
+                </>
+              )}
+              {!isSel && (
+                <path
+                  d={ribbon.centerLine}
+                  className="arc-flow-pulse-soft"
+                  stroke="#B99DF7"
+                  strokeWidth={1.1}
+                />
+              )}
             </g>
           );
         })}

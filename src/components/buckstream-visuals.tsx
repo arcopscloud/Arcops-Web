@@ -250,11 +250,11 @@ export function BuckStreamDiverterDiagram() {
         aria-label="Flat 2D storage diagram routing small direct uploads and large streaming videos through a private key boundary into Images, Videos, Documents, and Private files"
       >
         {/* Intake Ribbon */}
-        <path d={ribbons.intake.body} fill="#161616" />
+        <path d={ribbons.intake.body} fill="#13101B" />
         <path
           d={ribbons.intake.leftStroke}
           fill="none"
-          stroke="#7950EE"
+          stroke="#8B67F2"
           strokeWidth={1.2}
           strokeLinecap="round"
         />
@@ -265,80 +265,118 @@ export function BuckStreamDiverterDiagram() {
           strokeWidth={1.2}
           strokeLinecap="round"
         />
+        <path
+          d={ribbons.intake.centerLine}
+          className="arc-flow-pulse"
+          stroke="#DCD0FC"
+          strokeWidth={1.7}
+        />
 
         {/* Direct vs Stream Branch Ribbons */}
         {[
-          { id: "direct", active: isDirect, rib: ribbons.directBranch },
-          { id: "stream", active: !isDirect, rib: ribbons.streamBranch },
+          { id: "direct", active: isDirect, rib: ribbons.directBranch, accent: "#8B67F2" },
+          { id: "stream", active: !isDirect, rib: ribbons.streamBranch, accent: "#D884B8" },
         ].map((branch) => (
           <g key={branch.id}>
             <path
               d={branch.rib.body}
-              fill={branch.active ? "#161616" : "#111111"}
+              fill={branch.active ? "#13101B" : "#0A090E"}
+              className="arc-node-interactive"
             />
             <path
               d={branch.rib.leftStroke}
               fill="none"
-              stroke={branch.active ? "#7950EE" : "#2E2E2E"}
-              strokeWidth={branch.active ? 1.25 : 0.9}
+              stroke={branch.active ? branch.accent : "#241F30"}
+              strokeWidth={branch.active ? 1.25 : 0.95}
               strokeLinecap="round"
+              className="arc-node-interactive"
             />
             <path
               d={branch.rib.rightStroke}
               fill="none"
-              stroke={branch.active ? "#7950EE" : "#262626"}
-              strokeWidth={branch.active ? 1.25 : 0.9}
+              stroke={branch.active ? branch.accent : "#1E1928"}
+              strokeWidth={branch.active ? 1.25 : 0.95}
               strokeLinecap="round"
+              className="arc-node-interactive"
             />
+            {branch.active && (
+              <path
+                d={branch.rib.centerLine}
+                className="arc-flow-pulse arc-flow-pulse-delayed"
+                stroke={branch.accent === "#D884B8" ? "#F0B4D6" : "#DCD0FC"}
+                strokeWidth={1.65}
+              />
+            )}
           </g>
         ))}
 
         {/* Output Ribbons to 4 Media Nodes */}
-        {ribbons.padRibbons.map((item) => {
+        {ribbons.padRibbons.map((item, idx) => {
           const isSel = item.id === selectedPad;
           const rib = isDirect ? item.direct : item.stream;
           return (
             <g key={`out-${item.id}`}>
               <path
                 d={rib.body}
-                fill={isSel ? "#161616" : "#111111"}
+                fill={isSel ? "#13101B" : "#0A090E"}
+                className="arc-node-interactive"
               />
               <path
                 d={rib.leftStroke}
                 fill="none"
-                stroke={isSel ? "#7950EE" : "#2E2E2E"}
-                strokeWidth={isSel ? 1.25 : 0.9}
+                stroke={isSel ? "#8B67F2" : "#241F30"}
+                strokeWidth={isSel ? 1.25 : 0.95}
                 strokeLinecap="round"
+                className="arc-node-interactive"
               />
               <path
                 d={rib.rightStroke}
                 fill="none"
-                stroke={isSel ? "#7950EE" : "#262626"}
-                strokeWidth={isSel ? 1.25 : 0.9}
+                stroke={isSel ? "#7950EE" : "#1E1928"}
+                strokeWidth={isSel ? 1.25 : 0.95}
                 strokeLinecap="round"
+                className="arc-node-interactive"
               />
-              {isSel &&
-                (shouldReduceMotion ? (
+              {isSel ? (
+                <>
+                  {shouldReduceMotion ? (
+                    <path
+                      d={rib.centerLine}
+                      fill="none"
+                      stroke="#DCD0FC"
+                      strokeWidth={1.2}
+                      strokeLinecap="round"
+                    />
+                  ) : (
+                    <motion.path
+                      key={`trace-${item.id}-${routeMode}`}
+                      d={rib.centerLine}
+                      fill="none"
+                      stroke="#DCD0FC"
+                      strokeOpacity={0.35}
+                      strokeWidth={1.2}
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0.08 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+                    />
+                  )}
                   <path
                     d={rib.centerLine}
-                    fill="none"
-                    stroke="#F5F5F5"
-                    strokeWidth={1.25}
-                    strokeLinecap="round"
+                    className="arc-flow-pulse"
+                    stroke="#DCD0FC"
+                    strokeWidth={1.8}
                   />
-                ) : (
-                  <motion.path
-                    key={`trace-${item.id}-${routeMode}`}
-                    d={rib.centerLine}
-                    fill="none"
-                    stroke="#F5F5F5"
-                    strokeWidth={1.25}
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0.08 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-                  />
-                ))}
+                </>
+              ) : (
+                <path
+                  d={rib.centerLine}
+                  className="arc-flow-pulse-soft"
+                  stroke="#B99DF7"
+                  strokeWidth={1.05}
+                  style={{ animationDelay: `${idx * 0.5}s` }}
+                />
+              )}
             </g>
           );
         })}
@@ -621,28 +659,38 @@ export function BuckStreamQuotaCutawayDiagram({
           strokeWidth={isNormal || isQuota ? 1.25 : 0.9}
           strokeLinecap="round"
         />
-        {isNormal &&
-          (shouldReduceMotion ? (
+        {isNormal && (
+          <>
+            {shouldReduceMotion ? (
+              <path
+                d={ribbons.toProd.centerLine}
+                fill="none"
+                stroke="#DCD0FC"
+                strokeWidth={1.2}
+                strokeLinecap="round"
+              />
+            ) : (
+              <motion.path
+                key={`guard-flow-${scenario}`}
+                d={ribbons.toProd.centerLine}
+                fill="none"
+                stroke="#DCD0FC"
+                strokeOpacity={0.35}
+                strokeWidth={1.2}
+                strokeLinecap="round"
+                initial={{ pathLength: 0.05 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+              />
+            )}
             <path
               d={ribbons.toProd.centerLine}
-              fill="none"
-              stroke="#F5F5F5"
-              strokeWidth={1.2}
-              strokeLinecap="round"
+              className="arc-flow-pulse"
+              stroke="#DCD0FC"
+              strokeWidth={1.75}
             />
-          ) : (
-            <motion.path
-              key={`guard-flow-${scenario}`}
-              d={ribbons.toProd.centerLine}
-              fill="none"
-              stroke="#F5F5F5"
-              strokeWidth={1.2}
-              strokeLinecap="round"
-              initial={{ pathLength: 0.05 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
-            />
-          ))}
+          </>
+        )}
 
         {/* Size Guard Gate Card */}
         <rect

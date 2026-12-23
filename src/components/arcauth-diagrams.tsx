@@ -428,44 +428,58 @@ export function ArcAuthOpticalPrismHero() {
               <g key={`rib-${node.id}`}>
                 <path
                   d={node.ribbon.body}
-                  fill={active ? "#161616" : "#0E0E0E"}
+                  fill={active ? "#13101B" : "#0A090E"}
+                  className="arc-node-interactive"
                 />
                 <path
                   d={node.ribbon.leftStroke}
                   fill="none"
-                  stroke={active ? "#7950EE" : "#2D2D2D"}
+                  stroke={active ? "#8B67F2" : "#241F30"}
                   strokeWidth={active ? 1.2 : 0.95}
                   strokeLinecap="round"
+                  className="arc-node-interactive"
                 />
                 <path
                   d={node.ribbon.rightStroke}
                   fill="none"
-                  stroke={active ? "#7950EE" : "#262626"}
+                  stroke={active ? "#7950EE" : "#1E1928"}
                   strokeWidth={active ? 1.2 : 0.95}
                   strokeLinecap="round"
+                  className="arc-node-interactive"
                 />
                 {active && (
-                  <motion.path
-                    key={`line-${node.id}-${focus}`}
-                    d={node.ribbon.centerLine}
-                    fill="none"
-                    stroke="#F5F5F5"
-                    strokeWidth={1.1}
-                    strokeLinecap="round"
-                    initial={reduceMotion ? false : { pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { duration: 0.52, delay: idx * 0.04, ease: SMOOTH_EASE }
-                    }
-                  />
+                  <>
+                    <motion.path
+                      key={`line-${node.id}-${focus}`}
+                      d={node.ribbon.centerLine}
+                      fill="none"
+                      stroke="#DCD0FC"
+                      strokeOpacity={0.35}
+                      strokeWidth={1.1}
+                      strokeLinecap="round"
+                      initial={reduceMotion ? false : { pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.52, delay: idx * 0.04, ease: SMOOTH_EASE }
+                      }
+                    />
+                    <path
+                      d={node.ribbon.centerLine}
+                      className="arc-flow-pulse"
+                      stroke={idx % 2 === 0 ? "#DCD0FC" : "#F0B4D6"}
+                      strokeWidth={1.65}
+                      style={{ animationDelay: `${idx * 0.45}s` }}
+                    />
+                  </>
                 )}
                 <circle
                   cx={node.endX}
                   cy={node.endY}
                   r={2.5}
-                  fill={active ? "#D4D4D4" : "#3F3F3F"}
+                  fill={active ? "#DCD0FC" : "#3E3452"}
+                  style={{ transition: "fill 220ms ease" }}
                 />
               </g>
             );
