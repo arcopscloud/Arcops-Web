@@ -72,10 +72,16 @@ function ScrollInkRibbon({
       <motion.path
         d={ribbon.centerLine}
         fill="none"
-        stroke={accent ? "#7950EE" : "#525252"}
+        stroke={accent ? "#8B67F2" : "#4A4160"}
         strokeWidth={accent ? 1.35 : 1.1}
         strokeLinecap="round"
         style={reducedMotion ? { pathLength: 1 } : { pathLength: progress }}
+      />
+      <path
+        d={ribbon.centerLine}
+        className={accent ? "arc-flow-pulse" : "arc-flow-pulse-soft"}
+        stroke={accent ? "#DCD0FC" : "#B99DF7"}
+        strokeWidth={accent ? 1.7 : 1.15}
       />
     </g>
   );

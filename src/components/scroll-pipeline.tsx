@@ -134,25 +134,25 @@ function BeatRibbon({
 }) {
   return (
     <g>
-      <path d={ribbon.body} fill="#121212" stroke="none" />
+      <path d={ribbon.body} fill="#0F0C16" stroke="none" />
       <path
         d={ribbon.leftStroke}
         fill="none"
-        stroke="#262626"
+        stroke="#241F30"
         strokeWidth="1.1"
         strokeLinecap="round"
       />
       <path
         d={ribbon.rightStroke}
         fill="none"
-        stroke="#262626"
+        stroke="#241F30"
         strokeWidth="1.1"
         strokeLinecap="round"
       />
       <motion.path
         d={ribbon.centerLine}
         fill="none"
-        stroke={accent ? "#7950EE" : "#525252"}
+        stroke={accent ? "#8B67F2" : "#4A4160"}
         strokeWidth={accent ? 1.4 : 1.15}
         strokeLinecap="round"
         initial={reducedMotion ? false : { pathLength: 0 }}
@@ -163,6 +163,15 @@ function BeatRibbon({
           ease: SMOOTH_EASE,
         }}
       />
+      {inView && (
+        <path
+          d={ribbon.centerLine}
+          className={accent ? "arc-flow-pulse" : "arc-flow-pulse-soft"}
+          stroke={accent ? "#DCD0FC" : "#B99DF7"}
+          strokeWidth={accent ? 1.75 : 1.15}
+          style={{ animationDelay: `${delay}s` }}
+        />
+      )}
     </g>
   );
 }
