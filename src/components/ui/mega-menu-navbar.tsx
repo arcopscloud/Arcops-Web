@@ -74,35 +74,35 @@ const DEFAULT_PRODUCTS: MegaMenuItem[] = [
     description: "Postgres, MySQL, SQLite, MongoDB, Redis & Vector",
     href: "/dbmux",
     icon: Database,
-    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#B99DF7] transition-colors duration-200",
   },
   {
     title: "BuckStream",
     description: "Private storage for images, videos, docs & files",
     href: "/buckstream",
     icon: HardDrive,
-    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#B99DF7] transition-colors duration-200",
   },
   {
     title: "Frontedge",
     description: "Direct & GitHub deploys straight to prod",
     href: "/frontedge",
     icon: Zap,
-    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#D884B8] transition-colors duration-200",
   },
   {
     title: "ArcAuth",
     description: "OAuth, Email & Mobile OTPs, Checkout & API keys",
     href: "/arcauth",
     icon: ShieldCheck,
-    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#B99DF7] transition-colors duration-200",
   },
   {
     title: "Paperplane",
     description: "Built-in Email & Mobile OTPs with $0 verify fees",
     href: "/paperplane",
     icon: MessagesSquare,
-    iconClassName: "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#D884B8] transition-colors duration-200",
   },
 ];
 
@@ -209,14 +209,12 @@ function NavAction({
       href={href}
       onClick={onClick}
       className={cn(
-        "inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50",
-        variant === "primary" &&
-          "bg-[#F5F5F5] text-[#000000] hover:bg-white font-semibold",
+        "inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60",
+        variant === "primary" && "arc-btn-primary font-semibold",
         variant === "ghost" &&
-          "text-[#A3A3A3] hover:bg-white/[0.06] hover:text-[#F5F5F5]",
-        variant === "outline" &&
-          "border border-[#262626] bg-[#111111] text-[#F5F5F5] hover:border-[#3F3F3F] hover:text-white",
+          "text-[#9B93AD] transition-colors duration-200 hover:bg-[#171322]/70 hover:text-[#F4F2F8]",
+        variant === "outline" && "arc-btn-secondary",
         className,
       )}
     >
@@ -277,9 +275,9 @@ function MenuTrigger({
       onClick={onToggle}
       onFocus={onOpen}
       className={cn(
-        "flex items-center gap-1 rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
-        "text-[#A3A3A3] hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50",
-        isOpen && "bg-white/[0.08] text-[#F5F5F5]",
+        "flex items-center gap-1 rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-200",
+        "text-[#9B93AD] hover:bg-[#171322]/70 hover:text-[#F4F2F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60",
+        isOpen && "bg-[#191425] text-[#F4F2F8]",
       )}
     >
       {label}
@@ -311,29 +309,29 @@ function ProductGrid({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "group/item flex items-start gap-3 rounded-lg p-3 transition-colors",
-              "hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50",
+              "group/item flex items-start gap-3 rounded-lg p-3 transition-all duration-200 ease-out",
+              "hover:bg-[#161220] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60",
             )}
           >
             {Icon ? (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-[#262626] bg-[#161616] transition-colors group-hover/item:border-[#323232]">
-                <Icon className={cn("size-4", item.iconClassName ?? "text-[#A3A3A3] group-hover/item:text-[#F5F5F5] transition-colors")} />
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-[#221D2D] bg-[#0F0D15] transition-colors duration-200 group-hover/item:border-[#3B3152] group-hover/item:bg-[#171324]">
+                <Icon className={cn("size-4", item.iconClassName ?? "text-[#9B93AD] group-hover/item:text-[#B99DF7] transition-colors duration-200")} />
               </span>
             ) : null}
 
             <span className="min-w-0">
               <span className="flex items-center gap-2">
-                <span className="text-sm font-medium text-[#F5F5F5]">
+                <span className="text-sm font-medium text-[#F4F2F8] group-hover/item:text-white transition-colors duration-200">
                   {item.title}
                 </span>
                 {item.badge ? (
-                  <span className="rounded-full border border-[#2A2A2A] bg-[#1C1C1C] px-1.5 py-0.5 text-[10px] font-medium text-[#D4D4D4]">
+                  <span className="rounded-full border border-[#342B47] bg-[#181326] px-1.5 py-0.5 text-[10px] font-medium text-[#DCD0FC]">
                     {item.badge}
                   </span>
                 ) : null}
               </span>
               {item.description ? (
-                <span className="mt-1 block text-xs leading-relaxed text-[#A3A3A3]">
+                <span className="mt-1 block text-xs leading-relaxed text-[#9B93AD]">
                   {item.description}
                 </span>
               ) : null}
@@ -362,10 +360,10 @@ function DesktopDropdown({
       aria-hidden={!open}
       inert={!open ? true : undefined}
       className={cn(
-        "absolute left-0 top-full z-50 pt-3 transition-all duration-200",
+        "absolute left-0 top-full z-50 pt-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
         open
           ? "visible translate-y-0 opacity-100"
-          : "invisible translate-y-2 opacity-0 pointer-events-none",
+          : "invisible translate-y-1.5 opacity-0 pointer-events-none",
         className,
       )}
     >
@@ -598,7 +596,7 @@ export function MegaMenuNavbar({
       {...props}
       ref={navRef}
       className={cn(
-        "sticky top-0 z-50 w-full border-b border-[#1C1C1C] bg-[#000000] text-zinc-100",
+        "sticky top-0 z-50 w-full border-b border-[#181421] bg-[#000000]/92 backdrop-blur-md text-[#F4F2F8] transition-colors duration-200",
         className,
       )}
       onMouseLeave={(event) => {
@@ -626,25 +624,25 @@ export function MegaMenuNavbar({
                     open={openMenu === "products"}
                     className="w-[620px]"
                   >
-                    <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-4 shadow-2xl">
+                    <div className="rounded-xl border border-[#262036] bg-[#08070B]/98 backdrop-blur-md p-4 shadow-2xl">
                       <ProductGrid items={productItems} onNavigate={closeDesktop} />
-                      <div className="mt-4 flex items-center justify-between border-t border-[#1C1C1C] px-2 pt-3.5">
+                      <div className="mt-4 flex items-center justify-between border-t border-[#181421] px-2 pt-3.5">
                         <a
                           href="https://oss.arcopscloud.in"
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={closeDesktop}
-                          className="text-xs text-[#737373] hover:text-[#F5F5F5] transition-colors"
+                          className="arc-link text-xs text-[#7A728B] hover:text-[#F4F2F8]"
                         >
                           Go to Open Source Console
                         </a>
                         <Link
                           href={pricingHref}
                           onClick={closeDesktop}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+                          className="group inline-flex items-center gap-1 text-xs font-medium text-[#B99DF7] hover:text-[#DCD0FC] transition-colors duration-200"
                         >
                           Compare plans
-                          <MoveRight className="size-3.5" />
+                          <MoveRight className="size-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
                         </Link>
                       </div>
                     </div>
@@ -655,7 +653,7 @@ export function MegaMenuNavbar({
                   <Link
                     href="/dashboard"
                     onClick={closeDesktop}
-                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#A3A3A3] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
+                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#9B93AD] transition-colors duration-200 hover:bg-[#171322]/70 hover:text-[#F4F2F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60"
                   >
                     Dashboard
                   </Link>
@@ -664,7 +662,7 @@ export function MegaMenuNavbar({
                 <li>
                   <Link
                     href={pricingHref}
-                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#A3A3A3] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
+                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#9B93AD] transition-colors duration-200 hover:bg-[#171322]/70 hover:text-[#F4F2F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60"
                   >
                     Pricing
                   </Link>
@@ -674,7 +672,7 @@ export function MegaMenuNavbar({
                   <Link
                     href="/docs"
                     onClick={closeDesktop}
-                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#A3A3A3] transition-colors hover:bg-white/[0.06] hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A3A3A3]/50"
+                    className="inline-flex rounded-md px-3.5 py-2 text-sm font-medium text-[#9B93AD] transition-colors duration-200 hover:bg-[#171322]/70 hover:text-[#F4F2F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60"
                   >
                     Docs
                   </Link>
@@ -693,11 +691,11 @@ export function MegaMenuNavbar({
                     open={openMenu === "resources"}
                     className="left-1/2 w-[480px] -translate-x-1/2"
                   >
-                    <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-5 shadow-2xl">
+                    <div className="rounded-xl border border-[#262036] bg-[#08070B]/98 backdrop-blur-md p-5 shadow-2xl">
                       <div className="grid grid-cols-2 gap-6">
                         {resourceGroups.map((group) => (
                           <div key={group.title} className="flex flex-col gap-1">
-                            <h4 className="mb-1.5 px-2 text-xs font-medium text-[#737373]">
+                            <h4 className="mb-1.5 px-2 text-xs font-medium text-[#7A728B]">
                               {group.title}
                             </h4>
                             {(group.title === "Console" ? useCases : group.links).map((item) => {
@@ -710,9 +708,9 @@ export function MegaMenuNavbar({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={closeDesktop}
-                                    className="group/link flex items-center gap-2.5 rounded-md px-2 py-2 text-sm text-[#A3A3A3] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]"
+                                    className="group/link flex items-center gap-2.5 rounded-md px-2 py-2 text-sm text-[#9B93AD] transition-colors duration-200 hover:bg-[#161220] hover:text-[#F4F2F8]"
                                   >
-                                    {Icon ? <Icon className="size-4 text-[#737373] group-hover/link:text-[#F5F5F5] transition-colors" /> : null}
+                                    {Icon ? <Icon className="size-4 text-[#7A728B] group-hover/link:text-[#B99DF7] transition-colors duration-200" /> : null}
                                     <span>{item.title}</span>
                                   </a>
                                 );
@@ -722,9 +720,9 @@ export function MegaMenuNavbar({
                                   key={item.title}
                                   href={item.href}
                                   onClick={closeDesktop}
-                                  className="group/link flex items-center gap-2.5 rounded-md px-2 py-2 text-sm text-[#A3A3A3] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]"
+                                  className="group/link flex items-center gap-2.5 rounded-md px-2 py-2 text-sm text-[#9B93AD] transition-colors duration-200 hover:bg-[#161220] hover:text-[#F4F2F8]"
                                 >
-                                  {Icon ? <Icon className="size-4 text-[#737373] group-hover/link:text-[#F5F5F5] transition-colors" /> : null}
+                                  {Icon ? <Icon className="size-4 text-[#7A728B] group-hover/link:text-[#B99DF7] transition-colors duration-200" /> : null}
                                   <span>{item.title}</span>
                                 </Link>
                               );
@@ -742,7 +740,7 @@ export function MegaMenuNavbar({
           <div className="flex items-center gap-3">
             {currentUser ? (
               <div className="hidden lg:flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded border border-[#2A2A2A] bg-[#161616] text-[#D4D4D4] text-[10px] font-medium">
+                <span className="px-2 py-0.5 rounded border border-[#342B47] bg-[#141020] text-[#DCD0FC] text-[10px] font-medium">
                   {planTierLabel}
                 </span>
 
@@ -752,9 +750,9 @@ export function MegaMenuNavbar({
                     aria-label="User Profile"
                     onClick={() => toggleDesktopMenu("profile")}
                     className={cn(
-                      "relative size-9 rounded-full p-[1.5px] transition-all cursor-pointer group focus:outline-none",
-                      "bg-[#2A2A2A] hover:bg-[#3F3F3F]",
-                      openMenu === "profile" && "ring-2 ring-[#A3A3A3]/50",
+                      "relative size-9 rounded-full p-[1.5px] transition-all duration-200 cursor-pointer group focus:outline-none",
+                      "bg-[#2A233A] hover:bg-[#7950EE]/70",
+                      openMenu === "profile" && "ring-2 ring-[#8B67F2]/60",
                     )}
                   >
                     <div className="w-full h-full rounded-full bg-[#000000] overflow-hidden flex items-center justify-center">
@@ -767,9 +765,9 @@ export function MegaMenuNavbar({
                   </button>
 
                   {openMenu === "profile" && (
-                    <div className="absolute right-0 mt-3 w-64 rounded-lg border border-[#262626] bg-[#111111] p-4 shadow-2xl z-50">
-                      <div className="flex items-center gap-3 pb-3 border-b border-[#262626] mb-3">
-                        <div className="size-10 rounded-full border border-[#2A2A2A] bg-[#000000] overflow-hidden shrink-0">
+                    <div className="absolute right-0 mt-3 w-64 rounded-xl border border-[#262036] bg-[#0B0910] p-4 shadow-2xl z-50">
+                      <div className="flex items-center gap-3 pb-3 border-b border-[#181421] mb-3">
+                        <div className="size-10 rounded-full border border-[#2A233A] bg-[#000000] overflow-hidden shrink-0">
                           <img
                             src={avatarSrc}
                             alt="Avatar"
@@ -777,10 +775,10 @@ export function MegaMenuNavbar({
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-medium text-[#F5F5F5] truncate">
+                          <p className="text-xs font-medium text-[#F4F2F8] truncate">
                             {displayName}
                           </p>
-                          <p className="text-[11px] text-[#A3A3A3] truncate">
+                          <p className="text-[11px] text-[#9B93AD] truncate">
                             {currentUser.email || ""}
                           </p>
                         </div>
@@ -790,25 +788,25 @@ export function MegaMenuNavbar({
                         <Link
                           href="/dashboard"
                           onClick={closeDesktop}
-                          className="group/link flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] rounded-md hover:bg-white/[0.05] transition-colors"
+                          className="group/link flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#9B93AD] hover:text-[#F4F2F8] rounded-md hover:bg-[#161220] transition-colors duration-200"
                         >
-                          <LayoutDashboard className="size-4 text-[#A3A3A3] group-hover/link:text-[#F5F5F5] transition-colors" />
+                          <LayoutDashboard className="size-4 text-[#9B93AD] group-hover/link:text-[#B99DF7] transition-colors duration-200" />
                           Developer Console
                         </Link>
                         <Link
                           href="/tables"
                           onClick={closeDesktop}
-                          className="group/link flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] rounded-md hover:bg-white/[0.05] transition-colors"
+                          className="group/link flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#9B93AD] hover:text-[#F4F2F8] rounded-md hover:bg-[#161220] transition-colors duration-200"
                         >
-                          <Table2 className="size-4 text-[#A3A3A3] group-hover/link:text-[#F5F5F5] transition-colors" />
+                          <Table2 className="size-4 text-[#9B93AD] group-hover/link:text-[#B99DF7] transition-colors duration-200" />
                           Database Tables
                         </Link>
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-500/10 transition-colors text-left"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#E8A4CC] hover:text-[#F6C8E2] rounded-lg hover:bg-[#D884B8]/10 transition-colors duration-200 text-left"
                         >
-                          <LogOut className="size-4 text-rose-400" />
+                          <LogOut className="size-4 text-[#D884B8]" />
                           Log out
                         </button>
                       </div>
@@ -854,7 +852,7 @@ export function MegaMenuNavbar({
         inert={!mobileOpen ? true : undefined}
         aria-label="Mobile navigation"
         className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-[#262626] bg-[#000000] p-6 text-[#F5F5F5] shadow-2xl transition-transform duration-300 ease-out lg:hidden",
+          "fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l border-[#221D2D] bg-[#040307] p-6 text-[#F4F2F8] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
           mobileOpen ? "translate-x-0" : "translate-x-full",
         )}
       >

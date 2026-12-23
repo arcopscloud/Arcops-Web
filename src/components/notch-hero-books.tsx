@@ -9,7 +9,7 @@ import { DeployOptionsBand } from "@/components/landing/deploy-options-band";
 
 export function NotchHeroBooks() {
   return (
-    <div className="min-h-screen bg-[#000000] text-[#F5F5F5] font-sans antialiased overflow-x-clip">
+    <div className="min-h-screen bg-[#000000] text-[#F4F2F8] font-sans antialiased overflow-x-clip">
       {/* ACT 1: Monumental Hero + Borderless Sculptural Stage */}
       <HeroGatewaySection />
 
