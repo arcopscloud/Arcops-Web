@@ -988,9 +988,9 @@ export function FrontedgeDeploymentViewer() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#181421] bg-[#09080E]">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-[#2A233A]" />
-            <span className="size-2.5 rounded-full bg-[#2A233A]" />
-            <span className="size-2.5 rounded-full bg-[#2A233A]" />
+            <span className="size-2.5 rounded-full bg-[#FF5F57]" />
+            <span className="size-2.5 rounded-full bg-[#28C840]" />
+            <span className="size-2.5 rounded-full bg-[#FEBC2E]" />
           </div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#221D2D] bg-[#050408] text-xs font-mono text-[#9B93AD] truncate">
             <Lock className="size-3 text-emerald-400 shrink-0" aria-hidden="true" />
