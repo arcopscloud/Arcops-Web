@@ -162,7 +162,7 @@ function renderCellBadge(col: string, val: string) {
   }
   if (lower === "premium" || lower === "vector") {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#1F1222] text-[#F0B4D6] border border-[#D884B8]/35">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#141020] text-[#C4B5FD] border border-[#A78BFA]/35">
         {val}
       </span>
     );
@@ -213,7 +213,7 @@ function renderSqlLine(line: string) {
     }
     if (part.startsWith("'") && part.endsWith("'")) {
       return (
-        <span key={i} className="text-[#F0B4D6]">
+        <span key={i} className="text-[#C4B5FD]">
           {part}
         </span>
       );
@@ -288,7 +288,7 @@ export function DBMuxWorkbench() {
                   <motion.span
                     layoutId="dbmux-workbench-tab"
                     transition={{ duration: 0.25, ease: SMOOTH_EASE }}
-                    className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#7950EE] to-[#D884B8]"
+                    className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#7950EE] to-[#A78BFA]"
                   />
                 )}
               </button>
@@ -334,7 +334,7 @@ export function DBMuxWorkbench() {
               className={cn(
                 "relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-mono transition-colors duration-200 cursor-pointer",
                 !isSandbox
-                  ? "text-[#F0B4D6] font-medium"
+                  ? "text-[#C4B5FD] font-medium"
                   : "text-[#7A728B] hover:text-[#D1CBE0]",
               )}
             >
@@ -342,7 +342,7 @@ export function DBMuxWorkbench() {
                 <motion.span
                   layoutId="dbmux-workbench-scope"
                   transition={{ duration: 0.25, ease: SMOOTH_EASE }}
-                  className="absolute inset-0 rounded-md bg-[#1E1120] border border-[#D884B8]/40"
+                  className="absolute inset-0 rounded-md bg-[#12101A] border border-[#A78BFA]/40"
                 />
               )}
               <ShieldCheck className="relative size-3.5" aria-hidden="true" />
@@ -407,14 +407,14 @@ export function DBMuxWorkbench() {
                   "inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border transition-colors duration-200",
                   isSandbox
                     ? "border-[#2D2442] bg-[#100C1A] text-[#B99DF7]"
-                    : "border-[#D884B8]/30 bg-[#180E1A] text-[#F0B4D6]",
+                    : "border-[#A78BFA]/30 bg-[#0F0D16] text-[#C4B5FD]",
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
                     "size-1.5 rounded-full",
-                    isSandbox ? "bg-[#8B67F2]" : "bg-[#D884B8]",
+                    isSandbox ? "bg-[#8B67F2]" : "bg-[#A78BFA]",
                   )}
                 />
                 {isSandbox
@@ -518,7 +518,7 @@ export function DBMuxWorkbench() {
               <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-[#181421] bg-[#09080E]">
                 <span className="text-[11px] font-mono text-[#7A728B]">
                   target:{" "}
-                  <span className={isSandbox ? "text-[#B99DF7]" : "text-[#F0B4D6]"}>
+                  <span className={isSandbox ? "text-[#B99DF7]" : "text-[#C4B5FD]"}>
                     {isSandbox ? "sandbox" : "production"}
                   </span>
                 </span>

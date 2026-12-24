@@ -275,7 +275,7 @@ export function BuckStreamDiverterDiagram() {
         {/* Direct vs Stream Branch Ribbons */}
         {[
           { id: "direct", active: isDirect, rib: ribbons.directBranch, accent: "#8B67F2" },
-          { id: "stream", active: !isDirect, rib: ribbons.streamBranch, accent: "#D884B8" },
+          { id: "stream", active: !isDirect, rib: ribbons.streamBranch, accent: "#A78BFA" },
         ].map((branch) => (
           <g key={branch.id}>
             <path
@@ -303,7 +303,7 @@ export function BuckStreamDiverterDiagram() {
               <path
                 d={branch.rib.centerLine}
                 className="arc-flow-pulse arc-flow-pulse-delayed"
-                stroke={branch.accent === "#D884B8" ? "#F0B4D6" : "#DCD0FC"}
+                stroke={branch.accent === "#A78BFA" ? "#C4B5FD" : "#DCD0FC"}
                 strokeWidth={1.65}
               />
             )}
@@ -418,7 +418,7 @@ export function BuckStreamDiverterDiagram() {
               y1={0}
               x2={34}
               y2={0}
-              stroke={isDirect ? "#DCD0FC" : "#F0B4D6"}
+              stroke={isDirect ? "#DCD0FC" : "#C4B5FD"}
               strokeWidth={2}
               strokeLinecap="round"
               style={{ transition: "stroke 220ms ease" }}
@@ -429,7 +429,7 @@ export function BuckStreamDiverterDiagram() {
           cx={218}
           cy={170}
           r={4}
-          fill={isDirect ? "#DCD0FC" : "#F0B4D6"}
+          fill={isDirect ? "#DCD0FC" : "#C4B5FD"}
           style={{ transition: "fill 220ms ease" }}
         />
         <text
@@ -600,7 +600,7 @@ export function BuckStreamQuotaCutawayDiagram({
     return { incoming, toSandbox, toProd };
   }, []);
 
-  const gateStroke = isNormal ? "#3B3152" : "#D884B8";
+  const gateStroke = isNormal ? "#3B3152" : "#A78BFA";
   const gateTitle = isNormal
     ? "Allowed"
     : isOversize
@@ -624,7 +624,7 @@ export function BuckStreamQuotaCutawayDiagram({
         <path
           d={ribbons.incoming.leftStroke}
           fill="none"
-          stroke={isOversize ? "#D884B8" : "#8B67F2"}
+          stroke={isOversize ? "#A78BFA" : "#8B67F2"}
           strokeWidth={1.25}
           strokeLinecap="round"
           className="arc-node-interactive"
@@ -632,7 +632,7 @@ export function BuckStreamQuotaCutawayDiagram({
         <path
           d={ribbons.incoming.rightStroke}
           fill="none"
-          stroke={isOversize ? "#D884B8" : "#7950EE"}
+          stroke={isOversize ? "#A78BFA" : "#7950EE"}
           strokeWidth={1.25}
           strokeLinecap="round"
           className="arc-node-interactive"
@@ -640,14 +640,14 @@ export function BuckStreamQuotaCutawayDiagram({
         <path
           d={ribbons.incoming.centerLine}
           className="arc-flow-pulse"
-          stroke={isOversize ? "#F0B4D6" : "#DCD0FC"}
+          stroke={isOversize ? "#C4B5FD" : "#DCD0FC"}
           strokeWidth={1.7}
         />
         <circle
           cx={16}
           cy={160}
           r={3.5}
-          fill={isOversize ? "#D884B8" : "#8B67F2"}
+          fill={isOversize ? "#A78BFA" : "#8B67F2"}
           style={{ transition: "fill 220ms ease" }}
         />
 
@@ -691,7 +691,7 @@ export function BuckStreamQuotaCutawayDiagram({
         <path
           d={ribbons.toProd.leftStroke}
           fill="none"
-          stroke={isQuota ? "#D884B8" : isNormal ? "#8B67F2" : "#241F30"}
+          stroke={isQuota ? "#A78BFA" : isNormal ? "#8B67F2" : "#241F30"}
           strokeWidth={isNormal || isQuota ? 1.25 : 0.95}
           strokeLinecap="round"
           className="arc-node-interactive"
@@ -699,7 +699,7 @@ export function BuckStreamQuotaCutawayDiagram({
         <path
           d={ribbons.toProd.rightStroke}
           fill="none"
-          stroke={isQuota ? "#D884B8" : isNormal ? "#7950EE" : "#1E1928"}
+          stroke={isQuota ? "#A78BFA" : isNormal ? "#7950EE" : "#1E1928"}
           strokeWidth={isNormal || isQuota ? 1.25 : 0.95}
           strokeLinecap="round"
           className="arc-node-interactive"
@@ -740,7 +740,7 @@ export function BuckStreamQuotaCutawayDiagram({
           <path
             d={ribbons.toProd.centerLine}
             className="arc-flow-pulse-soft"
-            stroke="#F0B4D6"
+            stroke="#C4B5FD"
             strokeWidth={1.5}
           />
         )}
@@ -760,7 +760,7 @@ export function BuckStreamQuotaCutawayDiagram({
         <g
           transform="translate(141, 124)"
           style={{
-            color: isNormal ? "#6EE7B7" : "#F0B4D6",
+            color: isNormal ? "#6EE7B7" : "#C4B5FD",
             transition: "color 220ms ease",
           }}
         >
@@ -787,7 +787,7 @@ export function BuckStreamQuotaCutawayDiagram({
           textAnchor="middle"
           fontSize={11}
           fontWeight={500}
-          fill={isNormal ? "#6EE7B7" : "#F0B4D6"}
+          fill={isNormal ? "#6EE7B7" : "#C4B5FD"}
           style={{
             fontFamily: "var(--font-sans, system-ui, sans-serif)",
             transition: "fill 220ms ease",
@@ -819,7 +819,7 @@ export function BuckStreamQuotaCutawayDiagram({
           cx={316}
           cy={218}
           r={3.2}
-          fill={isQuota ? "#F0B4D6" : isNormal ? "#DCD0FC" : "#3E3452"}
+          fill={isQuota ? "#C4B5FD" : isNormal ? "#DCD0FC" : "#3E3452"}
           style={{ transition: "fill 220ms ease" }}
         />
 
@@ -892,15 +892,15 @@ export function BuckStreamQuotaCutawayDiagram({
           width={242}
           height={104}
           rx={12}
-          fill={isNormal ? "#0D0B14" : isQuota ? "#140D16" : "#07060A"}
-          stroke={isQuota ? "#D884B8" : isNormal ? "#3B3152" : "#221D2D"}
+          fill={isNormal ? "#0D0B14" : isQuota ? "#0F0D16" : "#07060A"}
+          stroke={isQuota ? "#A78BFA" : isNormal ? "#3B3152" : "#221D2D"}
           strokeWidth={1.2}
           className="arc-node-interactive"
         />
         <g
           transform="translate(396, 194)"
           style={{
-            color: isQuota ? "#F0B4D6" : isNormal ? "#DCD0FC" : "#7A728B",
+            color: isQuota ? "#C4B5FD" : isNormal ? "#DCD0FC" : "#7A728B",
             transition: "color 220ms ease",
           }}
         >
@@ -922,7 +922,7 @@ export function BuckStreamQuotaCutawayDiagram({
           textAnchor="end"
           fontSize={10.5}
           fontWeight={500}
-          fill={isQuota ? "#F0B4D6" : "#9B93AD"}
+          fill={isQuota ? "#C4B5FD" : "#9B93AD"}
           style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
         >
           {isQuota ? "100%" : "54%"}
@@ -943,7 +943,7 @@ export function BuckStreamQuotaCutawayDiagram({
           width={isQuota ? 200 : 108}
           height={8}
           rx={4}
-          fill={isQuota ? "#D884B8" : "#B99DF7"}
+          fill={isQuota ? "#A78BFA" : "#B99DF7"}
           style={{ transition: "width 380ms cubic-bezier(0.22, 1, 0.36, 1), fill 260ms ease" }}
         />
       </svg>

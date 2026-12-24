@@ -41,7 +41,7 @@ export function DashboardCard05() {
     <div className="group/card flex flex-col col-span-full xl:col-span-6 bg-[#07060A] border border-[#221D2D] rounded-xl transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#3B3152] hover:bg-[#0B0911] motion-safe:hover:-translate-y-0.5">
       <header className="px-5 py-3.5 border-b border-[#181421] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-gradient-to-r from-[#B99DF7] to-[#D884B8]" />
+          <span className="size-2 rounded-full bg-[#7950EE]" />
           <h2 className="font-semibold text-[#F4F2F8] tracking-[-0.015em] text-sm">
             Gateway Throughput
           </h2>
@@ -61,7 +61,7 @@ export function DashboardCard05() {
               className={`text-xs font-medium px-2 py-0.5 rounded-md tabular-nums ${
                 reqsDiff >= 0
                   ? "text-emerald-400 bg-[#0E0C14] border border-[#221D2D]"
-                  : "text-[#F0B4D6] bg-[#140E16] border border-[#D884B8]/30"
+                  : "text-[#C4B5FD] bg-[#12101A] border border-[#7950EE]/35"
               }`}
             >
               {reqsDiff >= 0 ? "+" : ""}{reqsDiff.toFixed(1)}%
@@ -90,8 +90,7 @@ export function DashboardCard05() {
               <AreaChart data={data} margin={{ top: 10, right: 10, left: -26, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gwGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8B67F2" stopOpacity={0.32} />
-                    <stop offset="60%" stopColor="#D884B8" stopOpacity={0.08} />
+                    <stop offset="0%" stopColor="#7950EE" stopOpacity={0.3} />
                     <stop offset="100%" stopColor="#7950EE" stopOpacity={0} />
                   </linearGradient>
                 </defs>

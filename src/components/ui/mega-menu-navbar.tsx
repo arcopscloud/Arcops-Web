@@ -88,21 +88,21 @@ const DEFAULT_PRODUCTS: MegaMenuItem[] = [
     description: "Direct & GitHub deploys straight to prod",
     href: "/frontedge",
     icon: Zap,
-    iconClassName: "text-[#9B93AD] group-hover/item:text-[#D884B8] transition-colors duration-200",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#A78BFA] transition-colors duration-200",
   },
   {
     title: "ArcAuth",
     description: "OAuth, Email & Mobile OTPs, Checkout & API keys",
     href: "/arcauth",
     icon: ShieldCheck,
-    iconClassName: "text-[#9B93AD] group-hover/item:text-[#B99DF7] transition-colors duration-200",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#A78BFA] transition-colors duration-200",
   },
   {
     title: "Paperplane",
     description: "Built-in Email & Mobile OTPs with $0 verify fees",
     href: "/paperplane",
     icon: MessagesSquare,
-    iconClassName: "text-[#9B93AD] group-hover/item:text-[#D884B8] transition-colors duration-200",
+    iconClassName: "text-[#9B93AD] group-hover/item:text-[#A78BFA] transition-colors duration-200",
   },
 ];
 
@@ -804,9 +804,9 @@ export function MegaMenuNavbar({
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#E8A4CC] hover:text-[#F6C8E2] rounded-lg hover:bg-[#D884B8]/10 transition-colors duration-200 text-left"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 rounded-lg hover:bg-rose-500/10 transition-colors duration-200 text-left"
                         >
-                          <LogOut className="size-4 text-[#D884B8]" />
+                          <LogOut className="size-4 text-rose-400" />
                           Log out
                         </button>
                       </div>

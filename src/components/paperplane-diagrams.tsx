@@ -183,7 +183,7 @@ export function PaperplaneOrigamiHero() {
               <path
                 d={arc.rib.leftStroke}
                 fill="none"
-                stroke={arc.on ? (arc.id === "email" ? "#8B67F2" : "#D884B8") : "#241F30"}
+                stroke={arc.on ? (arc.id === "email" ? "#8B67F2" : "#A78BFA") : "#241F30"}
                 strokeWidth={arc.on ? 1.2 : 0.95}
                 strokeLinecap="round"
                 className="arc-node-interactive"
@@ -191,7 +191,7 @@ export function PaperplaneOrigamiHero() {
               <path
                 d={arc.rib.rightStroke}
                 fill="none"
-                stroke={arc.on ? (arc.id === "email" ? "#7950EE" : "#D884B8") : "#1E1928"}
+                stroke={arc.on ? (arc.id === "email" ? "#7950EE" : "#A78BFA") : "#1E1928"}
                 strokeWidth={arc.on ? 1.2 : 0.95}
                 strokeLinecap="round"
                 className="arc-node-interactive"
@@ -202,7 +202,7 @@ export function PaperplaneOrigamiHero() {
                     key={`pp-arc-${arc.id}-${route}`}
                     d={arc.rib.centerLine}
                     fill="none"
-                    stroke={arc.id === "email" ? "#DCD0FC" : "#F0B4D6"}
+                    stroke={arc.id === "email" ? "#DCD0FC" : "#C4B5FD"}
                     strokeOpacity={0.35}
                     strokeWidth={1.15}
                     strokeLinecap="round"
@@ -217,7 +217,7 @@ export function PaperplaneOrigamiHero() {
                   <path
                     d={arc.rib.centerLine}
                     className="arc-flow-pulse"
-                    stroke={arc.id === "email" ? "#DCD0FC" : "#F0B4D6"}
+                    stroke={arc.id === "email" ? "#DCD0FC" : "#C4B5FD"}
                     strokeWidth={1.8}
                     style={{ animationDelay: `${idx * 0.65}s` }}
                   />
@@ -227,7 +227,7 @@ export function PaperplaneOrigamiHero() {
                 cx={arc.end[0]}
                 cy={arc.end[1]}
                 r={2.8}
-                fill={arc.on ? (arc.id === "email" ? "#DCD0FC" : "#F0B4D6") : "#3E3452"}
+                fill={arc.on ? (arc.id === "email" ? "#DCD0FC" : "#C4B5FD") : "#3E3452"}
                 style={{ transition: "fill 220ms ease" }}
               />
             </g>

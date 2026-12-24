@@ -126,7 +126,7 @@ export default function Dashboard() {
                 <span className="inline-flex items-center gap-1.5 text-[#9B93AD]">
                   <span
                     aria-hidden="true"
-                    className="size-1.5 rounded-full bg-gradient-to-r from-[#B99DF7] to-[#D884B8]"
+                    className="size-1.5 rounded-full bg-[#7950EE]"
                   />
                   <span>{displayName ? `Welcome back, ${displayName}` : "Workspace"}</span>
                 </span>

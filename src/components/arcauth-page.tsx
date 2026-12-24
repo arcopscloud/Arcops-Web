@@ -26,7 +26,7 @@ const KEY_ROLES = [
     name: "Admin key",
     prefix: "admin_...",
     detail: "Server-only key for full production control",
-    accent: "text-[#F0B4D6] bg-[#1A1018] border-[#D884B8]/35",
+    accent: "text-[#C4B5FD] bg-[#0F0D16] border-[#7950EE]/40",
   },
 ] as const;
 
@@ -46,7 +46,7 @@ export function ArcAuthPage() {
             <div className="arc-reveal inline-flex items-center gap-2 text-xs font-medium text-[#B99DF7]">
               <span
                 aria-hidden="true"
-                className="size-1.5 rounded-full bg-gradient-to-r from-[#B99DF7] to-[#D884B8]"
+                className="size-1.5 rounded-full bg-[#7950EE]"
               />
               <span>ArcAuth</span>
             </div>

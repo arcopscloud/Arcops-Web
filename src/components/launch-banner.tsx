@@ -115,7 +115,7 @@ export function LaunchBanner() {
         <div className="flex items-center gap-2.5 mx-auto text-center justify-center flex-wrap">
           <span
             aria-hidden="true"
-            className="inline-block size-1.5 rounded-full bg-gradient-to-r from-[#B99DF7] to-[#D884B8]"
+            className="inline-block size-1.5 rounded-full bg-[#7950EE]"
           />
           <span>
             Launch pass:{" "}
@@ -128,7 +128,7 @@ export function LaunchBanner() {
           <button
             onClick={handlePayNow}
             disabled={loading}
-            className="group inline-flex items-center gap-1 text-[#DCD0FC] hover:text-white underline underline-offset-4 decoration-[#7950EE]/60 hover:decoration-[#D884B8] font-medium text-xs transition-colors duration-200 cursor-pointer shrink-0 disabled:opacity-60"
+            className="group inline-flex items-center gap-1 text-[#DCD0FC] hover:text-white underline underline-offset-4 decoration-[#7950EE]/60 hover:decoration-[#A78BFA] font-medium text-xs transition-colors duration-200 cursor-pointer shrink-0 disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="w-3 h-3 animate-spin" />
@@ -154,7 +154,7 @@ export function LaunchBanner() {
       {errorMsg && (
         <div
           role="alert"
-          className="max-w-6xl mx-auto mt-1.5 flex items-center justify-center gap-2 rounded-md border border-[#D884B8]/30 bg-[#0A080E] px-3 py-1 text-[11px] text-[#F0B4D6]"
+          className="max-w-6xl mx-auto mt-1.5 flex items-center justify-center gap-2 rounded-md border border-rose-500/30 bg-[#0A0A0C] px-3 py-1 text-[11px] text-rose-400"
         >
           <AlertCircle className="size-3.5 shrink-0" />
           <span>{errorMsg}</span>

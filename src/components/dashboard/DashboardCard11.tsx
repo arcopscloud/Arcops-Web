@@ -47,12 +47,12 @@ export function DashboardCard11() {
       <div className="px-5 pb-2">
         <div className="w-full h-2 bg-[#100D18] border border-[#221D2D] rounded-full overflow-hidden flex">
           <div
-            className="bg-gradient-to-r from-[#7950EE] to-[#B99DF7] h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="bg-[#7950EE] h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ width: `${Math.max(pgPct > 0 ? 2 : 0, pgPct)}%` }}
             title={`PostgreSQL: ${pgPct}%`}
           />
           <div
-            className="bg-[#D884B8]/80 h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="bg-[#A78BFA]/85 h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ width: `${redisPct}%` }}
             title={`Redis: ${redisPct}%`}
           />

@@ -942,7 +942,7 @@ const Pricing = (props: PricingProps) => {
             >
               <span
                 aria-hidden="true"
-                className="inline-block size-1.5 rounded-full bg-gradient-to-r from-[#B99DF7] to-[#D884B8]"
+                className="inline-block size-1.5 rounded-full bg-[#7950EE]"
               />
               <span>3 months of Pro for {currency === "INR" ? "₹1,900" : "$19"} · One-time, no AutoPay</span>
               <ChevronRight className="size-3.5 text-[#7A728B] group-hover:text-[#DCD0FC] group-hover:translate-x-0.5 transition-all duration-200 ease-out" />

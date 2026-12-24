@@ -468,7 +468,7 @@ export function ArcAuthOpticalPrismHero() {
                     <path
                       d={node.ribbon.centerLine}
                       className="arc-flow-pulse"
-                      stroke={idx % 2 === 0 ? "#DCD0FC" : "#F0B4D6"}
+                      stroke={idx % 2 === 0 ? "#DCD0FC" : "#C4B5FD"}
                       strokeWidth={1.65}
                       style={{ animationDelay: `${idx * 0.45}s` }}
                     />
@@ -693,7 +693,7 @@ export function ArcAuthBoundaryCutaway() {
                   key={`path-${target.id}-${activeKey}`}
                   d={curveD}
                   fill="none"
-                  stroke={allowed ? (activeKey === "admin" ? "#D884B8" : "#8B67F2") : "#221D2D"}
+                  stroke={allowed ? (activeKey === "admin" ? "#A78BFA" : "#8B67F2") : "#221D2D"}
                   strokeWidth={allowed ? 1.55 : 1.1}
                   strokeLinecap="round"
                   initial={reduceMotion || !allowed ? false : { pathLength: 0 }}
@@ -708,7 +708,7 @@ export function ArcAuthBoundaryCutaway() {
                   <path
                     d={curveD}
                     className="arc-flow-pulse"
-                    stroke={activeKey === "admin" ? "#F0B4D6" : "#DCD0FC"}
+                    stroke={activeKey === "admin" ? "#C4B5FD" : "#DCD0FC"}
                     strokeWidth={1.85}
                     style={{ animationDelay: `${idx * 0.45}s` }}
                   />
@@ -717,7 +717,7 @@ export function ArcAuthBoundaryCutaway() {
                   cx={338}
                   cy={target.y}
                   r={2.5}
-                  fill={allowed ? (activeKey === "admin" ? "#F0B4D6" : "#B99DF7") : "#342B47"}
+                  fill={allowed ? (activeKey === "admin" ? "#C4B5FD" : "#B99DF7") : "#342B47"}
                   style={{ transition: "fill 220ms ease" }}
                 />
               </g>
@@ -728,7 +728,7 @@ export function ArcAuthBoundaryCutaway() {
             cx={188}
             cy={129}
             r={2.5}
-            fill={activeKey === "admin" ? "#D884B8" : "#8B67F2"}
+            fill={activeKey === "admin" ? "#A78BFA" : "#8B67F2"}
             style={{ transition: "fill 220ms ease" }}
           />
 
@@ -740,8 +740,8 @@ export function ArcAuthBoundaryCutaway() {
               width={172}
               height={90}
               rx={14}
-              fill={activeKey === "admin" ? "#160D16" : "#0E0B16"}
-              stroke={activeKey === "admin" ? "#D884B8" : "#7950EE"}
+              fill={activeKey === "admin" ? "#0F0D16" : "#0E0B16"}
+              stroke={activeKey === "admin" ? "#A78BFA" : "#7950EE"}
               strokeWidth={1.25}
               className="arc-node-interactive arc-node-breathe"
             />
@@ -751,14 +751,14 @@ export function ArcAuthBoundaryCutaway() {
               width={36}
               height={36}
               rx={9}
-              fill={activeKey === "admin" ? "#221222" : "#161124"}
-              stroke={activeKey === "admin" ? "#D884B8" : "#342B47"}
+              fill={activeKey === "admin" ? "#141020" : "#161124"}
+              stroke={activeKey === "admin" ? "#A78BFA" : "#342B47"}
               strokeWidth={1}
               className="arc-node-interactive"
             />
             <g
               transform="translate(39, 118)"
-              style={{ color: activeKey === "admin" ? "#F0B4D6" : "#DCD0FC" }}
+              style={{ color: activeKey === "admin" ? "#C4B5FD" : "#DCD0FC" }}
             >
               <KeyRound size={18} strokeWidth={1.75} />
             </g>
@@ -776,7 +776,7 @@ export function ArcAuthBoundaryCutaway() {
               x={78}
               y={142}
               fontSize={10.5}
-              fill={activeKey === "admin" ? "#F0B4D6" : "#B99DF7"}
+              fill={activeKey === "admin" ? "#C4B5FD" : "#B99DF7"}
               style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
             >
               {spec.prefix}
@@ -834,8 +834,8 @@ export function ArcAuthBoundaryCutaway() {
                   width={64}
                   height={22}
                   rx={6}
-                  fill={allowed ? "rgba(16,185,129,0.1)" : "rgba(216,132,184,0.1)"}
-                  stroke={allowed ? "rgba(16,185,129,0.28)" : "rgba(216,132,184,0.3)"}
+                  fill={allowed ? "rgba(16,185,129,0.1)" : "rgba(239,68,68,0.1)"}
+                  stroke={allowed ? "rgba(16,185,129,0.28)" : "rgba(239,68,68,0.3)"}
                   strokeWidth={1}
                   className="arc-node-interactive"
                 />
@@ -845,7 +845,7 @@ export function ArcAuthBoundaryCutaway() {
                   textAnchor="middle"
                   fontSize={10}
                   fontWeight={500}
-                  fill={allowed ? "#6EE7B7" : "#F0B4D6"}
+                  fill={allowed ? "#6EE7B7" : "#FCA5A5"}
                   style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", transition: "fill 220ms ease" }}
                 >
                   {allowed ? "Allowed" : "Blocked"}

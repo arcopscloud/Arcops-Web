@@ -142,7 +142,7 @@ export function HeroGatewayCircuitSVG() {
           <motion.path
             d="M 244 188 C 338 188, 338 135, 432 135"
             fill="none"
-            stroke={prodAccent ? "#D884B8" : "#3E3452"}
+            stroke={prodAccent ? "#A78BFA" : "#3E3452"}
             strokeWidth={prodAccent ? 1.55 : 1.25}
             strokeLinecap="round"
             style={{ transition: "stroke 240ms cubic-bezier(0.22, 1, 0.36, 1), stroke-width 240ms cubic-bezier(0.22, 1, 0.36, 1)" }}
@@ -184,7 +184,7 @@ export function HeroGatewayCircuitSVG() {
           <path
             d="M 244 188 C 338 188, 338 135, 432 135"
             className={prodAccent ? "arc-flow-pulse" : "arc-flow-pulse-soft"}
-            stroke="#F0B4D6"
+            stroke="#C4B5FD"
             strokeWidth={prodAccent ? 2 : 1.2}
           />
           {SERVICE_NODES.map((node, idx) => {
@@ -203,7 +203,7 @@ export function HeroGatewayCircuitSVG() {
 
           {/* Crisp Terminal Dots (Zero Arrowheads, Zero Dashes) */}
           <circle cx={244} cy={82} r={2.5} fill={sandboxAccent ? "#8B67F2" : "#3E3452"} style={{ transition: "fill 220ms ease" }} />
-          <circle cx={244} cy={188} r={2.5} fill={prodAccent ? "#D884B8" : "#4A3F61"} style={{ transition: "fill 220ms ease" }} />
+          <circle cx={244} cy={188} r={2.5} fill={prodAccent ? "#A78BFA" : "#4A3F61"} style={{ transition: "fill 220ms ease" }} />
           <circle cx={432} cy={135} r={2.5} fill="#8B67F2" />
           <circle cx={528} cy={135} r={2.5} fill="#B99DF7" />
           {SERVICE_NODES.map((node) => (
@@ -279,8 +279,8 @@ export function HeroGatewayCircuitSVG() {
               width={188}
               height={60}
               rx={12}
-              fill={hoveredIngress === "production" ? "#110B14" : "#08070B"}
-              stroke={hoveredIngress === "production" ? "#D884B8" : "#221D2D"}
+              fill={hoveredIngress === "production" ? "#0F0D16" : "#08070B"}
+              stroke={hoveredIngress === "production" ? "#A78BFA" : "#221D2D"}
               strokeWidth={1.15}
               style={{ transition: "fill 220ms ease, stroke 220ms ease" }}
             />

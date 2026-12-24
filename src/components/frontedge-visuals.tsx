@@ -134,7 +134,7 @@ export function FrontedgeMeridianHero() {
             onClick={() => setOrigin("github")}
             className={`relative inline-flex items-center gap-2 pb-3 -mb-px text-xs font-medium transition-colors duration-200 cursor-pointer border-b-2 ${
               !isZip
-                ? "border-[#D884B8] text-[#F4F2F8]"
+                ? "border-[#A78BFA] text-[#F4F2F8]"
                 : "border-transparent text-[#7A728B] hover:text-[#DCD0FC]"
             }`}
           >
@@ -167,12 +167,12 @@ export function FrontedgeMeridianHero() {
           {/* Intake Ribbons */}
           {(isZip
             ? [
-                { id: "github", rib: ribbons.gitIn, active: false, accent: "#D884B8" },
+                { id: "github", rib: ribbons.gitIn, active: false, accent: "#A78BFA" },
                 { id: "zip", rib: ribbons.zipIn, active: true, accent: "#8B67F2" },
               ]
             : [
                 { id: "zip", rib: ribbons.zipIn, active: false, accent: "#8B67F2" },
-                { id: "github", rib: ribbons.gitIn, active: true, accent: "#D884B8" },
+                { id: "github", rib: ribbons.gitIn, active: true, accent: "#A78BFA" },
               ]
           ).map(({ id, rib, active, accent }) => (
             <g key={`in-${id}`}>
@@ -224,7 +224,7 @@ export function FrontedgeMeridianHero() {
                   <path
                     d={rib.centerLine}
                     className="arc-flow-pulse"
-                    stroke={accent === "#D884B8" ? "#F0B4D6" : "#DCD0FC"}
+                    stroke={accent === "#A78BFA" ? "#C4B5FD" : "#DCD0FC"}
                     strokeWidth={1.8}
                   />
                 </>
@@ -298,7 +298,7 @@ export function FrontedgeMeridianHero() {
                 <path
                   d={item.rib.rightStroke}
                   fill="none"
-                  stroke={isFwHovered ? "#D884B8" : "#1F1A2A"}
+                  stroke={isFwHovered ? "#A78BFA" : "#1F1A2A"}
                   strokeWidth={isFwHovered ? 1.15 : 0.95}
                   strokeLinecap="round"
                   className="arc-node-interactive"
@@ -388,14 +388,14 @@ export function FrontedgeMeridianHero() {
               width={182}
               height={84}
               rx={12}
-              fill={!isZip ? "#130D17" : "#09080D"}
-              stroke={!isZip ? "#D884B8" : "#221D2D"}
+              fill={!isZip ? "#0E0D14" : "#09080D"}
+              stroke={!isZip ? "#A78BFA" : "#221D2D"}
               strokeWidth={!isZip ? 1.25 : 1}
               className="arc-node-interactive"
             />
             <g
               transform="translate(40, 214)"
-              style={{ color: !isZip ? "#F0B4D6" : "#9B93AD", transition: "color 220ms ease" }}
+              style={{ color: !isZip ? "#C4B5FD" : "#9B93AD", transition: "color 220ms ease" }}
             >
               <SiGithub size={20} />
             </g>
@@ -413,7 +413,7 @@ export function FrontedgeMeridianHero() {
               x={72}
               y={240}
               fontSize={10.5}
-              fill={!isZip ? "#E8A4CC" : "#7A728B"}
+              fill={!isZip ? "#A78BFA" : "#7A728B"}
               style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", transition: "fill 220ms ease" }}
             >
               Existing repo
@@ -504,7 +504,7 @@ export function FrontedgeMeridianHero() {
               y={192}
               textAnchor="middle"
               fontSize={10.5}
-              fill="#D884B8"
+              fill="#A78BFA"
               style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
             >
               Auto SSL
@@ -639,13 +639,13 @@ export function FrontedgeXRayBladeSculpture({
         {/* Gate -> Blocked Ribbon */}
         <path
           d={ribbons.toBlock.body}
-          fill={isSwap ? "#1A1018" : "#0A090E"}
+          fill={isSwap ? "#0F0D16" : "#0A090E"}
           className="arc-node-interactive"
         />
         <path
           d={ribbons.toBlock.leftStroke}
           fill="none"
-          stroke={isSwap ? "#D884B8" : "#241F30"}
+          stroke={isSwap ? "#A78BFA" : "#241F30"}
           strokeWidth={isSwap ? 1.25 : 0.95}
           strokeLinecap="round"
           className="arc-node-interactive"
@@ -653,7 +653,7 @@ export function FrontedgeXRayBladeSculpture({
         <path
           d={ribbons.toBlock.rightStroke}
           fill="none"
-          stroke={isSwap ? "#D884B8" : "#1E1928"}
+          stroke={isSwap ? "#A78BFA" : "#1E1928"}
           strokeWidth={isSwap ? 1.25 : 0.95}
           strokeLinecap="round"
           className="arc-node-interactive"
@@ -662,7 +662,7 @@ export function FrontedgeXRayBladeSculpture({
           <path
             d={ribbons.toBlock.centerLine}
             className="arc-flow-pulse arc-flow-pulse-delayed"
-            stroke="#F0B4D6"
+            stroke="#C4B5FD"
             strokeWidth={1.7}
           />
         )}
@@ -831,15 +831,15 @@ export function FrontedgeXRayBladeSculpture({
           width={202}
           height={88}
           rx={12}
-          fill={isSwap ? "#1A1018" : "#08070B"}
-          stroke={isSwap ? "#D884B8" : "#221D2D"}
+          fill={isSwap ? "#0F0D16" : "#08070B"}
+          stroke={isSwap ? "#A78BFA" : "#221D2D"}
           strokeWidth={isSwap ? 1.25 : 1}
           className="arc-node-interactive"
         />
         <g
           transform="translate(472, 74)"
           style={{
-            color: isSwap ? "#F0B4D6" : "#7A728B",
+            color: isSwap ? "#C4B5FD" : "#7A728B",
             transition: "color 220ms ease",
           }}
         >
@@ -862,7 +862,7 @@ export function FrontedgeXRayBladeSculpture({
           x={500}
           y={100}
           fontSize={10}
-          fill={isSwap ? "#F0B4D6" : "#7A728B"}
+          fill={isSwap ? "#C4B5FD" : "#7A728B"}
           style={{
             fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
             transition: "fill 220ms ease",
@@ -922,7 +922,7 @@ export function FrontedgeXRayBladeSculpture({
           cx={454}
           cy={84}
           r={2.5}
-          fill={isSwap ? "#F0B4D6" : "#3E3452"}
+          fill={isSwap ? "#C4B5FD" : "#3E3452"}
           style={{ transition: "fill 220ms ease" }}
         />
         <circle
@@ -1091,7 +1091,7 @@ export function FrontedgeDeploymentViewer() {
                           aria-hidden="true"
                           className={`w-px h-5 mt-1.5 transition-colors duration-300 ${
                             idx < activeStep
-                              ? "bg-gradient-to-b from-[#7950EE] to-[#B99DF7]"
+                              ? "bg-gradient-to-b from-[#7950EE] to-[#A78BFA]"
                               : "bg-[#221D2D]"
                           }`}
                         />
@@ -1112,7 +1112,7 @@ export function FrontedgeDeploymentViewer() {
                             "live" in step && step.live && isDone
                               ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
                               : "blocked" in step && step.blocked && isDone
-                                ? "border-[#D884B8]/35 bg-[#1F1222] text-[#F0B4D6]"
+                                ? "border-[#A78BFA]/35 bg-[#141020] text-[#C4B5FD]"
                                 : "border-[#241F30] bg-[#0B0911] text-[#9B93AD]"
                           }`}
                         >
@@ -1126,7 +1126,7 @@ export function FrontedgeDeploymentViewer() {
                             key={chip}
                             className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
                               "blocked" in step && step.blocked
-                                ? "border-[#D884B8]/25 bg-[#160D16] text-[#D1A2BE] line-through"
+                                ? "border-[#A78BFA]/25 bg-[#0F0D16] text-[#A3A3A3] line-through"
                                 : "border-[#1E1928] bg-[#050408] text-[#9B93AD]"
                             }`}
                           >
@@ -1176,7 +1176,7 @@ export function FrontedgeDeploymentViewer() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="h-2 w-10 rounded bg-[#1C1726]" />
-                      <span className="h-5 w-14 rounded-md bg-gradient-to-r from-[#7950EE] to-[#B99DF7]" />
+                      <span className="h-5 w-14 rounded-md bg-gradient-to-r from-[#7950EE] to-[#A78BFA]" />
                     </div>
                   </div>
 
@@ -1209,7 +1209,7 @@ export function FrontedgeDeploymentViewer() {
                           key={idx}
                           className={`flex-1 rounded-t-sm transition-colors duration-200 ${
                             idx === 7 && activeStep >= 3
-                              ? "bg-gradient-to-t from-[#7950EE] via-[#9B7BF4] to-[#D884B8]"
+                              ? "bg-gradient-to-t from-[#7950EE] to-[#A78BFA]"
                               : activeStep >= 2 && idx >= 5
                                 ? "bg-[#302647]"
                                 : "bg-[#1E1929]"
@@ -1316,7 +1316,7 @@ export function FrontedgeDeploymentViewer() {
 
                 <div className="flex items-center justify-between text-xs text-[#7A728B]">
                   <span>Secrets scrubbed</span>
-                  <span className="font-mono text-[#F0B4D6]">.env blocked</span>
+                  <span className="font-mono text-[#C4B5FD]">.env blocked</span>
                 </div>
               </div>
             </div>

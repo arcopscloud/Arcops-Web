@@ -31,7 +31,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Obsidian / Violet / Lilac / Rose accent scale */
+  /* Obsidian / Violet accent scale (pure black canvas + crisp purple/violet) */
   --color-obsidian: var(--obsidian);
   --color-obsidian-elevated: var(--obsidian-elevated);
   --color-hairline: var(--hairline);
@@ -40,7 +40,6 @@
   --color-violet-hover: var(--violet-hover);
   --color-lilac: var(--lilac);
   --color-lilac-soft: var(--lilac-soft);
-  --color-rose-tint: var(--rose-tint);
 
   /* Charts */
   --color-chart-1: var(--chart-1);
@@ -81,56 +80,55 @@
 }
 
 :root {
-  /* Pure black canvas with subtle obsidian-violet depth and restrained lilac/rose accents */
+  /* Pure black canvas with crisp purple/violet (#7950ee / #a78bfa) accents */
   --background: #000000;
   --foreground: #f4f2f8;
-  --card: #0a090e;
+  --card: #08080a;
   --card-foreground: #f4f2f8;
-  --popover: #0e0c14;
+  --popover: #0c0c0f;
   --popover-foreground: #f4f2f8;
 
   --primary: #7950ee;
   --primary-foreground: #ffffff;
-  --secondary: #15121d;
+  --secondary: #141418;
   --secondary-foreground: #f4f2f8;
-  --muted: #14111c;
-  --muted-foreground: #9b93ad;
-  --accent: #1a1624;
+  --muted: #121216;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181f;
   --accent-foreground: #f4f2f8;
   --destructive: oklch(0.62 0.22 22);
 
-  --border: #221d2d;
-  --input: #221d2d;
-  --ring: #8b67f2;
+  --border: #22222a;
+  --input: #22222a;
+  --ring: #7950ee;
 
   /* Named design tokens */
-  --obsidian: #08070b;
-  --obsidian-elevated: #0f0d15;
-  --hairline: #181421;
-  --hairline-hover: #3b3152;
+  --obsidian: #070709;
+  --obsidian-elevated: #0e0e13;
+  --hairline: #18181e;
+  --hairline-hover: #36304a;
   --violet-core: #7950ee;
   --violet-hover: #8b67f2;
-  --lilac: #b99df7;
-  --lilac-soft: #dcd0fc;
-  --rose-tint: #d884b8;
+  --lilac: #a78bfa;
+  --lilac-soft: #ddd6fe;
 
   /* Chart series */
   --chart-1: #7950ee;
-  --chart-2: #b99df7;
-  --chart-3: #d884b8;
+  --chart-2: #a78bfa;
+  --chart-3: #c4b5fd;
   --chart-4: #4d9e77;
   --chart-5: #5e3dc2;
 
   /* Console Sidebar */
   --radius: 0.5rem;
-  --sidebar: #060508;
+  --sidebar: #050507;
   --sidebar-foreground: #f4f2f8;
   --sidebar-primary: #7950ee;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #15121e;
+  --sidebar-accent: #14121d;
   --sidebar-accent-foreground: #f4f2f8;
-  --sidebar-border: #1e1928;
-  --sidebar-ring: #8b67f2;
+  --sidebar-border: #1c1c24;
+  --sidebar-ring: #7950ee;
 
   /* Elevation shadows */
   --shadow-2xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
@@ -228,7 +226,7 @@
     right: 0;
     bottom: -2px;
     height: 1px;
-    background: linear-gradient(90deg, var(--lilac), var(--rose-tint));
+    background: #a78bfa;
     transform: scaleX(0);
     transform-origin: left;
     opacity: 0.7;
@@ -301,20 +299,14 @@
   }
 }
 
-/* Very restrained ambient depth at the top edge of the hero only; canvas stays true black */
+/* Crisp neutral top vignette at the very top edge only; canvas stays true #000000 */
 .arc-hero-wash {
-  background:
-    radial-gradient(
-      52% 42% at 50% 0%,
-      rgb(121 80 238 / 0.085) 0%,
-      rgb(185 157 247 / 0.03) 45%,
-      transparent 75%
-    ),
-    radial-gradient(
-      36% 28% at 62% 8%,
-      rgb(216 132 184 / 0.04) 0%,
-      transparent 70%
-    );
+  background: radial-gradient(
+    48% 36% at 50% 0%,
+    rgb(121 80 238 / 0.075) 0%,
+    rgb(167 139 250 / 0.025) 48%,
+    transparent 76%
+  );
 }
 
 /* Subtle page-entry fade for smooth route transitions */

@@ -170,7 +170,7 @@ function BillComparisonPanel() {
       {/* Left Copy Column */}
       <div className="relative z-10 sm:col-span-5 flex flex-col justify-between h-full space-y-5">
         <div className="space-y-2.5">
-          <p className="text-xs font-medium text-[#D884B8] tabular-nums">
+          <p className="text-xs font-medium text-[#A78BFA] tabular-nums">
             Save ${MONTHLY_SAVINGS}/mo · {SAVINGS_PERCENT}% less
           </p>
           <h3 className="text-xl sm:text-[22px] font-semibold tracking-[-0.035em] leading-[1.15] text-[#F4F2F8] tabular-nums">
@@ -273,7 +273,7 @@ function BillComparisonPanel() {
                   </div>
                   <div className="flex items-center justify-between pt-1 text-[#DCD0FC] font-medium">
                     <span>Monthly savings</span>
-                    <span className="text-[#E8A4CC]">Save ${MONTHLY_SAVINGS}/mo</span>
+                    <span className="text-[#A78BFA]">Save ${MONTHLY_SAVINGS}/mo</span>
                   </div>
                 </>
               ) : (
