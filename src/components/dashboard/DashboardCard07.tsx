@@ -58,61 +58,61 @@ export function DashboardCard07() {
   };
 
   return (
-    <div className="flex flex-col col-span-full xl:col-span-6 bg-[#000000] border border-[#262626] rounded-xl transition-colors hover:border-[#3A3A3A]">
-      <header className="px-5 py-3.5 border-b border-[#1C1C1C] flex items-center justify-between">
-        <h2 className="font-semibold text-[#F5F5F5] tracking-tight text-sm">
+    <div className="group/card flex flex-col col-span-full xl:col-span-6 bg-[#07060A] border border-[#221D2D] rounded-xl transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#3B3152] hover:bg-[#0B0911] motion-safe:hover:-translate-y-0.5">
+      <header className="px-5 py-3.5 border-b border-[#181421] flex items-center justify-between">
+        <h2 className="font-semibold text-[#F4F2F8] tracking-[-0.015em] text-sm">
           BuckStream Storage
         </h2>
         <Link
           href="/buckstream-console"
-          className="text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+          className="arc-link text-xs font-medium text-[#9B93AD] hover:text-[#DCD0FC]"
         >
           Open Console &rarr;
         </Link>
       </header>
 
       <div className="p-3 grow">
-        <div className="text-xs font-medium text-[#A3A3A3] bg-[#0A0A0A] border border-[#222222] rounded-lg px-3 py-2 mb-2">
+        <div className="text-[11px] font-medium text-[#9B93AD] bg-[#0D0B14] border border-[#1E1928] rounded-lg px-3 py-2 mb-2">
           Recent files
         </div>
 
         {loading ? (
-          <div className="py-6 text-xs text-[#737373] font-mono text-center">
+          <div className="py-6 text-xs text-[#7A728B] font-mono text-center">
             Fetching files...
           </div>
         ) : files.length === 0 ? (
-          <div className="py-6 text-xs text-[#737373] font-mono text-center">
+          <div className="py-6 text-xs text-[#7A728B] font-mono text-center">
             No files uploaded yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="table-auto w-full text-sm">
-              <thead className="text-[11px] font-medium text-[#737373]">
+              <thead className="text-[11px] font-medium text-[#7A728B]">
                 <tr>
                   <th className="px-2 py-2 text-left font-medium">File</th>
                   <th className="px-2 py-2 text-left font-medium">Type</th>
                   <th className="px-2 py-2 text-right font-medium">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1C1C1C]">
+              <tbody className="divide-y divide-[#181421]">
                 {files.map((filename) => {
                   const ext = getExt(filename);
                   const { fileName, folder } = parseObjectKey(filename);
                   return (
-                    <tr key={filename} className="hover:bg-[#0A0A0A] transition-colors">
+                    <tr key={filename} className="hover:bg-[#100D18]/80 transition-colors duration-150">
                       <td className="px-2 py-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-md shrink-0 bg-[#0A0A0A] border border-[#262626] flex items-center justify-center">
-                            <FileText className="size-3.5 text-[#A3A3A3]" />
+                          <div className="w-7 h-7 rounded-md shrink-0 bg-[#100D18] border border-[#241F30] flex items-center justify-center">
+                            <FileText className="size-3.5 text-[#B99DF7]" />
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span
-                              className="font-medium text-[#F5F5F5] truncate max-w-[200px] text-xs leading-tight"
+                              className="font-medium text-[#F4F2F8] truncate max-w-[200px] text-xs leading-tight"
                               title={filename}
                             >
                               {fileName}
                             </span>
-                            <span className="text-[10px] font-mono text-[#737373] flex items-center gap-1 mt-0.5">
+                            <span className="text-[10px] font-mono text-[#7A728B] flex items-center gap-1 mt-0.5">
                               <Folder className="size-2.5 shrink-0" />
                               <span className="truncate">{folder}/</span>
                             </span>
@@ -120,7 +120,7 @@ export function DashboardCard07() {
                         </div>
                       </td>
                       <td className="px-2 py-2">
-                        <span className="text-xs font-mono text-[#A3A3A3]">
+                        <span className="text-xs font-mono text-[#9B93AD]">
                           {ext}
                         </span>
                       </td>
@@ -128,9 +128,9 @@ export function DashboardCard07() {
                         <button
                           onClick={() => handleDownload(filename, fileName)}
                           disabled={downloading === filename}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] hover:border-[#3A3A3A] transition-colors cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-[#100D18] hover:bg-[#191426] text-[#D1CBE0] hover:text-[#F4F2F8] border border-[#241F30] hover:border-[#4A3B6E] transition-all duration-200 cursor-pointer disabled:opacity-50"
                         >
-                          <Download className="size-3 text-[#737373]" />
+                          <Download className="size-3 text-[#9B93AD]" />
                           <span>{downloading === filename ? "..." : "Get"}</span>
                         </button>
                       </td>

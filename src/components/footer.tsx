@@ -10,23 +10,24 @@ const FOOTER_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#1C1C1C] bg-[#000000] text-[#A3A3A3] font-sans">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <footer className="relative bg-[#000000] text-[#9B93AD] font-sans">
+      <div className="arc-divider" aria-hidden="true" />
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 py-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-xs">
           <Link href="/" className="inline-flex items-center gap-2 group">
             <img
               src="/favicon.ico"
               alt="ArcOps Cloud"
-              className="size-5 object-contain shrink-0"
+              className="size-5 object-contain shrink-0 transition-transform duration-300 ease-out group-hover:scale-105"
             />
-            <span className="text-sm font-medium tracking-tight text-[#F5F5F5] group-hover:text-white transition-colors">
+            <span className="text-sm font-medium tracking-tight text-[#F4F2F8] group-hover:text-white transition-colors duration-200">
               ArcOps Cloud
             </span>
           </Link>
-          <span aria-hidden="true" className="text-[#404040]">
+          <span aria-hidden="true" className="text-[#3A3050]">
             ·
           </span>
-          <span className="text-[#737373]">
+          <span className="text-[#7A728B]">
             &copy; {new Date().getFullYear()} ArcOps Cloud
           </span>
         </div>
@@ -39,14 +40,14 @@ export function Footer() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-[#737373] hover:text-[#F5F5F5] transition-colors"
+              className="arc-link text-[#7A728B] hover:text-[#F4F2F8]"
             >
               {item.label}
             </Link>
           ))}
           <a
             href="mailto:support@arcopscloud.in"
-            className="text-[#737373] hover:text-[#F5F5F5] transition-colors"
+            className="arc-link text-[#7A728B] hover:text-[#DCD0FC]"
           >
             support@arcopscloud.in
           </a>

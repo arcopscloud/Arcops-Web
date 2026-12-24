@@ -175,43 +175,60 @@ export function PaperplaneOrigamiHero() {
             { id: "mobile", rib: scene.mobileRibbon, on: mobileLit, end: scene.mobileEnd },
           ].map((arc, idx) => (
             <g key={arc.id}>
-              <path d={arc.rib.body} fill={arc.on ? "#161616" : "#0D0D0D"} />
+              <path
+                d={arc.rib.body}
+                fill={arc.on ? "#13101B" : "#0A090E"}
+                className="arc-node-interactive"
+              />
               <path
                 d={arc.rib.leftStroke}
                 fill="none"
-                stroke={arc.on ? "#7950EE" : "#2D2D2D"}
+                stroke={arc.on ? (arc.id === "email" ? "#8B67F2" : "#A78BFA") : "#241F30"}
                 strokeWidth={arc.on ? 1.2 : 0.95}
                 strokeLinecap="round"
+                className="arc-node-interactive"
               />
               <path
                 d={arc.rib.rightStroke}
                 fill="none"
-                stroke={arc.on ? "#7950EE" : "#222222"}
+                stroke={arc.on ? (arc.id === "email" ? "#7950EE" : "#A78BFA") : "#1E1928"}
                 strokeWidth={arc.on ? 1.2 : 0.95}
                 strokeLinecap="round"
+                className="arc-node-interactive"
               />
               {arc.on && (
-                <motion.path
-                  key={`pp-arc-${arc.id}-${route}`}
-                  d={arc.rib.centerLine}
-                  fill="none"
-                  stroke="#F5F5F5"
-                  strokeWidth={1.15}
-                  strokeLinecap="round"
-                  initial={reduceMotion ? false : { pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0 }
-                      : { duration: 0.56, delay: idx * 0.08, ease: SMOOTH_EASE }
-                  }
-                />
+                <>
+                  <motion.path
+                    key={`pp-arc-${arc.id}-${route}`}
+                    d={arc.rib.centerLine}
+                    fill="none"
+                    stroke={arc.id === "email" ? "#DCD0FC" : "#C4B5FD"}
+                    strokeOpacity={0.35}
+                    strokeWidth={1.15}
+                    strokeLinecap="round"
+                    initial={reduceMotion ? false : { pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.56, delay: idx * 0.08, ease: SMOOTH_EASE }
+                    }
+                  />
+                  <path
+                    d={arc.rib.centerLine}
+                    className="arc-flow-pulse"
+                    stroke={arc.id === "email" ? "#DCD0FC" : "#C4B5FD"}
+                    strokeWidth={1.8}
+                    style={{ animationDelay: `${idx * 0.65}s` }}
+                  />
+                </>
               )}
               <circle
                 cx={arc.end[0]}
                 cy={arc.end[1]}
                 r={2.8}
-                fill={arc.on ? "#D4D4D4" : "#3F3F3F"}
+                fill={arc.on ? (arc.id === "email" ? "#DCD0FC" : "#C4B5FD") : "#3E3452"}
+                style={{ transition: "fill 220ms ease" }}
               />
             </g>
           ))}

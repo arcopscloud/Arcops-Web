@@ -110,12 +110,16 @@ export function LaunchBanner() {
   if (isProUser || !isVisible) return null;
 
   return (
-    <div className="relative z-40 w-full bg-[#000000] px-4 py-2 text-xs text-[#A3A3A3] border-b border-[#1C1C1C]">
+    <div className="relative z-40 w-full bg-[#050408] px-4 py-2 text-xs text-[#9B93AD] border-b border-[#181421] transition-colors duration-200">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 mx-auto text-center justify-center flex-wrap">
+        <div className="flex items-center gap-2.5 mx-auto text-center justify-center flex-wrap">
+          <span
+            aria-hidden="true"
+            className="inline-block size-1.5 rounded-full bg-[#7950EE]"
+          />
           <span>
             Launch pass:{" "}
-            <span className="text-[#F5F5F5] font-medium">
+            <span className="text-[#F4F2F8] font-medium">
               3 months of Pro for ₹1,900
             </span>{" "}
             ($19), one-time with no AutoPay
@@ -124,14 +128,14 @@ export function LaunchBanner() {
           <button
             onClick={handlePayNow}
             disabled={loading}
-            className="inline-flex items-center gap-1 text-[#F5F5F5] hover:text-white underline underline-offset-4 decoration-[#3F3F3F] hover:decoration-[#F5F5F5] font-medium text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-60"
+            className="group inline-flex items-center gap-1 text-[#DCD0FC] hover:text-white underline underline-offset-4 decoration-[#7950EE]/60 hover:decoration-[#A78BFA] font-medium text-xs transition-colors duration-200 cursor-pointer shrink-0 disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="w-3 h-3 animate-spin" />
             ) : (
               <>
                 <span>Claim pass</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3 h-3 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
               </>
             )}
           </button>
@@ -141,7 +145,7 @@ export function LaunchBanner() {
         <button
           onClick={handleDismiss}
           aria-label="Dismiss banner"
-          className="text-[#737373] hover:text-[#F5F5F5] p-1 rounded-md transition-colors shrink-0 cursor-pointer"
+          className="text-[#7A728B] hover:text-[#F4F2F8] p-1 rounded-md transition-colors duration-200 shrink-0 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -150,7 +154,7 @@ export function LaunchBanner() {
       {errorMsg && (
         <div
           role="alert"
-          className="max-w-6xl mx-auto mt-1.5 flex items-center justify-center gap-2 rounded-md border border-rose-500/30 bg-[#000000] px-3 py-1 text-[11px] text-rose-400"
+          className="max-w-6xl mx-auto mt-1.5 flex items-center justify-center gap-2 rounded-md border border-rose-500/30 bg-[#0A0A0C] px-3 py-1 text-[11px] text-rose-400"
         >
           <AlertCircle className="size-3.5 shrink-0" />
           <span>{errorMsg}</span>
@@ -158,7 +162,7 @@ export function LaunchBanner() {
             type="button"
             onClick={() => setErrorMsg(null)}
             aria-label="Dismiss error"
-            className="ml-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
+            className="ml-1 text-[#9B93AD] hover:text-[#F4F2F8] cursor-pointer"
           >
             <X className="size-3" />
           </button>

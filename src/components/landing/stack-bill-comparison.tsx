@@ -89,7 +89,7 @@ function StackTilesPanel() {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative isolate overflow-hidden rounded-2xl border border-[#262626] bg-[#000000] p-6 sm:p-7 flex flex-col justify-between min-h-[320px] lg:col-span-6"
+      className="arc-card relative isolate overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[320px] lg:col-span-6"
     >
       {/* 5 Tactile Dark Brand Tiles */}
       <div className="relative z-10 grid grid-cols-5 gap-2 sm:gap-2.5 pt-2">
@@ -108,17 +108,17 @@ function StackTilesPanel() {
               whileTap={reduceMotion ? undefined : { scale: 0.97 }}
               transition={spring}
               className={cn(
-                "flex aspect-square flex-col items-center justify-center rounded-xl border bg-[#0A0A0A] cursor-pointer transition-colors",
+                "flex aspect-square flex-col items-center justify-center rounded-xl border bg-[#0A090F] cursor-pointer transition-colors duration-200",
                 isSelected
-                  ? "border-[#7950EE] text-[#F5F5F5]"
-                  : "border-[#262626] text-[#A3A3A3] hover:border-[#3A3A3A] hover:text-[#F5F5F5]",
+                  ? "border-[#7950EE] bg-[#120E1D] text-[#DCD0FC]"
+                  : "border-[#221D2D] text-[#9B93AD] hover:border-[#3B3152] hover:text-[#F4F2F8]",
               )}
             >
               <Icon className="size-5 sm:size-7" aria-hidden />
               <span
                 className={cn(
-                  "mt-1.5 text-[10px] sm:text-[11px] font-medium tabular-nums",
-                  isSelected ? "text-[#F5F5F5]" : "text-[#737373]",
+                  "mt-1.5 text-[10px] sm:text-[11px] font-medium tabular-nums transition-colors duration-200",
+                  isSelected ? "text-[#B99DF7]" : "text-[#7A728B]",
                 )}
               >
                 ${brand.price}
@@ -130,11 +130,11 @@ function StackTilesPanel() {
 
       {/* Crisp Copy Anchored at Bottom */}
       <div className="relative z-10 pt-8 space-y-2">
-        <h3 className="text-xl sm:text-[22px] font-semibold tracking-[-0.035em] leading-[1.15] text-[#F5F5F5]">
+        <h3 className="text-xl sm:text-[22px] font-semibold tracking-[-0.035em] leading-[1.15] text-[#F4F2F8]">
           Replace five clouds with one
         </h3>
-        <p aria-live="polite" className="text-sm leading-relaxed text-[#9A9A9A]">
-          <span className="font-medium text-[#F5F5F5]">
+        <p aria-live="polite" className="text-sm leading-relaxed text-[#9B93AD]">
+          <span className="font-medium text-[#DCD0FC]">
             {active.name} {active.plan} (${active.price}/mo)
           </span>{" "}
           → {active.replaces}.
@@ -165,18 +165,18 @@ function BillComparisonPanel() {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative isolate overflow-hidden rounded-2xl border border-[#262626] bg-[#000000] p-6 sm:p-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center min-h-[320px] lg:col-span-6"
+      className="arc-card relative isolate overflow-hidden rounded-2xl p-6 sm:p-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center min-h-[320px] lg:col-span-6"
     >
       {/* Left Copy Column */}
       <div className="relative z-10 sm:col-span-5 flex flex-col justify-between h-full space-y-5">
         <div className="space-y-2.5">
-          <p className="text-xs font-medium text-[#737373] tabular-nums">
+          <p className="text-xs font-medium text-[#A78BFA] tabular-nums">
             Save ${MONTHLY_SAVINGS}/mo · {SAVINGS_PERCENT}% less
           </p>
-          <h3 className="text-xl sm:text-[22px] font-semibold tracking-[-0.035em] leading-[1.15] text-[#F5F5F5] tabular-nums">
+          <h3 className="text-xl sm:text-[22px] font-semibold tracking-[-0.035em] leading-[1.15] text-[#F4F2F8] tabular-nums">
             ${TOTAL_SEPARATE}/mo down to ${ARCOPS_PRO_ANNUAL}/mo
           </h3>
-          <p className="text-[13px] leading-relaxed text-[#9A9A9A]">
+          <p className="text-[13px] leading-relaxed text-[#9B93AD]">
             One predictable bill for Pro annual ($24 monthly). Start free on
             Hobby ($0).
           </p>
@@ -184,11 +184,11 @@ function BillComparisonPanel() {
 
         <Link
           href="/pricing"
-          className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#F5F5F5] hover:text-white transition-colors self-start"
+          className="group arc-link inline-flex items-center gap-1.5 text-xs font-medium text-[#B99DF7] hover:text-[#DCD0FC] self-start"
         >
           <span>View pricing</span>
           <ArrowRight
-            className="size-3.5 text-[#A3A3A3] group-hover:text-[#F5F5F5] transition-transform group-hover:translate-x-0.5"
+            className="size-3.5 text-[#B99DF7] transition-transform duration-200 ease-out group-hover:translate-x-0.5"
             aria-hidden
           />
         </Link>
@@ -206,27 +206,27 @@ function BillComparisonPanel() {
             setShowArcOps((prev) => !prev);
           }
         }}
-        className="relative z-10 sm:col-span-7 h-[256px] overflow-hidden cursor-pointer outline-none"
+        className="relative z-10 sm:col-span-7 h-[256px] overflow-hidden cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#8B67F2]/60 rounded-xl"
       >
         <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={showArcOps ? "arcops" : "separate"}
             initial={
-              reduceMotion ? false : { y: 44, opacity: 0, rotate: -0.8 }
+              reduceMotion ? false : { y: 40, opacity: 0, rotate: -0.6 }
             }
             animate={{ y: 0, opacity: 1, rotate: 0 }}
             exit={
-              reduceMotion ? { opacity: 0 } : { y: -44, opacity: 0, rotate: 0.8 }
+              reduceMotion ? { opacity: 0 } : { y: -40, opacity: 0, rotate: 0.6 }
             }
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "h-full w-full rounded-xl border bg-[#0A0A0A] p-4 sm:p-5 flex flex-col justify-between",
-              showArcOps ? "border-[#333333]" : "border-[#262626]",
+              "h-full w-full rounded-xl border bg-[#0A090F] p-4 sm:p-5 flex flex-col justify-between transition-colors duration-200",
+              showArcOps ? "border-[#3B3152]" : "border-[#221D2D]",
             )}
           >
             <div>
-              <div className="flex items-center justify-between text-[11px] text-[#9A9A9A]">
-                <span className="font-medium text-[#D4D4D4]">
+              <div className="flex items-center justify-between text-[11px] text-[#9B93AD]">
+                <span className={cn("font-medium", showArcOps ? "text-[#DCD0FC]" : "text-[#D1CBE0]")}>
                   {showArcOps ? "ArcOps Cloud · Pro" : "5 Separate Clouds"}
                 </span>
                 <span>{showArcOps ? "1 bill" : "5 bills"}</span>
@@ -236,57 +236,57 @@ function BillComparisonPanel() {
                 <span
                   className={cn(
                     "text-3xl font-semibold tracking-[-0.04em]",
-                    showArcOps ? "text-[#F5F5F5]" : "text-[#A3A3A3]",
+                    showArcOps ? "text-[#F4F2F8]" : "text-[#9B93AD]",
                   )}
                 >
                   ${showArcOps ? ARCOPS_PRO_ANNUAL : TOTAL_SEPARATE}
-                  <span className="text-xs font-normal text-[#737373]">
+                  <span className="text-xs font-normal text-[#7A728B]">
                     /mo
                   </span>
                 </span>
                 {showArcOps && (
-                  <span className="text-sm text-[#737373] line-through">
+                  <span className="text-sm text-[#7A728B] line-through">
                     ${TOTAL_SEPARATE}
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-white/[0.06] pt-3 text-[11.5px] tabular-nums">
+            <div className="space-y-1.5 border-t border-[#1D1827] pt-3 text-[11.5px] tabular-nums">
               {showArcOps ? (
                 <>
-                  <div className="flex items-center justify-between text-[#D4D4D4]">
+                  <div className="flex items-center justify-between text-[#D1CBE0]">
                     <span>DBMux (6 databases)</span>
-                    <span className="text-[#9A9A9A]">Included</span>
+                    <span className="text-[#9B93AD]">Included</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#D4D4D4]">
+                  <div className="flex items-center justify-between text-[#D1CBE0]">
                     <span>Frontedge + BuckStream</span>
-                    <span className="text-[#9A9A9A]">Included</span>
+                    <span className="text-[#9B93AD]">Included</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#D4D4D4]">
+                  <div className="flex items-center justify-between text-[#D1CBE0]">
                     <span>ArcAuth + Paperplane OTP</span>
-                    <span className="text-[#9A9A9A]">Included</span>
+                    <span className="text-[#9B93AD]">Included</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#D4D4D4]">
+                  <div className="flex items-center justify-between text-[#D1CBE0]">
                     <span>Always-living Sandbox</span>
-                    <span className="text-[#9A9A9A]">Included</span>
+                    <span className="text-[#9B93AD]">Included</span>
                   </div>
-                  <div className="flex items-center justify-between pt-1 text-[#F5F5F5] font-medium">
+                  <div className="flex items-center justify-between pt-1 text-[#DCD0FC] font-medium">
                     <span>Monthly savings</span>
-                    <span>Save ${MONTHLY_SAVINGS}/mo</span>
+                    <span className="text-[#A78BFA]">Save ${MONTHLY_SAVINGS}/mo</span>
                   </div>
                 </>
               ) : (
                 STACK_BRANDS.map((b) => (
                   <div
                     key={b.name}
-                    className="flex items-center justify-between text-[#A3A3A3]"
+                    className="flex items-center justify-between text-[#9B93AD]"
                   >
                     <span>
                       {b.name}{" "}
-                      <span className="text-[#737373]">{b.plan}</span>
+                      <span className="text-[#7A728B]">{b.plan}</span>
                     </span>
-                    <span className="font-medium text-[#D4D4D4]">
+                    <span className="font-medium text-[#D1CBE0]">
                       ${b.price}
                     </span>
                   </div>

@@ -28,48 +28,48 @@ export function DashboardCard13() {
   };
 
   return (
-    <div className="col-span-full xl:col-span-6 bg-[#000000] border border-[#262626] rounded-xl transition-colors hover:border-[#3A3A3A] flex flex-col">
-      <header className="px-5 py-3.5 border-b border-[#1C1C1C] flex items-center justify-between">
-        <h2 className="font-semibold text-[#F5F5F5] tracking-tight text-sm">
+    <div className="group/card col-span-full xl:col-span-6 bg-[#07060A] border border-[#221D2D] rounded-xl transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#3B3152] hover:bg-[#0B0911] motion-safe:hover:-translate-y-0.5 flex flex-col">
+      <header className="px-5 py-3.5 border-b border-[#181421] flex items-center justify-between">
+        <h2 className="font-semibold text-[#F4F2F8] tracking-[-0.015em] text-sm">
           Active API Keys
         </h2>
         <Link
           href="/settings"
-          className="text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+          className="arc-link text-xs font-medium text-[#9B93AD] hover:text-[#DCD0FC]"
         >
           Manage Keys &rarr;
         </Link>
       </header>
 
       <div className="p-3 grow">
-        <div className="text-xs font-medium text-[#A3A3A3] bg-[#0A0A0A] border border-[#222222] rounded-lg px-3 py-2 mb-2">
+        <div className="text-[11px] font-medium text-[#9B93AD] bg-[#0D0B14] border border-[#1E1928] rounded-lg px-3 py-2 mb-2">
           Credentials
         </div>
 
         {loading ? (
-          <div className="py-6 text-xs text-[#737373] font-mono text-center">
+          <div className="py-6 text-xs text-[#7A728B] font-mono text-center">
             Loading keys...
           </div>
         ) : keys.length === 0 ? (
-          <div className="py-6 text-xs text-[#737373] font-mono text-center">
+          <div className="py-6 text-xs text-[#7A728B] font-mono text-center">
             No API keys yet. Create one in Settings or Get Started.
           </div>
         ) : (
           <ul className="my-1">
             {keys.map((k) => (
-              <li key={k.id} className="flex px-2 hover:bg-[#0A0A0A] transition-colors rounded-md">
-                <div className="w-8 h-8 rounded-lg shrink-0 bg-[#0A0A0A] border border-[#262626] my-2 mr-3 flex items-center justify-center text-[#D4D4D4]">
+              <li key={k.id} className="flex px-2 hover:bg-[#100D18]/80 transition-colors duration-150 rounded-md">
+                <div className="w-8 h-8 rounded-lg shrink-0 bg-[#100D18] border border-[#241F30] my-2 mr-3 flex items-center justify-center text-[#B99DF7]">
                   <Key className="size-3.5" />
                 </div>
-                <div className="grow flex items-center border-b border-[#1C1C1C] text-sm py-2">
+                <div className="grow flex items-center border-b border-[#181421] text-sm py-2">
                   <div className="grow flex justify-between items-center">
                     <div className="self-center min-w-0">
-                      <div className="font-medium text-xs text-[#F5F5F5] truncate">
+                      <div className="font-medium text-xs text-[#F4F2F8] truncate">
                         {k.name}
                       </div>
-                      <div className="text-xs font-mono text-[#737373] mt-0.5">
+                      <div className="text-xs font-mono text-[#7A728B] mt-0.5">
                         {k.key_display ?? k.key_prefix ?? "••••••••"} ·{" "}
-                        <span className="text-[#D4D4D4] font-medium">
+                        <span className="text-[#DCD0FC] font-medium">
                           {k.role}
                         </span>
                       </div>
@@ -77,7 +77,7 @@ export function DashboardCard13() {
                     <div className="shrink-0 self-center ml-2">
                       <button
                         onClick={() => handleCopy(k)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-[#0A0A0A] hover:bg-[#141414] text-[#D4D4D4] hover:text-[#F5F5F5] border border-[#262626] hover:border-[#3A3A3A] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-[#100D18] hover:bg-[#191426] text-[#D1CBE0] hover:text-[#F4F2F8] border border-[#241F30] hover:border-[#4A3B6E] transition-all duration-200 cursor-pointer"
                       >
                         {copiedId === k.id ? (
                           <>
@@ -86,7 +86,7 @@ export function DashboardCard13() {
                           </>
                         ) : (
                           <>
-                            <Copy className="size-3 text-[#737373]" />
+                            <Copy className="size-3 text-[#9B93AD]" />
                             <span>Copy</span>
                           </>
                         )}

@@ -86,29 +86,30 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // ── Tier 2: Read live keys from Tier 1 cache (0 extra calls on mount!) ──────────
-  const { data: cachedKeys = [] } = useApiKeysQuery();
+  const { data: cachedKeys } = useApiKeysQuery();
   const { invalidateKeys } = useInvalidateArcOps();
 
   useEffect(() => {
-    if (Array.isArray(cachedKeys)) {
-      const formatted: ApiKeyItem[] = cachedKeys.map((k: any) => ({
-        id: k.id,
-        name: k.name || "API Key",
-        role: (k.role as KeyRole) ?? "anon",
-        keyPrefix: k.key_display
-          ? k.key_display
-          : k.key_prefix
-          ? `${k.key_prefix}...`
-          : `${k.role || "arc"}_...****`,
-        createdAt: k.created_at
-          ? new Date(k.created_at).toLocaleDateString()
-          : "Active",
-        lastUsedAt: k.last_used_at
-          ? new Date(k.last_used_at).toLocaleDateString()
-          : undefined,
-      }));
-      setKeys(formatted);
-    }
+    if (!Array.isArray(cachedKeys)) return;
+    const formatted: ApiKeyItem[] = cachedKeys.map((k: any) => ({
+      id: k.id,
+      name: k.name || "API Key",
+      role: (k.role as KeyRole) ?? "anon",
+      keyPrefix: k.key_display
+        ? k.key_display
+        : k.key_prefix
+        ? `${k.key_prefix}...`
+        : `${k.role || "arc"}_...****`,
+      createdAt: k.created_at
+        ? new Date(k.created_at).toLocaleDateString()
+        : "Active",
+      lastUsedAt: k.last_used_at
+        ? new Date(k.last_used_at).toLocaleDateString()
+        : undefined,
+    }));
+    setKeys((prev) =>
+      prev.length === 0 && formatted.length === 0 ? prev : formatted,
+    );
   }, [cachedKeys]);
 
   // ── Handlers ────────────────────────────────────────────────────────────────

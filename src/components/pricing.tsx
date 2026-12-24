@@ -365,7 +365,8 @@ const parseNumericPrice = (priceStr: string): number | null => {
 
 const getFeatureIcon = (feature: string) => {
   const f = feature.toLowerCase();
-  const iconClass = "size-[18px] shrink-0 mt-0.5 text-zinc-500";
+  const iconClass =
+    "size-[18px] shrink-0 mt-0.5 text-[#6D6580] transition-colors duration-200 group-hover/row:text-[#B99DF7]";
 
   if (f.includes("database") || f.includes("postgres")) return <Database className={iconClass} />;
   if (f.includes("frontend") || f.includes("edge") || f.includes("ha") || f.includes("3-region")) return <Globe className={iconClass} />;
@@ -916,14 +917,14 @@ const Pricing = (props: PricingProps) => {
   };
 
   return (
-    <section className={cn("relative pt-24 sm:pt-28 pb-20 sm:pb-24 bg-[#000000] text-[#F5F5F5] min-h-screen overflow-hidden", className)}>
+    <section className={cn("relative pt-24 sm:pt-28 pb-20 sm:pb-24 bg-[#000000] text-[#F4F2F8] min-h-screen overflow-hidden", className)}>
       <div className="container mx-auto max-w-[1160px] px-5 sm:px-8">
         {/* Clean Minimal Header */}
         <div className="mx-auto mb-10 max-w-2xl text-center space-y-4">
-          <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.036em] leading-[1.08] text-[#F5F5F5]">
+          <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.036em] leading-[1.08] text-[#F4F2F8]">
             {heading}
           </h1>
-          <p className="text-[#A3A3A3] text-[15px] sm:text-base max-w-[54ch] mx-auto leading-[1.65]">
+          <p className="text-[#9B93AD] text-[15px] sm:text-base max-w-[54ch] mx-auto leading-[1.65]">
             {description}
           </p>
         </div>
@@ -937,23 +938,27 @@ const Pricing = (props: PricingProps) => {
                 setCardCoupon(null);
                 setCardCouponError("");
               }}
-              className="group mb-7 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0A0A0A] border border-[#262626] hover:border-[#3A3A3A] text-xs text-[#D4D4D4] hover:text-white transition-colors cursor-pointer"
+              className="group mb-7 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#08070B] border border-[#221D2D] hover:border-[#4C3C70] hover:bg-[#0E0B16] text-xs text-[#D1CBE0] hover:text-[#F4F2F8] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
             >
+              <span
+                aria-hidden="true"
+                className="inline-block size-1.5 rounded-full bg-[#7950EE]"
+              />
               <span>3 months of Pro for {currency === "INR" ? "₹1,900" : "$19"} · One-time, no AutoPay</span>
-              <ChevronRight className="size-3.5 text-[#737373] group-hover:text-[#F5F5F5] group-hover:translate-x-0.5 transition-transform" />
+              <ChevronRight className="size-3.5 text-[#7A728B] group-hover:text-[#DCD0FC] group-hover:translate-x-0.5 transition-all duration-200 ease-out" />
             </button>
           )}
 
           {/* Controls: Billing & Currency Switches */}
           <div className="flex flex-wrap items-center justify-center gap-3 mb-12 w-full max-w-2xl">
-            <div className="relative inline-flex items-center p-1 rounded-lg bg-[#000000] border border-[#262626] text-xs shrink-0">
+            <div className="relative inline-flex items-center p-1 rounded-lg bg-[#050408] border border-[#221D2D] text-xs shrink-0">
               <button
                 onClick={() => setIsYearly(false)}
                 className={cn(
-                  "px-4 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
+                  "px-4 py-2 font-medium rounded-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer select-none",
                   !isYearly
-                    ? "bg-[#222222] text-[#F5F5F5]"
-                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
+                    ? "bg-[#1A1526] text-[#F4F2F8]"
+                    : "text-[#7A728B] hover:text-[#D1CBE0] hover:bg-[#100D18] bg-transparent"
                 )}
               >
                 Monthly
@@ -961,27 +966,27 @@ const Pricing = (props: PricingProps) => {
               <button
                 onClick={() => setIsYearly(true)}
                 className={cn(
-                  "flex items-center gap-2 px-4 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
+                  "flex items-center gap-2 px-4 py-2 font-medium rounded-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer select-none",
                   isYearly
-                    ? "bg-[#222222] text-[#F5F5F5]"
-                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
+                    ? "bg-[#1A1526] text-[#F4F2F8]"
+                    : "text-[#7A728B] hover:text-[#D1CBE0] hover:bg-[#100D18] bg-transparent"
                 )}
               >
                 <span>Yearly</span>
-                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#161616] text-[#D4D4D4] border border-[#2A2A2A]">
+                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#141020] text-[#DCD0FC] border border-[#342B47]">
                   -20%
                 </span>
               </button>
             </div>
 
-            <div className="relative inline-flex items-center p-1 rounded-lg bg-[#000000] border border-[#262626] text-xs font-mono shrink-0">
+            <div className="relative inline-flex items-center p-1 rounded-lg bg-[#050408] border border-[#221D2D] text-xs font-mono shrink-0">
               <button
                 onClick={() => setCurrency("INR")}
                 className={cn(
-                  "px-3.5 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
+                  "px-3.5 py-2 font-medium rounded-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer select-none",
                   currency === "INR"
-                    ? "bg-[#222222] text-[#F5F5F5]"
-                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
+                    ? "bg-[#1A1526] text-[#F4F2F8]"
+                    : "text-[#7A728B] hover:text-[#D1CBE0] hover:bg-[#100D18] bg-transparent"
                 )}
               >
                 INR (₹)
@@ -989,10 +994,10 @@ const Pricing = (props: PricingProps) => {
               <button
                 onClick={() => setCurrency("USD")}
                 className={cn(
-                  "px-3.5 py-2 font-medium rounded-md transition-colors duration-200 cursor-pointer select-none",
+                  "px-3.5 py-2 font-medium rounded-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer select-none",
                   currency === "USD"
-                    ? "bg-[#222222] text-[#F5F5F5]"
-                    : "text-[#737373] hover:text-[#F5F5F5] bg-transparent"
+                    ? "bg-[#1A1526] text-[#F4F2F8]"
+                    : "text-[#7A728B] hover:text-[#D1CBE0] hover:bg-[#100D18] bg-transparent"
                 )}
               >
                 USD ($)
@@ -1000,7 +1005,7 @@ const Pricing = (props: PricingProps) => {
             </div>
           </div>
 
-          {/* Top 3 Tiers Grid — Clean Single-Layer Cards */}
+          {/* Top 3 Tiers Grid — Clean Single-Layer Cards with Subtle Hover */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full items-stretch">
             {primaryPlans.map((plan) => {
               const numPrice = isYearly ? parseNumericPrice(plan.yearlyDisplayPrice) : parseNumericPrice(plan.monthlyDisplayPrice);
@@ -1039,44 +1044,51 @@ const Pricing = (props: PricingProps) => {
                 <div
                   key={plan.id}
                   className={cn(
-                    "relative flex flex-col justify-between rounded-xl p-6 sm:p-7 transition-colors duration-200",
+                    "group/card relative flex flex-col justify-between rounded-xl p-6 sm:p-7 transition-[transform,border-color,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5",
                     isHighlighted
-                      ? "bg-[#0A0A0A] border border-[#3A3A3A]"
-                      : "bg-[#000000] border border-[#222222] hover:border-[#2E2E2E]"
+                      ? "bg-[#09080E] border border-[#3B3152] hover:border-[#7950EE]/70 hover:bg-[#0D0A14] hover:shadow-[0_14px_34px_-22px_rgba(121,80,238,0.5)]"
+                      : "bg-[#000000] border border-[#221D2D] hover:border-[#3B3152] hover:bg-[#08070C]"
                   )}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-2">
-                      <h2 className="text-xl font-medium tracking-[-0.02em] text-[#F5F5F5]">
+                      <h2 className="text-xl font-medium tracking-[-0.02em] text-[#F4F2F8] transition-colors duration-200 group-hover/card:text-white">
                         {plan.name}
                       </h2>
                       {plan.badge && (
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-[#262626] bg-[#161616] text-[#D4D4D4]">
+                        <span
+                          className={cn(
+                            "text-[11px] font-medium px-2 py-0.5 rounded-md border transition-colors duration-200",
+                            isHighlighted
+                              ? "border-[#4A3B6E] bg-[#161124] text-[#DCD0FC] group-hover/card:border-[#7950EE]/60"
+                              : "border-[#241F30] bg-[#110E18] text-[#B9B1C9] group-hover/card:border-[#3B3152] group-hover/card:text-[#F4F2F8]"
+                          )}
+                        >
                           {plan.badge}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-sm text-[#A3A3A3] leading-relaxed min-h-[42px] mb-6">
+                    <p className="text-sm text-[#9B93AD] leading-relaxed min-h-[42px] mb-6">
                       {plan.description}
                     </p>
 
                     {/* Price */}
                     <div className="mb-6">
                       <div className="flex items-baseline gap-1.5 tabular-nums">
-                        <span className="text-4xl sm:text-[44px] font-medium tracking-[-0.03em] text-[#F5F5F5] leading-none">
+                        <span className="text-4xl sm:text-[44px] font-medium tracking-[-0.03em] text-[#F4F2F8] leading-none">
                           {numPrice !== null ? (
                             <RollingValue amount={numPrice} currency={currency} />
                           ) : (
                             isYearly ? plan.yearlyDisplayPrice : plan.monthlyDisplayPrice
                           )}
                         </span>
-                        <span className="text-xs text-[#737373]">
+                        <span className="text-xs text-[#7A728B]">
                           / month
                         </span>
                       </div>
                       {billingSubtext && (
-                        <div className="mt-2 text-xs text-[#737373]">
+                        <div className="mt-2 text-xs text-[#7A728B]">
                           {billingSubtext}
                         </div>
                       )}
@@ -1086,16 +1098,21 @@ const Pricing = (props: PricingProps) => {
                       {renderPlanCTA(plan)}
                     </div>
 
-                    <div className="pt-6 border-t border-[#222222]">
-                      <div className="text-xs font-medium text-[#737373] mb-4">
+                    <div className="pt-6 border-t border-[#1C1826] transition-colors duration-200 group-hover/card:border-[#262033]">
+                      <div className="text-xs font-medium text-[#7A728B] mb-4">
                         {featuresLabel}
                       </div>
 
                       <ul className="space-y-3 text-sm">
                         {plan.features.map((feature, idx) => (
-                          <li key={idx} className="flex items-start gap-2.5">
+                          <li
+                            key={idx}
+                            className="group/row flex items-start gap-2.5 transition-colors duration-150"
+                          >
                             {getFeatureIcon(feature)}
-                            <span className="leading-snug text-[#D4D4D4]">{renderFeatureText(feature)}</span>
+                            <span className="leading-snug text-[#D1CBE0] transition-colors duration-150 group-hover/row:text-[#F4F2F8]">
+                              {renderFeatureText(feature)}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -1108,18 +1125,18 @@ const Pricing = (props: PricingProps) => {
 
           {/* Full-Width Enterprise Row — Clean Single-Layer Card */}
           {enterprisePlan && (
-            <div className="w-full mt-5 rounded-xl bg-[#000000] border border-[#222222] p-6 sm:p-8">
+            <div className="group/card w-full mt-5 rounded-xl bg-[#000000] border border-[#221D2D] hover:border-[#3B3152] hover:bg-[#08070C] transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 p-6 sm:p-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-4">
                   <div className="flex items-center gap-2.5">
-                    <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#F5F5F5]">
+                    <h2 className="text-2xl font-medium tracking-[-0.025em] text-[#F4F2F8] transition-colors duration-200 group-hover/card:text-white">
                       {enterprisePlan.name}
                     </h2>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-[#262626] bg-[#161616] text-[#A3A3A3]">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md border border-[#241F30] bg-[#110E18] text-[#B9B1C9] transition-colors duration-200 group-hover/card:border-[#3B3152] group-hover/card:text-[#DCD0FC]">
                       {enterprisePlan.badge || "Custom"}
                     </span>
                   </div>
-                  <p className="text-sm text-[#A3A3A3] leading-relaxed max-w-[44ch]">
+                  <p className="text-sm text-[#9B93AD] leading-relaxed max-w-[44ch]">
                     {enterprisePlan.description}
                   </p>
                   <div className="pt-1">
@@ -1127,15 +1144,17 @@ const Pricing = (props: PricingProps) => {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 lg:pl-6 lg:border-l lg:border-[#222222]">
-                  <div className="text-xs font-medium text-[#737373] mb-4">
+                <div className="lg:col-span-7 lg:pl-6 lg:border-l lg:border-[#1C1826] transition-colors duration-200 group-hover/card:border-[#2A233A]">
+                  <div className="text-xs font-medium text-[#7A728B] mb-4">
                     Enterprise capabilities &amp; SLAs
                   </div>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
                     {enterprisePlan.features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
+                      <li key={idx} className="group/row flex items-start gap-2.5">
                         {getFeatureIcon(feat)}
-                        <span className="leading-snug text-[#D4D4D4]">{renderFeatureText(feat)}</span>
+                        <span className="leading-snug text-[#D1CBE0] transition-colors duration-150 group-hover/row:text-[#F4F2F8]">
+                          {renderFeatureText(feat)}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -1148,30 +1167,32 @@ const Pricing = (props: PricingProps) => {
           <div className="w-full max-w-4xl mx-auto mt-24">
             <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
               <div>
-                <h2 className="text-2xl font-medium text-[#F5F5F5] tracking-[-0.025em] flex items-center gap-2.5">
-                  <Sliders className="size-4 text-[#737373]" />
+                <h2 className="text-2xl font-medium text-[#F4F2F8] tracking-[-0.025em] flex items-center gap-2.5">
+                  <Sliders className="size-4 text-[#9B93AD]" />
                   <span>Pay-as-you-go overages</span>
                 </h2>
-                <p className="text-sm text-[#A3A3A3] mt-1.5 max-w-[58ch]">
+                <p className="text-sm text-[#9B93AD] mt-1.5 max-w-[58ch]">
                   2-tier fullstack scaling: Edge requests (+$0.50/1M) cover incoming routing, and Serverless executions (+$2.50/1M) apply when backend compute runs.
                 </p>
               </div>
-              <span className="text-xs text-[#737373]">
+              <span className="text-xs text-[#7A728B]">
                 Pro &amp; Premium plans
               </span>
             </div>
 
-            <div className="rounded-xl bg-[#000000] border border-[#222222] divide-y divide-[#1C1C1C] overflow-hidden">
+            <div className="rounded-xl bg-[#000000] border border-[#221D2D] divide-y divide-[#181421] overflow-hidden">
               {overageItems.map((item, index) => (
                 <div
                   key={index}
-                  className="py-4 px-5 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-xs hover:bg-[#0A0A0A] transition-colors"
+                  className="group/overage py-4 px-5 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 text-xs hover:bg-[#0B0911] transition-colors duration-200"
                 >
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-medium text-sm text-[#F5F5F5]">{item.resource}</span>
-                    <span className="text-xs font-mono text-[#737373]">({item.included})</span>
+                    <span className="font-medium text-sm text-[#F4F2F8] transition-colors duration-150 group-hover/overage:text-white">
+                      {item.resource}
+                    </span>
+                    <span className="text-xs font-mono text-[#7A728B]">({item.included})</span>
                   </div>
-                  <div className="font-mono text-xs text-[#D4D4D4] bg-[#161616] border border-[#262626] px-3 py-1 rounded-md shrink-0 w-fit">
+                  <div className="font-mono text-xs text-[#D1CBE0] bg-[#100D18] border border-[#221D2D] group-hover/overage:border-[#3B3152] group-hover/overage:text-[#DCD0FC] px-3 py-1 rounded-md shrink-0 w-fit transition-colors duration-200">
                     {item.rate}
                   </div>
                 </div>
@@ -1182,11 +1203,11 @@ const Pricing = (props: PricingProps) => {
           {/* Add-ons — Clean Single-Layer Cards (No Full-Width Section Line) */}
           <div className="w-full max-w-[1160px] mx-auto mt-24 text-left">
             <div className="mb-8">
-              <h2 className="text-2xl font-medium text-[#F5F5F5] tracking-[-0.025em] flex items-center gap-2.5">
-                <Boxes className="size-4 text-[#737373]" />
+              <h2 className="text-2xl font-medium text-[#F4F2F8] tracking-[-0.025em] flex items-center gap-2.5">
+                <Boxes className="size-4 text-[#9B93AD]" />
                 <span>Modular add-ons</span>
               </h2>
-              <p className="text-sm text-[#A3A3A3] mt-1.5">
+              <p className="text-sm text-[#9B93AD] mt-1.5">
                 Add specialized database engines or worker runtimes independently.
               </p>
             </div>
@@ -1197,29 +1218,29 @@ const Pricing = (props: PricingProps) => {
                 return (
                   <div
                     key={addon.id}
-                    className="flex flex-col justify-between rounded-xl p-6 bg-[#000000] border border-[#222222] hover:border-[#2E2E2E] transition-colors duration-200"
+                    className="group/addon flex flex-col justify-between rounded-xl p-6 bg-[#000000] border border-[#221D2D] hover:border-[#3B3152] hover:bg-[#08070C] transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-4">
-                        <div className="flex size-9 items-center justify-center bg-[#161616] border border-[#262626] text-[#D4D4D4] rounded-lg">
+                        <div className="flex size-9 items-center justify-center bg-[#100D18] border border-[#241F30] text-[#B99DF7] group-hover/addon:border-[#4A3B6E] group-hover/addon:bg-[#171224] rounded-lg transition-colors duration-200">
                           <Icon className="size-4" />
                         </div>
-                        <div className="flex items-center gap-1.5 bg-[#161616] border border-[#262626] px-2.5 py-1 text-[10px] font-mono text-[#A3A3A3] rounded-md">
+                        <div className="flex items-center gap-1.5 bg-[#100D18] border border-[#221D2D] group-hover/addon:border-[#342B47] px-2.5 py-1 text-[10px] font-mono text-[#9B93AD] rounded-md transition-colors duration-200">
                           {addon.engines.map((Eng, i) => (
-                            <Eng key={i} className="size-3 text-[#A3A3A3]" />
+                            <Eng key={i} className="size-3 text-[#9B93AD] group-hover/addon:text-[#DCD0FC] transition-colors duration-200" />
                           ))}
                         </div>
                       </div>
 
-                      <h3 className="text-lg font-medium text-[#F5F5F5] tracking-[-0.02em] mb-1.5">
+                      <h3 className="text-lg font-medium text-[#F4F2F8] tracking-[-0.02em] mb-1.5">
                         {addon.title}
                       </h3>
-                      <p className="text-sm text-[#A3A3A3] leading-relaxed min-h-[42px] mb-5">
+                      <p className="text-sm text-[#9B93AD] leading-relaxed min-h-[42px] mb-5">
                         {addon.desc}
                       </p>
 
                       <div className="flex items-baseline gap-1.5 mb-5 tabular-nums">
-                        <span className="text-3xl font-medium tracking-[-0.03em] text-[#F5F5F5]">
+                        <span className="text-3xl font-medium tracking-[-0.03em] text-[#F4F2F8]">
                           {(() => {
                             const addonUsd = parseNumericPrice(addon.price);
                             if (currency === "INR" && addonUsd !== null) {
@@ -1228,14 +1249,14 @@ const Pricing = (props: PricingProps) => {
                             return addon.price;
                           })()}
                         </span>
-                        <span className="text-xs text-[#737373]">/ month</span>
+                        <span className="text-xs text-[#7A728B]">/ month</span>
                       </div>
 
-                      <ul className="space-y-2.5 text-sm pt-5 border-t border-[#222222] mb-6">
+                      <ul className="space-y-2.5 text-sm pt-5 border-t border-[#1C1826] mb-6">
                         {addon.perks.map((perk, i) => (
                           <li key={i} className="flex items-start gap-2.5">
-                            <Check className="size-4 text-[#A3A3A3] shrink-0 mt-0.5" />
-                            <span className="text-[#D4D4D4] text-xs sm:text-sm leading-snug">{perk}</span>
+                            <Check className="size-4 text-[#9B93AD] group-hover/addon:text-[#B99DF7] shrink-0 mt-0.5 transition-colors duration-200" />
+                            <span className="text-[#D1CBE0] text-xs sm:text-sm leading-snug">{perk}</span>
                           </li>
                         ))}
                       </ul>
@@ -1244,14 +1265,14 @@ const Pricing = (props: PricingProps) => {
                     <Button
                       onClick={() => handlePayInCard(addon.id)}
                       disabled={payLoading}
-                      className="w-full bg-[#161616] hover:bg-[#1E1E1E] text-[#F5F5F5] border border-[#262626] font-medium text-sm h-10 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                      className="group/btn w-full bg-[#100D18] hover:bg-[#191426] text-[#F4F2F8] border border-[#241F30] hover:border-[#4A3B6E] font-medium text-sm h-10 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
                     >
                       {payLoading ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <>
                           <span>{addon.cta}</span>
-                          <ChevronRight className="size-4 text-[#737373]" />
+                          <ChevronRight className="size-4 text-[#7A728B] group-hover/btn:text-[#DCD0FC] group-hover/btn:translate-x-0.5 transition-all duration-200 ease-out" />
                         </>
                       )}
                     </Button>
@@ -1266,47 +1287,47 @@ const Pricing = (props: PricingProps) => {
             <Button
               variant="outline"
               onClick={() => setShowComparison(!showComparison)}
-              className="px-6 h-10 rounded-lg border border-[#262626] bg-[#0A0A0A] hover:bg-[#1C1C1C] text-[#D4D4D4] hover:text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center gap-2"
+              className="group px-6 h-10 rounded-lg border border-[#221D2D] bg-[#08070B] hover:bg-[#141020] hover:border-[#3B3152] text-[#D1CBE0] hover:text-[#F4F2F8] text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer flex items-center gap-2"
             >
               <span>{showComparison ? "Hide feature comparison" : "Compare all features"}</span>
               {showComparison ? (
-                <ChevronUp className="size-4 text-[#A3A3A3]" />
+                <ChevronUp className="size-4 text-[#9B93AD] group-hover:text-[#DCD0FC] transition-colors duration-200" />
               ) : (
-                <ChevronDown className="size-4 text-[#A3A3A3]" />
+                <ChevronDown className="size-4 text-[#9B93AD] group-hover:text-[#DCD0FC] transition-colors duration-200" />
               )}
             </Button>
 
             {showComparison && (
-              <div className="w-full mt-8 rounded-xl border border-[#222222] bg-[#000000] overflow-hidden">
+              <div className="w-full mt-8 rounded-xl border border-[#221D2D] bg-[#000000] overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[760px]">
                     <thead>
-                      <tr className="border-b border-[#222222] bg-[#0A0A0A] text-xs text-[#A3A3A3]">
+                      <tr className="border-b border-[#221D2D] bg-[#08070B] text-xs text-[#9B93AD]">
                         <th className="py-3.5 px-6 font-medium w-[36%]">Feature</th>
                         <th className="py-3.5 px-4 text-center font-medium w-[16%]">Hobby</th>
-                        <th className="py-3.5 px-4 text-center font-medium w-[16%] text-[#F5F5F5] bg-[#161616] border-x border-[#222222]">
+                        <th className="py-3.5 px-4 text-center font-medium w-[16%] text-[#DCD0FC] bg-[#141020] border-x border-[#221D2D]">
                           Pro
                         </th>
                         <th className="py-3.5 px-4 text-center font-medium w-[16%]">Premium</th>
                         <th className="py-3.5 px-4 text-center font-medium w-[16%]">Enterprise</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1C1C1C] text-xs">
+                    <tbody className="divide-y divide-[#181421] text-xs">
                       {comparisonCategories.map((cat, catIdx) => (
                         <React.Fragment key={catIdx}>
-                          <tr className="bg-[#0A0A0A]">
+                          <tr className="bg-[#08070B]">
                             <td
                               colSpan={5}
-                              className="py-2.5 px-6 font-medium text-xs text-[#A3A3A3]"
+                              className="py-2.5 px-6 font-medium text-xs text-[#9B93AD]"
                             >
                               {cat.name}
                             </td>
                           </tr>
                           {cat.features.map((feat, featIdx) => (
-                            <tr key={featIdx} className="hover:bg-[#0A0A0A]/60 transition-colors">
-                              <td className="py-3.5 px-6 text-[#D4D4D4]">{feat.name}</td>
+                            <tr key={featIdx} className="hover:bg-[#0C0A12] transition-colors duration-150">
+                              <td className="py-3.5 px-6 text-[#D1CBE0]">{feat.name}</td>
                               <td className="py-3.5 px-4 text-center">{renderCellValue(feat.free)}</td>
-                              <td className="py-3.5 px-4 text-center bg-[#161616]/60 border-x border-[#222222] font-medium">
+                              <td className="py-3.5 px-4 text-center bg-[#141020]/55 border-x border-[#221D2D] font-medium">
                                 {renderCellValue(feat.pro)}
                               </td>
                               <td className="py-3.5 px-4 text-center">{renderCellValue(feat.premium)}</td>
@@ -1328,10 +1349,10 @@ const Pricing = (props: PricingProps) => {
               href="https://usepaperplane.tech/#pricing"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-white/80 hover:text-white transition-colors"
+              className="group arc-link inline-flex items-center gap-1 text-xs text-[#9B93AD] hover:text-[#DCD0FC]"
             >
               <span>Paperplane pricing</span>
-              <ArrowRight className="size-3" />
+              <ArrowRight className="size-3 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
             </a>
           </div>
         </div>
