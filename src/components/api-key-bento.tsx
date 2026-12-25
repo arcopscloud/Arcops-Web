@@ -4,6 +4,7 @@ import { Key, Trash2, Plus, AlertCircle, Copy, Check, X, ShieldAlert, WifiOff, R
 import { cn } from "@/lib/utils";
 import { arcauth } from "@/lib/arcauth";
 import { useApiKeysQuery, useInvalidateArcOps } from "@/hooks/use-arcops-queries";
+import { saveRecentSbxKey } from "@/lib/agents-md";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -143,9 +144,13 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
           : `${result.role || newKeyRole}_...****`,
         createdAt: "Just now",
       };
+      const createdRole = (result.role as KeyRole) ?? newKeyRole;
       setKeys((prev) => [newKeyItem, ...prev]);
       setGeneratedKey(rawKey || null);
-      setGeneratedRole((result.role as KeyRole) ?? newKeyRole);
+      setGeneratedRole(createdRole);
+      if (rawKey && createdRole === "sbx") {
+        saveRecentSbxKey(rawKey);
+      }
       invalidateKeys();
     } catch (err: any) {
       // Show the real error — do NOT generate a fake offline key.

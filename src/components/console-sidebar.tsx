@@ -12,6 +12,7 @@ import {
   Zap,
   HardDrive,
   Key,
+  Layers,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
@@ -59,6 +60,11 @@ const NAV_ITEMS: NavItem[] = [
     title: "Schema Visualizer",
     href: "/schema-visualizer",
     icon: Workflow,
+  },
+  {
+    title: "Redis KV",
+    href: "/kv",
+    icon: Layers,
   },
   {
     title: "Frontedge Deploys",

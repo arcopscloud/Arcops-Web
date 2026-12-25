@@ -15,7 +15,13 @@ import {
   LogIn,
 } from "lucide-react";
 import { arcauth } from "@/lib/arcauth";
-import { buildAgentsMd } from "@/lib/agents-md";
+import {
+  buildAgentsMd,
+  buildMcpConfig,
+  getRecentSbxKey,
+  MCP_URL,
+  saveRecentSbxKey,
+} from "@/lib/agents-md";
 import { cn } from "@/lib/utils";
 
 type KeyRole = "sbx" | "anon" | "admin";
@@ -86,7 +92,12 @@ export default function GetStartedPage() {
   } | null>(null);
 
   const [copiedKey, setCopiedKey] = useState(false);
-  const [copiedAgents, setCopiedAgents] = useState(false);
+  const [copiedMcp, setCopiedMcp] = useState(false);
+  const [recentSbxKey, setRecentSbxKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRecentSbxKey(getRecentSbxKey());
+  }, [step]);
 
   useEffect(() => {
     const sync = () => {
@@ -106,13 +117,25 @@ export default function GetStartedPage() {
     };
   }, []);
 
+  const effectiveKey = createdKey?.rawKey ?? recentSbxKey;
+  const effectiveRole: KeyRole = createdKey?.role ?? (recentSbxKey ? "sbx" : role);
+
+  const mcpConfig = useMemo(
+    () =>
+      buildMcpConfig({
+        apiKey: effectiveKey,
+        role: effectiveRole,
+      }),
+    [effectiveKey, effectiveRole],
+  );
+
   const agentsMd = useMemo(
     () =>
       buildAgentsMd({
-        apiKey: createdKey?.rawKey ?? null,
-        role: createdKey?.role ?? role,
+        apiKey: effectiveKey,
+        role: effectiveRole,
       }),
-    [createdKey, role],
+    [effectiveKey, effectiveRole],
   );
 
   const selectRole = (next: KeyRole) => {
@@ -136,10 +159,15 @@ export default function GetStartedPage() {
       if (!rawKey) {
         throw new Error("Key created, but secret value was not returned.");
       }
+      const createdRole = (res.role as KeyRole) ?? role;
       setCreatedKey({
         rawKey,
-        role: (res.role as KeyRole) ?? role,
+        role: createdRole,
       });
+      if (createdRole === "sbx") {
+        saveRecentSbxKey(rawKey);
+        setRecentSbxKey(rawKey);
+      }
     } catch (err: unknown) {
       setError(
         err instanceof Error
@@ -158,10 +186,10 @@ export default function GetStartedPage() {
     setTimeout(() => setCopiedKey(false), 1800);
   };
 
-  const copyAgentsMd = () => {
-    navigator.clipboard.writeText(agentsMd);
-    setCopiedAgents(true);
-    setTimeout(() => setCopiedAgents(false), 1800);
+  const copyMcpConfig = () => {
+    navigator.clipboard.writeText(mcpConfig);
+    setCopiedMcp(true);
+    setTimeout(() => setCopiedMcp(false), 1800);
   };
 
   const downloadAgentsMd = () => {
@@ -177,7 +205,7 @@ export default function GetStartedPage() {
   const stepsMeta: { id: Step; label: string }[] = [
     { id: 1, label: "Sign in" },
     { id: 2, label: "Create key" },
-    { id: 3, label: "AGENTS.md" },
+    { id: 3, label: "Connect MCP" },
   ];
 
   return (
@@ -456,42 +484,40 @@ export default function GetStartedPage() {
                   transition={{ duration: reduceMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
                   className="space-y-6"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <h1 className="text-xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
-                      Add AGENTS.md to your project
+                      Connect ArcOps MCP
                     </h1>
-                    <p className="text-xs text-[#A3A3A3] leading-relaxed">
-                      Paste or drop this file in your repo root so Cursor,
-                      Claude Code, or Codex knows every ArcOps endpoint and key
-                      rule.
+                    <p className="text-xs text-[#737373]">
+                      Paste into Cursor, Antigravity, Claude Code, or Codex MCP settings.
                     </p>
                   </div>
 
-                  {/* Clean Compact File Row — NO raw text wall, ONLY Copy & Download */}
-                  <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="size-9 rounded-lg border border-[#262626] bg-[#000000] flex items-center justify-center text-[#D4D4D4] shrink-0">
-                        <FileCode2 className="size-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-sm font-medium text-[#F5F5F5] font-mono">
-                          AGENTS.md
-                        </div>
-                        <div className="text-[11px] text-[#737373] truncate">
-                          {createdKey
-                            ? `Pre-filled with your ${createdKey.role} key`
-                            : "Gateway, DBMux, BuckStream, ArcAuth & Frontedge"}
+                  {/* Compact MCP row — no full JSON wall */}
+                  <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="size-9 rounded-lg border border-[#262626] bg-[#000000] flex items-center justify-center text-[#D4D4D4] shrink-0">
+                          <FileCode2 className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-medium text-[#F5F5F5] font-mono truncate">
+                            {MCP_URL.replace("https://", "")}
+                          </div>
+                          <div className="text-[11px] text-[#737373] truncate">
+                            {effectiveKey
+                              ? `Includes your ${effectiveRole} key`
+                              : "Replace placeholder with your sbx key"}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={copyAgentsMd}
-                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-xs font-medium transition-colors cursor-pointer"
+                        onClick={copyMcpConfig}
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-xs font-medium transition-colors cursor-pointer shrink-0"
                       >
-                        {copiedAgents ? (
+                        {copiedMcp ? (
                           <>
                             <Check className="size-3.5" />
                             <span>Copied</span>
@@ -499,17 +525,21 @@ export default function GetStartedPage() {
                         ) : (
                           <>
                             <Copy className="size-3.5" />
-                            <span>Copy</span>
+                            <span>Copy config</span>
                           </>
                         )}
                       </button>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-[#1A1A1A] text-[11px] text-[#737373]">
+                      <span>No MCP support?</span>
                       <button
                         type="button"
                         onClick={downloadAgentsMd}
-                        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#262626] bg-[#000000] hover:border-[#404040] text-[#D4D4D4] hover:text-[#F5F5F5] text-xs font-medium transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[#A3A3A3] hover:text-[#F5F5F5] underline underline-offset-4 transition-colors cursor-pointer"
                       >
-                        <Download className="size-3.5" />
-                        <span>Download</span>
+                        <Download className="size-3" />
+                        <span>AGENTS.md</span>
                       </button>
                     </div>
                   </div>

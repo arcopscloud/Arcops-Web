@@ -10,6 +10,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/dashboard": "overview",
   "/database-config": "database-config",
   "/tables": "tables",
+  "/kv": "kv",
   "/schema-visualizer": "schema",
   "/frontedge-console": "frontedge",
   "/buckstream-console": "storage",

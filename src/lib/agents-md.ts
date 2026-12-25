@@ -1,5 +1,53 @@
 import { GATEWAY_URL } from "@/config";
 
+export const MCP_URL = "https://mcp.arcopscloud.in/mcp";
+
+// In-memory only: persists across client-side tab/route switches,
+// clears automatically on full page refresh (F5).
+let recentSbxKeyInMemory: string | null = null;
+
+export function saveRecentSbxKey(rawKey: string | null | undefined): void {
+  if (!rawKey) return;
+  const trimmed = rawKey.trim();
+  if (!trimmed.startsWith("sbx_")) return;
+  recentSbxKeyInMemory = trimmed;
+}
+
+export function getRecentSbxKey(): string | null {
+  return recentSbxKeyInMemory;
+}
+
+export function buildMcpConfig(options?: {
+  apiKey?: string | null;
+  role?: "sbx" | "anon" | "admin";
+  mcpUrl?: string;
+}): string {
+  const url = (options?.mcpUrl || MCP_URL).replace(/\/$/, "");
+  const role = options?.role ?? "sbx";
+  const key =
+    options?.apiKey?.trim() ||
+    (role === "sbx"
+      ? "sbx_your_workspace_key"
+      : role === "admin"
+        ? "admin_your_workspace_key"
+        : "anon_your_workspace_key");
+
+  return JSON.stringify(
+    {
+      mcpServers: {
+        arcops: {
+          url,
+          headers: {
+            "X-API-Key": key,
+          },
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
 export function buildAgentsMd(options?: {
   apiKey?: string | null;
   role?: "sbx" | "anon" | "admin";
@@ -90,7 +138,13 @@ curl -X POST ${gateway}/api/projects \\
 
   return `# ArcOps Cloud: Agent & Developer Specification (AGENTS.md)
 
-Use this specification when building and deploying applications on ArcOps Cloud with your **${role}** key.
+**Recommended:** Connect directly via the hosted **ArcOps MCP Server** (\`${MCP_URL}\`) for typed tools (Postgres, KV, BuckStream, Frontedge, and live docs) with zero route hallucinations:
+
+\`\`\`json
+${buildMcpConfig({ apiKey: key, role })}
+\`\`\`
+
+Use the REST/SDK reference below only as a fallback when MCP is unavailable.
 
 ---
 

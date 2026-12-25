@@ -3,14 +3,15 @@
 > Unified backend for humans and AI agents: databases (DBMux), object storage (BuckStream), identity & API keys (ArcAuth), deployments (Frontedge), and OTP/email (Paperplane).
 
 Base API URL: https://api.arcopscloud.in
+Hosted MCP Server: https://mcp.arcopscloud.in/mcp
 Open-Source Self-Host: https://oss.arcopscloud.in
 
 ## Getting Started
 - [Documentation Overview](https://arcopscloud.in/docs.md): Quickstart, gateway URL, authentication headers, and API key types.
 
 ## SDKs
-- [TypeScript SDK](https://arcopscloud.in/ts-docs.md): Install `arcops@1.0.1` from npm and call Auth, DB, KV, State, Queue, PubSub, Storage, Deploy, and Telemetry.
-- [Python SDK](https://arcopscloud.in/python-docs.md): Install `arcops==1.0.1` from PyPI and use the synchronous Python client.
+- [TypeScript SDK](https://arcopscloud.in/ts-docs.md): Install `arcops@1.0.2` from npm and call Auth, DB, KV, State, Queue, PubSub, Storage, Deploy, and Telemetry.
+- [Python SDK](https://arcopscloud.in/python-docs.md): Install `arcops==1.0.2` from PyPI and use the synchronous Python client.
 - [Go SDK](https://arcopscloud.in/go-docs.md): Use `github.com/arcops/sdk-go` with context-aware HTTP/ConnectRPC calls.
 - [Java SDK](https://arcopscloud.in/java-docs.md): Use `io.arcops:arcops-sdk` (Java 17+) with built-in HttpClient.
 
