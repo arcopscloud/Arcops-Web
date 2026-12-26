@@ -1,4 +1,4 @@
-# ArcOps Cloud Documentation
+# Arcops Cloud Documentation
 
 > Unified backend for humans and AI agents: databases (DBMux), object storage (BuckStream), identity & API keys (ArcAuth), deployments (Frontedge), and OTP/email (Paperplane).
 

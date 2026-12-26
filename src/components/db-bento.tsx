@@ -323,7 +323,7 @@ export function DbBento({ className }: { className?: string }) {
             .map(([tbl, cols]) => `-- Live Backend Table DDL: ${tbl}\nCREATE TABLE IF NOT EXISTS "${tbl}" (\n${cols.join(",\n")}\n);`)
             .join("\n\n");
 
-          const fullPgSql = `-- ArcOps PostgreSQL Backend Schema (Fetched Live via DBMux RPC API)\n-- API Provider: ${backendConfig?.id || "postgres"}\n-- Generated at: ${new Date().toISOString()}\n\n${liveDdl}`;
+          const fullPgSql = `-- Arcops PostgreSQL Backend Schema (Fetched Live via DBMux RPC API)\n-- API Provider: ${backendConfig?.id || "postgres"}\n-- Generated at: ${new Date().toISOString()}\n\n${liveDdl}`;
           downloadFile("arcops_pg_backend_live_schema.sql", fullPgSql, "application/sql");
           return;
         }
@@ -335,7 +335,7 @@ export function DbBento({ className }: { className?: string }) {
     // 2. Format live backend configuration for Redis / JSON / SQL providers
     switch (db.id) {
       case "redis":
-        const redisBackendConf = `# ArcOps Redis Configuration (Fetched Live via DBMux RPC API)
+        const redisBackendConf = `# Arcops Redis Configuration (Fetched Live via DBMux RPC API)
 # Provider ID: ${backendConfig?.id || "test-redis"}
 # Status: ${backendConfig?.status || "active"}
 # Endpoint: ${backendConfig?.endpoint || db.endpoint}
@@ -356,7 +356,7 @@ kv.dsn = "${backendConfig?.endpoint || db.endpoint}"
         break;
 
       case "mysql":
-        const mysqlSql = `-- ArcOps MySQL Schema (Fetched Live via DBMux RPC API)
+        const mysqlSql = `-- Arcops MySQL Schema (Fetched Live via DBMux RPC API)
 -- Provider ID: ${backendConfig?.id || "mysql"}
 -- Endpoint: ${backendConfig?.endpoint || db.endpoint}
 

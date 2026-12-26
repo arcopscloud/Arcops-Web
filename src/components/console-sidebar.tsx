@@ -141,17 +141,17 @@ export function ConsoleSidebar() {
           <Link
             href="/"
             className="flex items-center gap-2.5 overflow-hidden group"
-            title="ArcOps Home"
+            title="Arcops Home"
           >
             <img
               src="/favicon.ico"
-              alt="ArcOps Logo"
+              alt="Arcops Logo"
               className="size-7 object-contain shrink-0"
             />
             {expanded && (
               <div className="flex flex-col min-w-0">
                 <span className="font-semibold text-base tracking-tight text-[#F5F5F5] leading-tight">
-                  ArcOps
+                  Arcops
                 </span>
                 <span className="text-[10px] font-medium text-[#737373]">
                   Cloud Console

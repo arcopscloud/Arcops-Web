@@ -199,7 +199,7 @@ function BillComparisonPanel() {
         onClick={() => setShowArcOps((prev) => !prev)}
         role="button"
         tabIndex={0}
-        aria-label="Click to flip between 5 separate cloud bills ($100/mo) and ArcOps Cloud ($19/mo)"
+        aria-label="Click to flip between 5 separate cloud bills ($100/mo) and Arcops Cloud ($19/mo)"
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -227,7 +227,7 @@ function BillComparisonPanel() {
             <div>
               <div className="flex items-center justify-between text-[11px] text-[#9A9A9A]">
                 <span className="font-medium text-[#D4D4D4]">
-                  {showArcOps ? "ArcOps Cloud · Pro" : "5 Separate Clouds"}
+                  {showArcOps ? "Arcops Cloud · Pro" : "5 Separate Clouds"}
                 </span>
                 <span>{showArcOps ? "1 bill" : "5 bills"}</span>
               </div>

@@ -17,7 +17,7 @@ export default function PaperplanePage() {
             </h1>
 
             <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch]">
-              Fast Email and Mobile OTPs built into every ArcOps workspace with $0 verification fees.
+              Fast Email and Mobile OTPs built into every Arcops workspace with $0 verification fees.
             </p>
 
             <div className="pt-1">

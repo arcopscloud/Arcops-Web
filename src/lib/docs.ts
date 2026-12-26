@@ -38,7 +38,7 @@ export const DOC_ITEMS: DocItem[] = [
     mdHref: "/go-docs.md",
     title: "Go SDK",
     section: "SDKs",
-    description: "Context-aware Go client (github.com/arcops/sdk-go) for ArcOps Cloud.",
+    description: "Context-aware Go client (github.com/arcops/sdk-go) for Arcops Cloud.",
   },
   {
     slug: "java-docs",

@@ -331,7 +331,7 @@ function ScreenDashboard({
             Connect your GitHub
           </h2>
           <p className="text-zinc-400 text-base max-w-md mx-auto leading-relaxed">
-            Install the ArcOps GitHub App to authorize repositories and enable automated edge deployments.
+            Install the Arcops GitHub App to authorize repositories and enable automated edge deployments.
           </p>
         </div>
         <div className="flex gap-2 flex-wrap justify-center">

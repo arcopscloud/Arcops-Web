@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ArcOps Cloud | 1-Click Cloud for AI agents and humans",
+  title: "Arcops Cloud | 1-Click Cloud for AI agents and humans",
   description: "Always-living sandboxes and direct production deploys—separated purely by API key.",
 };
 

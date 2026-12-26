@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About | ArcOps Cloud",
+  title: "About | Arcops Cloud",
 };
 
 const PRODUCTS = [
@@ -58,13 +58,13 @@ export default function AboutPage() {
         {/* Header */}
         <section className="space-y-6 pb-14">
           <div className="text-xs font-medium text-[#737373]">
-            About ArcOps Cloud
+            About Arcops Cloud
           </div>
           <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.035em] text-[#F5F5F5] leading-[1.06] max-w-3xl">
             1-Click Cloud for AI agents and humans
           </h1>
           <p className="text-base sm:text-lg text-[#A3A3A3] leading-relaxed max-w-2xl">
-            ArcOps Cloud unifies multi-engine databases, private media storage, auth and checkout APIs, and direct production deploys behind one Go stack, available as a managed cloud or single-container self-host.
+            Arcops Cloud unifies multi-engine databases, private media storage, auth and checkout APIs, and direct production deploys behind one Go stack, available as a managed cloud or single-container self-host.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
@@ -87,7 +87,7 @@ export default function AboutPage() {
         <section className="space-y-8">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight text-[#F5F5F5]">
-              What makes up ArcOps Cloud
+              What makes up Arcops Cloud
             </h2>
             <p className="text-sm text-[#A3A3A3]">
               Five focused services under one predictable cloud subscription, or free open-source self-hosting.
@@ -137,12 +137,12 @@ export default function AboutPage() {
                 <div>
                   <h3 className="text-base font-semibold text-[#F5F5F5]">Prasoon Sharma</h3>
                   <p className="text-xs text-[#A3A3A3]">
-                    Founder &amp; Lead Systems Architect &middot; ArcOps Cloud
+                    Founder &amp; Lead Systems Architect &middot; Arcops Cloud
                   </p>
                 </div>
               </div>
               <p className="text-sm text-[#A3A3A3] max-w-xl leading-relaxed pt-1">
-                Architecting ArcOps Cloud&apos;s Go gateway, DBMux database layer, BuckStream private storage broker, Frontedge edge deployer, ArcAuth identity service, and Paperplane OTP engine.
+                Architecting Arcops Cloud&apos;s Go gateway, DBMux database layer, BuckStream private storage broker, Frontedge edge deployer, ArcAuth identity service, and Paperplane OTP engine.
               </p>
             </div>
 

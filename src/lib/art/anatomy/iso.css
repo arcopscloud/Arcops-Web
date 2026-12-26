@@ -1,4 +1,4 @@
-/* Adapted from wheresryan22/anatomy (MIT License) for ArcOps Cloud flat matte dark obsidian + purple */
+/* Adapted from wheresryan22/anatomy (MIT License) for Arcops Cloud flat matte dark obsidian + purple */
 .iso {
   --anatomy-page: #000000;
   --anatomy-card: #000000;
@@ -213,7 +213,7 @@
   fill: var(--anatomy-faint);
 }
 
-/* Custom ArcOps accent surfaces inside anatomy drawings */
+/* Custom Arcops accent surfaces inside anatomy drawings */
 .iso-purple-core .iso-top {
   fill: #2c1e57;
 }

@@ -52,7 +52,7 @@ function formatPgDataType(rawType: string): string {
   return t;
 }
 
-// ArcOps themed Table Node Component
+// Arcops themed Table Node Component
 function SupabaseTableNode({ data }: NodeProps<SupabaseNode>) {
   return (
     <div className="w-96 rounded-lg bg-black border border-zinc-700 shadow-[0_12px_40px_rgba(0,0,0,0.9)] overflow-hidden font-sans select-none hover:border-zinc-600 hover: transition-all ">

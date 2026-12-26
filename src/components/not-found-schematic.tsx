@@ -41,7 +41,7 @@ export function NotFoundSchematicSVG() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Gateway routing diagram showing an unbound 404 path alongside five clickable ArcOps service routes"
+        aria-label="Gateway routing diagram showing an unbound 404 path alongside five clickable Arcops service routes"
         className="w-full h-auto block"
       >
         {/* Left: Client Request Tile */}
@@ -77,7 +77,7 @@ export function NotFoundSchematicSVG() {
           </text>
         </g>
 
-        {/* Incoming Trace -> ArcOps Gateway */}
+        {/* Incoming Trace -> Arcops Gateway */}
         <motion.path
           d="M 158 174 L 222 174"
           stroke="#7950EE"
@@ -90,7 +90,7 @@ export function NotFoundSchematicSVG() {
         <circle cx="158" cy="174" r="2.5" fill="#7950EE" />
         <circle cx="222" cy="174" r="2.5" fill="#7950EE" />
 
-        {/* Center: Clean Flat 2D ArcOps Gateway Tile */}
+        {/* Center: Clean Flat 2D Arcops Gateway Tile */}
         <g>
           <rect
             x="222"

@@ -1,6 +1,6 @@
-# 📱 ArcOps Complete API & SDK Specification (`AGENTS.md`)
+# 📱 Arcops Complete API & SDK Specification (`AGENTS.md`)
 
-This guide is designed for **application developers and AI coding agents** building applications on top of ArcOps. It provides an **exhaustive, 100% verified reference for all official client libraries (TypeScript, Python, Go, Java)** and raw HTTP/REST/ConnectRPC protocol payloads.
+This guide is designed for **application developers and AI coding agents** building applications on top of Arcops. It provides an **exhaustive, 100% verified reference for all official client libraries (TypeScript, Python, Go, Java)** and raw HTTP/REST/ConnectRPC protocol payloads.
 
 ---
 

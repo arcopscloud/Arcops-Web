@@ -1,6 +1,6 @@
 # TypeScript SDK
 
-Official JavaScript/TypeScript client for ArcOps Cloud (Node 18+ and browsers).
+Official JavaScript/TypeScript client for Arcops Cloud (Node 18+ and browsers).
 
 - Package: `arcops` (latest: `1.0.1`)
 - Registry: [npmjs.com/package/arcops](https://www.npmjs.com/package/arcops)

@@ -155,7 +155,7 @@ export function ApiKeyBento({ className }: ApiKeyBentoProps) {
     } catch (err: any) {
       // Show the real error — do NOT generate a fake offline key.
       setCreateError(
-        err?.message || "Failed to create API key. Make sure you are connected to the ArcOps Gateway."
+        err?.message || "Failed to create API key. Make sure you are connected to the Arcops Gateway."
       );
     } finally {
       setIsSubmitting(false);

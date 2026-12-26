@@ -1,6 +1,6 @@
-# ArcOps Cloud Documentation
+# Arcops Cloud Documentation
 
-ArcOps Cloud exposes five backend services behind a single Go gateway at `https://api.arcopscloud.in`:
+Arcops Cloud exposes five backend services behind a single Go gateway at `https://api.arcopscloud.in`:
 
 - **DBMux** — PostgreSQL, MySQL, SQLite, MongoDB, Vector, KV, State, Queue, PubSub, Secrets, and Cron over ConnectRPC.
 - **BuckStream** — S3-compatible and proxy-backed object storage.
@@ -48,7 +48,7 @@ console.log(rows);
 
 ## Self-Hosting
 
-Want to run ArcOps on your own VM? Visit the open-source site at [oss.arcopscloud.in](https://oss.arcopscloud.in) or run:
+Want to run Arcops on your own VM? Visit the open-source site at [oss.arcopscloud.in](https://oss.arcopscloud.in) or run:
 
 ```bash
 curl -O https://raw.githubusercontent.com/arcopscloud/arcops/main/deploy/docker-compose.yml && docker compose up -d

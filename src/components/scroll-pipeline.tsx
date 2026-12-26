@@ -461,7 +461,7 @@ function BeatAutoSwapScene({
   inView?: boolean;
 }) {
   return (
-    <g aria-label="On deploy, ArcOps server automatically swaps the Sandbox key for Production keys while the agent keeps only its Sandbox key">
+    <g aria-label="On deploy, Arcops server automatically swaps the Sandbox key for Production keys while the agent keeps only its Sandbox key">
       <BeatRibbon ribbon={B3_RIBBON_IN} reducedMotion={reducedMotion} delay={0.05} inView={inView} />
       <BeatRibbon ribbon={B3_RIBBON_OUT} reducedMotion={reducedMotion} delay={0.22} accent inView={inView} />
       <circle cx={264} cy={210} r={3} fill="#737373" />
@@ -621,7 +621,7 @@ function StickyBeatDiagram({
           className="block w-full h-auto overflow-visible"
           viewBox={`0 0 ${STAGE_W} ${STAGE_H}`}
           role="img"
-          aria-label={STORY_BEATS[activeBeat]?.headline ?? "3-step ArcOps workflow"}
+          aria-label={STORY_BEATS[activeBeat]?.headline ?? "3-step Arcops workflow"}
         >
           <AnimatePresence mode="wait">
             <motion.g

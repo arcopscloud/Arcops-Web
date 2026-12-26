@@ -1,6 +1,6 @@
 # Go SDK
 
-Official Go client for ArcOps Cloud with `context.Context` support across all calls.
+Official Go client for Arcops Cloud with `context.Context` support across all calls.
 
 - Module: `github.com/arcops/sdk-go`
 - Source: [github.com/arcopscloud/arcops/tree/main/sdk/go](https://github.com/arcopscloud/arcops/tree/main/sdk/go)

@@ -84,7 +84,7 @@ export function buildAgentsMd(options?: {
 
 ## 3. Production Deploys (Frontedge)
 
-Deploy a built static frontend bundle or point directly to a connected GitHub repository. On deploy, the server automatically swaps sandbox credentials for your public client key over HTTPS.
+Deploy a **built static frontend-only** bundle (\`dist/\`, \`out/\`, \`build/\` — never include backend/server code, \`node_modules\`, or \`admin_\` secrets) or point directly to a connected GitHub repository for full-stack/SSR apps. On deploy, the server automatically swaps sandbox credentials for your public client key over HTTPS.
 
 \`\`\`bash
 curl -X POST ${gateway}/api/frontedge/deploy-zip \\
@@ -136,9 +136,9 @@ curl -X POST ${gateway}/api/projects \\
   const sectionNumStorage = role === "anon" ? 4 : 5;
   const sectionNumAuth = role === "anon" ? 5 : 6;
 
-  return `# ArcOps Cloud: Agent & Developer Specification (AGENTS.md)
+  return `# Arcops Cloud: Agent & Developer Specification (AGENTS.md)
 
-**Recommended:** Connect directly via the hosted **ArcOps MCP Server** (\`${MCP_URL}\`) for typed tools (Postgres, KV, BuckStream, Frontedge, and live docs) with zero route hallucinations:
+**Recommended:** Connect directly via the hosted **Arcops MCP Server** (\`${MCP_URL}\`) for typed tools (Postgres, KV, BuckStream, Frontedge, and live docs) with zero route hallucinations:
 
 \`\`\`json
 ${buildMcpConfig({ apiKey: key, role })}

@@ -32,7 +32,7 @@ export default function NotFound() {
                 Page not found
               </h1>
               <p className="text-sm sm:text-base text-[#A3A3A3] leading-relaxed max-w-md">
-                This route is not registered on the ArcOps Cloud gateway. Head
+                This route is not registered on the Arcops Cloud gateway. Head
                 back home or jump straight to a service below.
               </p>
             </div>

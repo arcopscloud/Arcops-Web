@@ -125,7 +125,7 @@ export function HeroGatewayCircuitSVG() {
           className="block w-full h-auto overflow-visible"
           viewBox="0 0 960 270"
           role="img"
-          aria-label="ArcOps 1-Click Cloud architecture connecting AI Agent on Sandbox key and Your App on Prod keys through one ArcOps hub to Database, Media & Files, Auth & Checkout, and Direct Deploy"
+          aria-label="Arcops 1-Click Cloud architecture connecting AI Agent on Sandbox key and Your App on Prod keys through one Arcops hub to Database, Media & Files, Auth & Checkout, and Direct Deploy"
         >
           {/* Left -> Center Smooth 2D Bézier Curves (Both Visible Together) */}
           <motion.path
@@ -285,7 +285,7 @@ export function HeroGatewayCircuitSVG() {
             </text>
           </g>
 
-          {/* CENTER: 1 Clean Geometric ArcOps Hub Tile (96x96, rx=20) */}
+          {/* CENTER: 1 Clean Geometric Arcops Hub Tile (96x96, rx=20) */}
           <g>
             <rect
               x={432}
@@ -319,7 +319,7 @@ export function HeroGatewayCircuitSVG() {
               fill="#F5F5F5"
               style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
             >
-              ArcOps
+              Arcops
             </text>
             <text
               x={480}
@@ -330,7 +330,7 @@ export function HeroGatewayCircuitSVG() {
               fill="#737373"
               style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
             >
-              API key boundary
+              Isolated workspaces
             </text>
           </g>
 
@@ -390,7 +390,7 @@ export function HeroGatewayCircuitSVG() {
 
       {/* Single Ultra-Quiet 1-Line Caption */}
       <p className="text-center text-xs text-[#737373]">
-        Always-living agent sandbox and direct production deploys, separated purely by API key
+        Always-living agent sandbox and clean production deploys, routed to isolated workspaces
       </p>
 
       {/* Clean Monochrome 9-Item Ecosystem Strip */}

@@ -1,6 +1,6 @@
 /**
  * Isomorphic BuckStream Client — Direct Gateway & BuckStream API implementation.
- * Bypasses legacy npm packages to match official ArcOps SDK routing.
+ * Bypasses legacy npm packages to match official Arcops SDK routing.
  */
 import { GATEWAY_URL } from "../config";
 

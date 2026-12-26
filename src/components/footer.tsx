@@ -16,18 +16,18 @@ export function Footer() {
           <Link href="/" className="inline-flex items-center gap-2 group">
             <img
               src="/favicon.ico"
-              alt="ArcOps Cloud"
+              alt="Arcops Cloud"
               className="size-5 object-contain shrink-0"
             />
             <span className="text-sm font-medium tracking-tight text-[#F5F5F5] group-hover:text-white transition-colors">
-              ArcOps Cloud
+              Arcops Cloud
             </span>
           </Link>
           <span aria-hidden="true" className="text-[#404040]">
             ·
           </span>
           <span className="text-[#737373]">
-            &copy; {new Date().getFullYear()} ArcOps Cloud
+            &copy; {new Date().getFullYear()} Arcops Cloud
           </span>
         </div>
 

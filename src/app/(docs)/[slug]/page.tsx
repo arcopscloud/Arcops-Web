@@ -20,7 +20,7 @@ export async function generateMetadata({
   const current = DOC_ITEMS.find((item) => item.slug === slug);
   if (!current) return {};
   return {
-    title: `${current.title} | ArcOps Docs`,
+    title: `${current.title} | Arcops Docs`,
     description: current.description,
   };
 }

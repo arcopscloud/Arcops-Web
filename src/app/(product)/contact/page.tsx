@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Building2, Mail, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contact Us | ArcOps Cloud",
+  title: "Contact Us | Arcops Cloud",
 };
 
 export default function ContactPage() {
@@ -11,11 +11,11 @@ export default function ContactPage() {
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 space-y-6">
         <header className="space-y-2 border-b border-[#262626] pb-6">
           <div className="text-xs font-medium text-[#737373]">
-            ArcOps Cloud support
+            Arcops Cloud support
           </div>
           <h1 className="text-3xl font-semibold tracking-tight text-[#F5F5F5]">Contact Us</h1>
           <p className="text-sm text-[#A3A3A3]">
-            Support, billing, and account inquiries for ArcOps Cloud (billed by Paperplane).
+            Support, billing, and account inquiries for Arcops Cloud (billed by Paperplane).
           </p>
         </header>
 
@@ -50,7 +50,7 @@ export default function ContactPage() {
               Paperplane &middot; Operated by Prasoon Sharma
             </p>
             <p className="text-xs text-[#A3A3A3]">
-              Official merchant and billing entity for ArcOps Cloud subscriptions and Paperplane OTP plans.
+              Official merchant and billing entity for Arcops Cloud subscriptions and Paperplane OTP plans.
             </p>
           </div>
         </section>

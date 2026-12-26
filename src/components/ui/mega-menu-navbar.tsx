@@ -64,7 +64,9 @@ type MobileSection = "products" | "resources";
 
 interface AuthUser {
   name?: string;
+  full_name?: string;
   email?: string;
+  avatar_url?: string;
   plan_tier?: number;
 }
 
@@ -185,7 +187,26 @@ function getPlanTierLabel(planTier?: number): string {
 function readStoredUser(): AuthUser | null {
   try {
     const saved = localStorage.getItem("arcauth_user") || localStorage.getItem("authx_user");
-    return saved ? (JSON.parse(saved) as AuthUser) : null;
+    if (saved) return JSON.parse(saved) as AuthUser;
+    const rawToken = localStorage.getItem("arcauth_token") || localStorage.getItem("authx_token");
+    if (!rawToken) return null;
+    const parts = rawToken.replace(/^Bearer\s+/i, "").trim().split(".");
+    if (parts.length === 3) {
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (payload.exp && Date.now() >= payload.exp * 1000) return null;
+      return {
+        email: payload.email || payload.sub || undefined,
+        name: payload.name || payload.full_name || undefined,
+        full_name: payload.full_name || payload.name || undefined,
+        avatar_url:
+          typeof payload.avatar_url === "string" && payload.avatar_url.trim()
+            ? payload.avatar_url.trim()
+            : typeof payload.picture === "string" && payload.picture.trim()
+              ? payload.picture.trim()
+              : undefined,
+      };
+    }
+    return null;
   } catch {
     return null;
   }
@@ -226,7 +247,7 @@ function NavAction({
 }
 
 function Brand({
-  brandName = "ArcOps",
+  brandName = "Arcops",
   brandHref = "/",
   logo,
   onNavigate,
@@ -245,7 +266,7 @@ function Brand({
       {logo ?? (
         <img
           src="/favicon.ico"
-          alt="ArcOps Logo"
+          alt="Arcops Logo"
           className="size-7 object-contain shrink-0 group-hover:scale-105 transition-transform"
         />
       )}
@@ -456,7 +477,7 @@ function MobileMenuItem({ item, onNavigate }: { item: MegaMenuItem; onNavigate: 
 }
 
 export function MegaMenuNavbar({
-  brandName = "ArcOps",
+  brandName = "Arcops",
   brandHref = "/",
   logo,
   features,
@@ -475,6 +496,7 @@ export function MegaMenuNavbar({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [mobileSection, setMobileSection] = React.useState<MobileSection | null>(null);
   const [currentUser, setCurrentUser] = React.useState<AuthUser | null>(null);
+  const [avatarFailed, setAvatarFailed] = React.useState(false);
   const navRef = React.useRef<HTMLElement>(null);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
 
@@ -534,7 +556,6 @@ export function MegaMenuNavbar({
     setMobileSection(null);
     window.dispatchEvent(new Event("arcauth_login_success"));
     window.dispatchEvent(new Event("authx_login_success"));
-    window.location.href = "/login";
   };
 
   React.useEffect(() => {
@@ -588,10 +609,19 @@ export function MegaMenuNavbar({
 
   const planTierLabel = getPlanTierLabel(currentUser?.plan_tier);
   const displayName =
-    currentUser?.name || currentUser?.email?.split("@")[0] || "Developer";
-  const avatarSrc = `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(
+    currentUser?.name || currentUser?.full_name || currentUser?.email?.split("@")[0] || "Developer";
+  const realAvatarUrl =
+    typeof currentUser?.avatar_url === "string" && currentUser.avatar_url.trim()
+      ? currentUser.avatar_url.trim()
+      : "";
+  const fallbackAvatarSrc = `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(
     currentUser?.email || "user",
   )}`;
+  const avatarSrc = realAvatarUrl && !avatarFailed ? realAvatarUrl : fallbackAvatarSrc;
+
+  React.useEffect(() => {
+    setAvatarFailed(false);
+  }, [realAvatarUrl]);
 
   return (
     <header
@@ -761,6 +791,8 @@ export function MegaMenuNavbar({
                       <img
                         src={avatarSrc}
                         alt="User Avatar"
+                        referrerPolicy="no-referrer"
+                        onError={() => setAvatarFailed(true)}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -773,6 +805,8 @@ export function MegaMenuNavbar({
                           <img
                             src={avatarSrc}
                             alt="Avatar"
+                            referrerPolicy="no-referrer"
+                            onError={() => setAvatarFailed(true)}
                             className="w-full h-full rounded-full object-cover"
                           />
                         </div>
@@ -929,6 +963,8 @@ export function MegaMenuNavbar({
                   <img
                     src={avatarSrc}
                     alt="Avatar"
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
                     className="w-full h-full object-cover"
                   />
                 </div>

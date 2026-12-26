@@ -36,8 +36,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
         } catch { }
       }
       window.history.replaceState({}, document.title, window.location.pathname);
+      window.dispatchEvent(new Event("arcauth_login_success"));
+      window.dispatchEvent(new Event("authx_login_success"));
+      queryClient.invalidateQueries({ queryKey: ["me"] });
     }
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     const handleOpen = () => setIsSqlDrawerOpen(true);

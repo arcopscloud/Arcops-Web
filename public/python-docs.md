@@ -1,6 +1,6 @@
 # Python SDK
 
-Official Python client for ArcOps Cloud (Python 3.8+).
+Official Python client for Arcops Cloud (Python 3.8+).
 
 - Package: `arcops` (latest: `1.0.1`)
 - Registry: [pypi.org/project/arcops](https://pypi.org/project/arcops/)

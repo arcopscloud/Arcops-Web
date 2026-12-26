@@ -227,7 +227,20 @@ export class ArcAuthClient {
     localStorage.removeItem("authx_user");
     window.dispatchEvent(new Event("arcauth_login_success"));
     window.dispatchEvent(new Event("authx_login_success"));
-    if (redirect && window.location.pathname !== "/login") {
+    const consolePrefixes = [
+      "/dashboard",
+      "/tables",
+      "/kv",
+      "/buckstream-console",
+      "/frontedge-console",
+      "/database-config",
+      "/schema-visualizer",
+      "/settings",
+    ];
+    const isConsoleRoute = consolePrefixes.some((p) =>
+      window.location.pathname.startsWith(p),
+    );
+    if (redirect && isConsoleRoute) {
       window.location.href = "/login?expired=true";
     }
   }

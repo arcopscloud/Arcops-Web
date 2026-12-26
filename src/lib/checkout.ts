@@ -112,7 +112,7 @@ export async function executeRazorpayCheckout({
     key: order.key_id,
     amount: order.amount_paise,
     currency: order.currency || "INR",
-    name: "ArcOps Cloud",
+    name: "Arcops Cloud",
     description: planName,
     order_id: order.order_id,
     prefill: {

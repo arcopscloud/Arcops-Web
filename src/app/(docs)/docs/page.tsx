@@ -7,7 +7,7 @@ import { DocsShell } from "@/components/docs/docs-shell";
 const current = DOC_ITEMS.find((item) => item.slug === "docs")!;
 
 export const metadata: Metadata = {
-  title: `${current.title} | ArcOps Docs`,
+  title: `${current.title} | Arcops Docs`,
   description: current.description,
 };
 

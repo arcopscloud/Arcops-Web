@@ -22,6 +22,12 @@ import {
   MCP_URL,
   saveRecentSbxKey,
 } from "@/lib/agents-md";
+import {
+  AgentSandboxWing,
+  DeployBridgeVisual,
+  DesktopBridgeRow,
+  HumanProductionWing,
+} from "@/components/get-started-wings";
 import { cn } from "@/lib/utils";
 
 type KeyRole = "sbx" | "anon" | "admin";
@@ -208,9 +214,24 @@ export default function GetStartedPage() {
     { id: 3, label: "Connect MCP" },
   ];
 
+  const activeSideRole: KeyRole | null =
+    step === 1 ? null : step === 2 ? role : effectiveRole;
+  const agentFocused: boolean | null =
+    activeSideRole === null ? null : activeSideRole === "sbx";
+  const humanFocused: boolean | null =
+    activeSideRole === null ? null : activeSideRole !== "sbx";
+
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[#000000] text-[#F5F5F5] flex items-center justify-center px-6 py-16">
-      <div className="w-full max-w-lg space-y-6">
+    <div className="min-h-[calc(100vh-140px)] bg-[#000000] text-[#F5F5F5] flex items-center justify-center px-6 py-10 lg:py-12">
+      <div className="w-full max-w-[1400px] mx-auto space-y-4 xl:space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,32rem)_1fr] items-center gap-6 xl:gap-14 2xl:gap-20">
+          {/* Visual 1 (Left, Desktop): AI Agents · Sandbox — centered in col 1 to meet bridge elbow */}
+          <div className="hidden lg:flex justify-center">
+            <AgentSandboxWing focused={agentFocused} />
+          </div>
+
+          {/* Center Onboarding Column */}
+          <div className="w-full max-w-lg mx-auto space-y-6">
         {/* Compact Animated 3-Step Indicator */}
         <div className="flex items-center justify-between gap-2">
           {stepsMeta.map((s, idx) => {
@@ -243,7 +264,7 @@ export default function GetStartedPage() {
                     className={cn(
                       "size-5 rounded-full border flex items-center justify-center text-[10px] font-mono transition-colors",
                       done
-                        ? "border-[#2E2E2E] bg-[#141414] text-emerald-400"
+                        ? "border-[#2E2E2E] bg-[#141414] text-[#D4D4D4]"
                         : active
                           ? "border-[#7950EE] bg-[#0A0A0A] text-[#F5F5F5]"
                           : "border-[#222222] bg-[#000000] text-[#525252]",
@@ -277,7 +298,7 @@ export default function GetStartedPage() {
         </div>
 
         {/* Compact Animated Step Card */}
-        <div className="rounded-2xl border border-[#262626] bg-[#000000] p-6 sm:p-7 overflow-hidden">
+        <div className="rounded-2xl border border-[#1C1C1C] bg-[#050505] px-6 py-8 sm:px-8 sm:py-10 overflow-hidden">
           {!authChecked ? (
             <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#737373]">
               <Loader2 className="size-4 animate-spin" />
@@ -292,15 +313,15 @@ export default function GetStartedPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
                   transition={{ duration: reduceMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
-                  className="space-y-6"
+                  className="space-y-7"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
                       Sign in to set up your cloud
                     </h1>
                     <p className="text-sm text-[#A3A3A3] leading-relaxed">
-                      Sign in first, then create a Sandbox key and grab{" "}
-                      <code className="font-mono text-[#D4D4D4]">AGENTS.md</code>{" "}
+                      Sign in first, then create a Sandbox key and connect{" "}
+                      <code className="font-mono text-[#D4D4D4]">MCP</code>{" "}
                       in under 30 seconds.
                     </p>
                   </div>
@@ -317,7 +338,7 @@ export default function GetStartedPage() {
                       href="/pricing"
                       className="inline-flex items-center h-10 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] hover:border-[#404040] text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
                     >
-                      Hobby is $0
+                      Free tier
                     </Link>
                   </div>
                 </motion.div>
@@ -330,9 +351,9 @@ export default function GetStartedPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
                   transition={{ duration: reduceMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
-                  className="space-y-5"
+                  className="space-y-6"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <h1 className="text-xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
                       Create your Sandbox key
                     </h1>
@@ -374,7 +395,7 @@ export default function GetStartedPage() {
                       <div className="rounded-xl border border-[#262626] bg-[#0A0A0A] p-3.5 space-y-2.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="inline-flex items-center gap-1.5 font-medium text-[#F5F5F5]">
-                            <Check className="size-3.5 text-emerald-400" />
+                            <Check className="size-3.5 text-[#D4D4D4]" />
                             <span>Key created ({createdKey.role})</span>
                           </span>
                           <span className="text-[11px] text-[#737373]">
@@ -418,23 +439,32 @@ export default function GetStartedPage() {
                           onClick={() => setStep(3)}
                           className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-xs font-medium transition-colors cursor-pointer"
                         >
-                          <span>Next: AGENTS.md</span>
+                          <span>Next: Connect MCP</span>
                           <ArrowRight className="size-3.5" />
                         </button>
                       </div>
                     </div>
                   ) : (
                     <form onSubmit={handleCreateKey} className="space-y-3">
-                      <div className="relative">
-                        <KeyRound className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={keyName}
-                          onChange={(e) => setKeyName(e.target.value)}
-                          placeholder="Key name"
-                          required
-                          className="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#262626] bg-[#0A0A0A] text-sm text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#525252] transition-colors"
-                        />
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="get-started-key-name"
+                          className="block text-[11px] font-medium text-[#737373]"
+                        >
+                          Key name
+                        </label>
+                        <div className="relative">
+                          <KeyRound className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            id="get-started-key-name"
+                            type="text"
+                            value={keyName}
+                            onChange={(e) => setKeyName(e.target.value)}
+                            placeholder="e.g. Cursor Sandbox Key"
+                            required
+                            className="w-full h-10 pl-10 pr-3.5 rounded-lg border border-[#262626] bg-[#0A0A0A] text-sm text-[#F5F5F5] placeholder-[#737373] focus:outline-none focus:border-[#525252] transition-colors"
+                          />
+                        </div>
                       </div>
 
                       {error && (
@@ -486,7 +516,7 @@ export default function GetStartedPage() {
                 >
                   <div className="space-y-1">
                     <h1 className="text-xl font-semibold tracking-[-0.03em] text-[#F5F5F5]">
-                      Connect ArcOps MCP
+                      Connect Arcops MCP
                     </h1>
                     <p className="text-xs text-[#737373]">
                       Paste into Cursor, Antigravity, Claude Code, or Codex MCP settings.
@@ -566,7 +596,7 @@ export default function GetStartedPage() {
           )}
         </div>
         <div className="mt-5 flex items-center justify-center gap-5">
-          {step !== 3 && (
+          {step === 2 && (
             <Link
               href="/dashboard"
               className="text-xs text-[#A3A3A3] hover:text-[#F5F5F5] underline underline-offset-4 transition-colors"
@@ -581,6 +611,25 @@ export default function GetStartedPage() {
             Go to docs
           </Link>
         </div>
+
+        {/* Mobile / Tablet 3-Visual Connected Stack Below Modal */}
+        <div className="flex flex-col items-center gap-2 pt-6 lg:hidden">
+          <AgentSandboxWing focused={agentFocused} className="[&_svg]:w-[240px]" />
+          <div className="h-7 border-l border-dashed border-[#2E2E2E]" aria-hidden="true" />
+          <DeployBridgeVisual />
+          <div className="h-7 border-l border-[#383838]" aria-hidden="true" />
+          <HumanProductionWing focused={humanFocused} className="[&_svg]:w-[240px]" />
+        </div>
+        </div>
+
+          {/* Visual 3 (Right, Desktop): Humans & Apps · Production — centered in col 3 to meet bridge elbow */}
+          <div className="hidden lg:flex justify-center">
+            <HumanProductionWing focused={humanFocused} />
+          </div>
+        </div>
+
+        {/* Visual 2 (Desktop Bridge Row): Dashed Left Elbow -> Isometric Deploy Bridge -> Solid Right Elbow */}
+        <DesktopBridgeRow />
       </div>
     </div>
   );

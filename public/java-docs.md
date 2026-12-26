@@ -1,6 +1,6 @@
 # Java SDK
 
-Official Java 17+ client for ArcOps Cloud using the standard `java.net.http.HttpClient`.
+Official Java 17+ client for Arcops Cloud using the standard `java.net.http.HttpClient`.
 
 - Coordinates: `io.arcops:arcops-sdk:1.0.0`
 - Source: [github.com/arcopscloud/arcops/tree/main/sdk/java](https://github.com/arcopscloud/arcops/tree/main/sdk/java)

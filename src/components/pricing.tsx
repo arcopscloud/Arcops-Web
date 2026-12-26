@@ -182,7 +182,7 @@ const defaultProps: PricingProps = {
       ],
       button: {
         text: "Contact Sales",
-        url: "mailto:support@arcopscloud.in?subject=ArcOps%20Enterprise%20Inquiry",
+        url: "mailto:support@arcopscloud.in?subject=Arcops%20Enterprise%20Inquiry",
       },
       cardStyle: "default",
       badge: "B2B Multi-Tenant",
@@ -572,7 +572,7 @@ const Pricing = (props: PricingProps) => {
       }
       const enterpriseUrl =
         plan.button.url ||
-        "mailto:support@arcopscloud.in?subject=ArcOps%20Enterprise%20%26%20Custom%20Cloud%20Inquiry";
+        "mailto:support@arcopscloud.in?subject=Arcops%20Enterprise%20%26%20Custom%20Cloud%20Inquiry";
       return (
         <a href={enterpriseUrl} className="w-full sm:w-auto block no-underline">
           <Button className="w-full sm:w-auto px-7 bg-white hover:bg-zinc-200 text-black font-semibold text-sm h-11 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5">
