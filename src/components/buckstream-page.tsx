@@ -38,7 +38,7 @@ export function BuckStreamPage() {
   return (
     <div className="min-h-screen bg-[#000000] text-[#F5F5F5] font-sans antialiased overflow-x-clip">
       {/* SECTION 1: HERO + MINIMALIST MEDIA VAULT ART */}
-      <section className="max-w-6xl mx-auto px-6 lg:px-8 pt-20 sm:pt-24 pb-20 lg:pb-24">
+      <section className="max-w-6xl mx-auto px-6 lg:px-8 pt-20 sm:pt-24 pb-16 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-6">
             <p className="text-xs font-medium text-[#737373]">BuckStream</p>
@@ -75,11 +75,15 @@ export function BuckStreamPage() {
         </div>
       </section>
 
-      {/* SECTION 2: KEY-SEPARATED FOLDERS & SIZE GUARD */}
-      <section className="bg-[#000000]">
+      {/* SECTION 2: KEY-SEPARATED FOLDERS & SIZE GUARD (DIAGRAM-LEFT / COPY-RIGHT ON LG+) */}
+      <section className="border-t border-[#1C1C1C] bg-[#000000]">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-7">
+            <div className="order-2 lg:order-1 lg:col-span-7">
+              <BuckStreamQuotaCutawayDiagram scenario={guardState} />
+            </div>
+
+            <div className="order-1 lg:order-2 lg:col-span-5 space-y-7">
               <div className="space-y-3">
                 <p className="text-xs font-medium text-[#737373]">
                   Folder isolation
@@ -128,16 +132,12 @@ export function BuckStreamPage() {
                 })}
               </div>
             </div>
-
-            <div className="lg:col-span-7">
-              <BuckStreamQuotaCutawayDiagram scenario={guardState} />
-            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: SIMPLE FOLDER PREVIEW + NEXT CTA */}
-      <section className="bg-[#000000]">
+      {/* SECTION 3: VAULT FILE BROWSER + LIVE SDK SNIPPET + NEXT CTA */}
+      <section className="border-t border-[#1C1C1C] bg-[#000000]">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24 space-y-12">
           <div className="max-w-xl space-y-3">
             <p className="text-xs font-medium text-[#737373]">Files</p>
@@ -148,7 +148,7 @@ export function BuckStreamPage() {
 
           <BuckStreamVaultShowcase />
 
-          <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="pt-6 border-t border-[#1C1C1C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <p className="text-sm text-[#A3A3A3]">
               Ready to ship? Deploy straight to production with Frontedge.
             </p>

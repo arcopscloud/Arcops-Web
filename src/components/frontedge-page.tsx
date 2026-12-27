@@ -53,8 +53,8 @@ export function FrontedgePage() {
           </h1>
 
           <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch] mx-auto">
-            Ship with Direct deploy or connected GitHub. The server shifts
-            sandbox access to production automatically.
+            Ship any JavaScript app with Direct deploy or GitHub. The server
+            shifts sandbox access to production automatically.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
@@ -78,7 +78,7 @@ export function FrontedgePage() {
       </section>
 
       {/* SECTION 2: AUTOMATIC KEY SWAP & SECRET SCRUBBING */}
-      <section className="bg-[#000000]">
+      <section className="bg-[#000000] border-t border-[#141414]">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5 space-y-8">
@@ -109,6 +109,7 @@ export function FrontedgePage() {
                       role="tab"
                       aria-selected={isSel}
                       onClick={() => setGateStage(item.id)}
+                      onMouseEnter={() => setGateStage(item.id)}
                       className={`w-full text-left py-4 pl-4 border-l-2 transition-colors cursor-pointer space-y-1 ${
                         isSel
                           ? "border-[#7950EE]"
@@ -141,14 +142,17 @@ export function FrontedgePage() {
             </div>
 
             <div className="lg:col-span-7">
-              <FrontedgeXRayBladeSculpture stage={gateStage} />
+              <FrontedgeXRayBladeSculpture
+                stage={gateStage}
+                onStageChange={setGateStage}
+              />
             </div>
           </div>
         </div>
       </section>
 
       {/* SECTION 3: DIRECT PRODUCTION DEPLOY VIEWER + NEXT CTA */}
-      <section className="bg-[#000000]">
+      <section className="bg-[#000000] border-t border-[#141414]">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24 space-y-12">
           <div className="max-w-3xl space-y-3">
             <div className="text-xs font-medium text-[#737373]">

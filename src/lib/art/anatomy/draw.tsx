@@ -165,8 +165,8 @@ export function ScreenPin({
   const cy = tenth(at[1] - lift);
   const half = size / 2;
   const rx = Math.round(size * 0.24);
-  const stroke = active ? "#B28FF7" : "#2D2D2D";
-  const fill = active ? "#221740" : "#111111";
+  const stroke = active ? "#7950EE" : "#262626";
+  const fill = active ? "#141414" : "#0D0D0D";
   const stemStroke = active ? "#7950EE" : "#3F3F3F";
 
   return (
@@ -197,7 +197,7 @@ export function ScreenPin({
             stroke={stemStroke}
             strokeWidth={1.1}
           />
-          <circle cx={ax} cy={ay} r={2.3} fill={active ? "#B28FF7" : "#737373"} />
+          <circle cx={ax} cy={ay} r={2.3} fill={active ? "#7950EE" : "#737373"} />
         </>
       ) : null}
       <rect

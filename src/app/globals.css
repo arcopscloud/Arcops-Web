@@ -120,6 +120,10 @@ body {
   * {
     @apply border-border outline-ring/50;
   }
+  svg g:focus,
+  svg [tabindex]:focus {
+    outline: none;
+  }
   body {
     @apply bg-background text-foreground;
   }

@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useScroll, useSpring } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import {
   DBMuxManifoldHeroDiagram,
@@ -33,23 +32,12 @@ const STACK_LAYERS: {
     id: "l03",
     index: "03",
     title: "Managed or bring your own DB",
-    desc: "Use managed databases or attach your own",
+    desc: "Managed Postgres & Redis included, or attach MongoDB, MySQL, SQLite, external Postgres, or Vector",
   },
 ];
 
 export function DBMuxPage() {
   const [activeLayer, setActiveLayer] = useState<DBWaferId>("l01");
-  const stackSectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: stackSectionRef,
-    offset: ["start 75%", "end 75%"],
-  });
-  const smoothStackProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.001,
-  });
 
   return (
     <div className="min-h-screen bg-[#000000] text-[#F5F5F5] font-sans antialiased overflow-x-clip">
@@ -64,8 +52,9 @@ export function DBMuxPage() {
             </h1>
 
             <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch]">
-              Start with Postgres or add MySQL, SQLite, MongoDB, Redis, or
-              Vector anytime, separated by API key.
+              Managed Postgres &amp; Redis KV are included with your plan out of
+              the box. Bring your own MongoDB, MySQL, SQLite, external Postgres,
+              or Vector anytime, separated by API key.
             </p>
 
             <div className="flex flex-wrap items-center gap-5 pt-1">
@@ -91,18 +80,14 @@ export function DBMuxPage() {
         </div>
       </section>
 
-      {/* SECTION 2: CLEAN 3-LAYER ISOLATION STACK */}
-      <section
-        ref={stackSectionRef}
-        className="bg-[#000000]"
-      >
+      {/* SECTION 2: KEY ISOLATION SCHEMATIC */}
+      <section className="bg-[#000000] border-t border-[#141414]">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7">
               <ExplodedDBMuxStack
                 activeLayer={activeLayer}
                 onSelectLayer={setActiveLayer}
-                scrollProgress={smoothStackProgress}
               />
             </div>
 
@@ -159,7 +144,7 @@ export function DBMuxPage() {
       </section>
 
       {/* SECTION 3: CLEAN TABLE & QUERY PREVIEW + NEXT CTA */}
-      <section className="bg-[#000000]">
+      <section className="bg-[#000000] border-t border-[#141414]">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 py-20 lg:py-24 space-y-12">
           <div className="max-w-xl space-y-3">
             <p className="text-xs font-medium text-[#737373]">Live data</p>

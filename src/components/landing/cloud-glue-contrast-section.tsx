@@ -1,40 +1,40 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  type MotionValue,
-} from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Database,
   FileText,
-  FolderArchive,
   Globe,
   Image as ImageIcon,
   KeyRound,
   Lock,
   Mail,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
   Video,
 } from "lucide-react";
 import { BiLogoPostgresql } from "react-icons/bi";
 import {
+  SiExpress,
   SiGithub,
   SiGoogle,
   SiJavascript,
   SiMongodb,
   SiMysql,
+  SiNextdotjs,
   SiRedis,
   SiSqlite,
   SiStripe,
+  SiVite,
 } from "react-icons/si";
-import { VectorGlyph } from "@/components/landing/hero-gateway-circuit-svg";
+import {
+  SMOOTH_EASE,
+  VectorGlyph,
+} from "@/components/landing/hero-gateway-circuit-svg";
 import { ScreenPin } from "@/lib/art/anatomy/draw";
 import { inkDoubleRibbon } from "@/lib/art/line-art/paths";
 
@@ -43,39 +43,55 @@ const CHAP_H = 380;
 
 function ScrollInkRibbon({
   ribbon,
-  progress,
+  inView,
   reducedMotion,
   accent = false,
+  delay = 0,
 }: {
   ribbon: ReturnType<typeof inkDoubleRibbon>;
-  progress: MotionValue<number>;
+  inView: boolean;
   reducedMotion: boolean;
   accent?: boolean;
+  delay?: number;
 }) {
+  const showActive = reducedMotion || inView;
+
   return (
     <g>
       <path d={ribbon.body} fill="#121212" stroke="none" />
       <path
         d={ribbon.leftStroke}
         fill="none"
-        stroke="#262626"
+        stroke={accent ? "#7950EE" : "#262626"}
         strokeWidth="1.1"
         strokeLinecap="round"
+        className="transition-colors duration-200"
       />
       <path
         d={ribbon.rightStroke}
         fill="none"
-        stroke="#262626"
+        stroke={accent ? "#7950EE" : "#262626"}
         strokeWidth="1.1"
         strokeLinecap="round"
+        className="transition-colors duration-200"
       />
       <motion.path
         d={ribbon.centerLine}
         fill="none"
-        stroke={accent ? "#7950EE" : "#525252"}
-        strokeWidth={accent ? 1.35 : 1.1}
+        stroke={accent ? "#7950EE" : "#262626"}
+        strokeWidth={accent ? 1.5 : 1.1}
         strokeLinecap="round"
-        style={reducedMotion ? { pathLength: 1 } : { pathLength: progress }}
+        className="transition-colors duration-200"
+        initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
+        animate={{
+          pathLength: showActive ? 1 : 0,
+          opacity: showActive ? 1 : 0,
+        }}
+        transition={{
+          duration: reducedMotion ? 0 : 0.55,
+          delay: reducedMotion || !inView ? 0 : delay,
+          ease: SMOOTH_EASE,
+        }}
       />
     </g>
   );
@@ -189,12 +205,14 @@ const DBMUX_NODES = [
 ];
 
 function DBMuxDiagram({
-  progress,
+  inView,
   reducedMotion,
 }: {
-  progress: MotionValue<number>;
+  inView: boolean;
   reducedMotion: boolean;
 }) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
   const renderIcon = (id: string) => {
     switch (id) {
       case "postgres":
@@ -221,67 +239,99 @@ function DBMuxDiagram({
         aria-label="Flat 2D DBMux diagram connecting Postgres, MySQL, SQLite, MongoDB, Redis, and Vector search to one database core"
       >
         {/* 6 Symmetrical 2D Spokes */}
-        {DBMUX_NODES.map((node) => (
-          <ScrollInkRibbon
-            key={`r-${node.id}`}
-            ribbon={node.ribbon}
-            progress={progress}
-            reducedMotion={reducedMotion}
-            accent={node.id === "postgres"}
-          />
-        ))}
+        {DBMUX_NODES.map((node, idx) => {
+          const isActive = hoveredId === "core" || hoveredId === node.id;
+          return (
+            <ScrollInkRibbon
+              key={`r-${node.id}`}
+              ribbon={node.ribbon}
+              inView={inView}
+              reducedMotion={reducedMotion}
+              accent={isActive}
+              delay={idx * 0.04}
+            />
+          );
+        })}
 
         {/* Central Flat 2D Database Core */}
-        <rect
-          x={224}
-          y={128}
-          width={152}
-          height={124}
-          rx={16}
-          fill="#0A0A0A"
-          stroke="#7950EE"
-          strokeWidth={1.35}
-        />
-        <ScreenPin at={[300, 174]} lift={0} size={42} iconSize={20}>
-          <Database size={20} strokeWidth={1.75} aria-hidden="true" />
-        </ScreenPin>
-        <text
-          x={300}
-          y={218}
-          textAnchor="middle"
-          fontSize={12.5}
-          fontWeight={500}
-          fill="#F5F5F5"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        <g
+          className="cursor-pointer"
+          onMouseEnter={() => setHoveredId("core")}
+          onMouseLeave={() => setHoveredId(null)}
         >
-          DBMux Core
-        </text>
-        <text
-          x={300}
-          y={236}
-          textAnchor="middle"
-          fontSize={10.5}
-          fontWeight={500}
-          fill="#737373"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
-        >
-          One connection
-        </text>
+          <rect
+            x={224}
+            y={128}
+            width={152}
+            height={124}
+            rx={16}
+            fill="#0A0A0A"
+            stroke="#7950EE"
+            strokeWidth={1.35}
+            className="transition-colors duration-200"
+          />
+          <ScreenPin at={[300, 174]} lift={0} size={42} iconSize={20} active>
+            <Database size={20} strokeWidth={1.75} aria-hidden="true" />
+          </ScreenPin>
+          <text
+            x={300}
+            y={218}
+            textAnchor="middle"
+            fontSize={12.5}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            DBMux Core
+          </text>
+          <text
+            x={300}
+            y={236}
+            textAnchor="middle"
+            fontSize={10.5}
+            fontWeight={500}
+            fill="#737373"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            One connection
+          </text>
+        </g>
 
         {/* 6 Upright Engine Pins */}
-        {DBMUX_NODES.map((node) => (
-          <ScreenPin
-            key={node.id}
-            at={node.at}
-            lift={0}
-            size={40}
-            iconSize={18}
-            label={node.label}
-            labelPos="bottom"
-          >
-            {renderIcon(node.id)}
-          </ScreenPin>
-        ))}
+        {DBMUX_NODES.map((node) => {
+          const isActive = hoveredId === "core" || hoveredId === node.id;
+          return (
+            <g
+              key={node.id}
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredId(node.id)}
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              <ScreenPin
+                at={node.at}
+                lift={0}
+                size={40}
+                iconSize={18}
+                active={isActive}
+                label={node.label}
+                labelPos="bottom"
+              >
+                {renderIcon(node.id)}
+              </ScreenPin>
+              <rect
+                x={node.at[0] - 20}
+                y={node.at[1] - 20}
+                width={40}
+                height={40}
+                rx={10}
+                fill="none"
+                stroke={isActive ? "#7950EE" : "transparent"}
+                strokeWidth={1.35}
+                className="pointer-events-none transition-colors duration-200"
+              />
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
@@ -296,12 +346,13 @@ const BUCK_LANES = [
     id: "images",
     label: "Images",
     sub: "Avatars & uploads",
+    originY: 154,
     y: 78,
     active: true,
     ribbon: inkDoubleRibbon(
       [
-        [244, 190],
-        [292, 118],
+        [244, 154],
+        [296, 108],
         [354, 78],
       ],
       5.6,
@@ -314,12 +365,13 @@ const BUCK_LANES = [
     id: "videos",
     label: "Videos",
     sub: "Media streaming",
+    originY: 178,
     y: 152,
     active: false,
     ribbon: inkDoubleRibbon(
       [
-        [244, 190],
-        [298, 166],
+        [244, 178],
+        [298, 162],
         [354, 152],
       ],
       5.6,
@@ -332,12 +384,13 @@ const BUCK_LANES = [
     id: "docs",
     label: "Docs",
     sub: "PDFs & exports",
+    originY: 202,
     y: 228,
     active: false,
     ribbon: inkDoubleRibbon(
       [
-        [244, 190],
-        [298, 214],
+        [244, 202],
+        [298, 218],
         [354, 228],
       ],
       5.6,
@@ -350,12 +403,13 @@ const BUCK_LANES = [
     id: "private",
     label: "Private Files",
     sub: "Key-scoped access",
+    originY: 226,
     y: 302,
     active: true,
     ribbon: inkDoubleRibbon(
       [
-        [244, 190],
-        [292, 262],
+        [244, 226],
+        [296, 272],
         [354, 302],
       ],
       5.6,
@@ -367,12 +421,14 @@ const BUCK_LANES = [
 ];
 
 function BuckStreamDiagram({
-  progress,
+  inView,
   reducedMotion,
 }: {
-  progress: MotionValue<number>;
+  inView: boolean;
   reducedMotion: boolean;
 }) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
   const renderIcon = (id: string) => {
     switch (id) {
       case "images":
@@ -394,104 +450,125 @@ function BuckStreamDiagram({
         role="img"
         aria-label="Flat 2D BuckStream diagram routing Images, Videos, Docs, and Private Files through an encrypted Private Vault"
       >
-        {/* 4 Fan-out Ribbons */}
-        {BUCK_LANES.map((lane) => (
-          <ScrollInkRibbon
-            key={`r-${lane.id}`}
-            ribbon={lane.ribbon}
-            progress={progress}
-            reducedMotion={reducedMotion}
-            accent={lane.id === "private"}
-          />
-        ))}
+        {/* 4 Spread Fan-out Ribbons */}
+        {BUCK_LANES.map((lane, idx) => {
+          const isActive = hoveredId === "vault" || hoveredId === lane.id;
+          return (
+            <ScrollInkRibbon
+              key={`r-${lane.id}`}
+              ribbon={lane.ribbon}
+              inView={inView}
+              reducedMotion={reducedMotion}
+              accent={isActive}
+              delay={idx * 0.05}
+            />
+          );
+        })}
 
         {/* Left Flat 2D Private Vault Card */}
-        <rect
-          x={42}
-          y={84}
-          width={202}
-          height={212}
-          rx={16}
-          fill="#0A0A0A"
-          stroke="#7950EE"
-          strokeWidth={1.35}
-        />
-        <circle
-          cx={143}
-          cy={168}
-          r={40}
-          fill="#161616"
-          stroke="#262626"
-          strokeWidth={1.1}
-        />
-        <ScreenPin at={[143, 168]} lift={0} size={44} iconSize={20}>
-          <Lock size={20} strokeWidth={1.75} aria-hidden="true" />
-        </ScreenPin>
-        <text
-          x={143}
-          y={238}
-          textAnchor="middle"
-          fontSize={13}
-          fontWeight={500}
-          fill="#F5F5F5"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        <g
+          className="cursor-pointer"
+          onMouseEnter={() => setHoveredId("vault")}
+          onMouseLeave={() => setHoveredId(null)}
         >
-          Private Vault
-        </text>
-        <text
-          x={143}
-          y={258}
-          textAnchor="middle"
-          fontSize={10.5}
-          fontWeight={500}
-          fill="#737373"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
-        >
-          Key-scoped storage
-        </text>
+          <rect
+            x={42}
+            y={84}
+            width={202}
+            height={212}
+            rx={16}
+            fill="#0A0A0A"
+            stroke="#7950EE"
+            strokeWidth={1.35}
+            className="transition-colors duration-200"
+          />
+          <circle
+            cx={143}
+            cy={168}
+            r={40}
+            fill="#161616"
+            stroke="#262626"
+            strokeWidth={1.1}
+          />
+          <ScreenPin at={[143, 168]} lift={0} size={44} iconSize={20} active>
+            <Lock size={20} strokeWidth={1.75} aria-hidden="true" />
+          </ScreenPin>
+          <text
+            x={143}
+            y={238}
+            textAnchor="middle"
+            fontSize={13}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Private Vault
+          </text>
+          <text
+            x={143}
+            y={258}
+            textAnchor="middle"
+            fontSize={10.5}
+            fontWeight={500}
+            fill="#737373"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Key-scoped storage
+          </text>
+        </g>
 
         {/* Right 4 Clean Horizontal Media Cards */}
-        {BUCK_LANES.map((lane) => (
-          <g key={lane.id}>
-            <rect
-              x={354}
-              y={lane.y - 26}
-              width={206}
-              height={52}
-              rx={12}
-              fill="#0A0A0A"
-              stroke="#262626"
-              strokeWidth={1.1}
-            />
-            <ScreenPin
-              at={[384, lane.y]}
-              lift={0}
-              size={34}
-              iconSize={18}
+        {BUCK_LANES.map((lane) => {
+          const isActive = hoveredId === "vault" || hoveredId === lane.id;
+          return (
+            <g
+              key={lane.id}
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredId(lane.id)}
+              onMouseLeave={() => setHoveredId(null)}
             >
-              {renderIcon(lane.id)}
-            </ScreenPin>
-            <text
-              x={414}
-              y={lane.y - 3}
-              fontSize={12.5}
-              fontWeight={500}
-              fill="#F5F5F5"
-              style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
-            >
-              {lane.label}
-            </text>
-            <text
-              x={414}
-              y={lane.y + 13}
-              fontSize={10.5}
-              fill="#737373"
-              style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
-            >
-              {lane.sub}
-            </text>
-          </g>
-        ))}
+              <rect
+                x={354}
+                y={lane.y - 26}
+                width={206}
+                height={52}
+                rx={12}
+                fill="#0A0A0A"
+                stroke={isActive ? "#7950EE" : "#262626"}
+                strokeWidth={isActive ? 1.35 : 1.1}
+                className="transition-colors duration-200"
+              />
+              <ScreenPin
+                at={[384, lane.y]}
+                lift={0}
+                size={34}
+                iconSize={18}
+                active={isActive}
+              >
+                {renderIcon(lane.id)}
+              </ScreenPin>
+              <text
+                x={414}
+                y={lane.y - 3}
+                fontSize={12.5}
+                fontWeight={500}
+                fill="#F5F5F5"
+                style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+              >
+                {lane.label}
+              </text>
+              <text
+                x={414}
+                y={lane.y + 13}
+                fontSize={10.5}
+                fill="#737373"
+                style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+              >
+                {lane.sub}
+              </text>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
@@ -615,12 +692,14 @@ const AUTH_NODES = [
 ];
 
 function ArcAuthDiagram({
-  progress,
+  inView,
   reducedMotion,
 }: {
-  progress: MotionValue<number>;
+  inView: boolean;
   reducedMotion: boolean;
 }) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
   const renderIcon = (id: string) => {
     switch (id) {
       case "google":
@@ -646,264 +725,441 @@ function ArcAuthDiagram({
         role="img"
         aria-label="Flat 2D ArcAuth hexagon unifying Google and GitHub login, Email and Mobile OTPs, scoped API keys, and Checkout APIs"
       >
-        {AUTH_NODES.map((node) => (
-          <ScrollInkRibbon
-            key={`r-${node.id}`}
-            ribbon={node.ribbon}
-            progress={progress}
-            reducedMotion={reducedMotion}
-            accent={node.id === "email"}
-          />
-        ))}
+        {AUTH_NODES.map((node, idx) => {
+          const isActive = hoveredId === "core" || hoveredId === node.id;
+          return (
+            <ScrollInkRibbon
+              key={`r-${node.id}`}
+              ribbon={node.ribbon}
+              inView={inView}
+              reducedMotion={reducedMotion}
+              accent={isActive}
+              delay={idx * 0.04}
+            />
+          );
+        })}
 
         {/* Flat 2D Hexagonal Core */}
-        <polygon
-          points={AUTH_HEX_OUTER}
-          fill="#0A0A0A"
-          stroke="#7950EE"
-          strokeWidth={1.35}
-          strokeLinejoin="round"
-        />
-        <polygon
-          points={AUTH_HEX_INNER}
-          fill="none"
-          stroke="#262626"
-          strokeWidth={1}
-          strokeLinejoin="round"
-        />
-        <ScreenPin at={[300, 178]} lift={0} size={40} iconSize={19}>
-          <ShieldCheck size={19} strokeWidth={1.75} aria-hidden="true" />
-        </ScreenPin>
-        <text
-          x={300}
-          y={222}
-          textAnchor="middle"
-          fontSize={12}
-          fontWeight={500}
-          fill="#F5F5F5"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+        <g
+          className="cursor-pointer"
+          onMouseEnter={() => setHoveredId("core")}
+          onMouseLeave={() => setHoveredId(null)}
         >
-          ArcAuth
-        </text>
-
-        {AUTH_NODES.map((node) => (
-          <ScreenPin
-            key={node.id}
-            at={node.at}
-            lift={0}
-            size={40}
-            iconSize={18}
-            label={node.label}
-            labelPos="bottom"
-          >
-            {renderIcon(node.id)}
+          <polygon
+            points={AUTH_HEX_OUTER}
+            fill="#0A0A0A"
+            stroke="#7950EE"
+            strokeWidth={1.35}
+            strokeLinejoin="round"
+            className="transition-colors duration-200"
+          />
+          <polygon
+            points={AUTH_HEX_INNER}
+            fill="none"
+            stroke="#262626"
+            strokeWidth={1}
+            strokeLinejoin="round"
+          />
+          <ScreenPin at={[300, 178]} lift={0} size={40} iconSize={19} active>
+            <ShieldCheck size={19} strokeWidth={1.75} aria-hidden="true" />
           </ScreenPin>
-        ))}
+          <text
+            x={300}
+            y={222}
+            textAnchor="middle"
+            fontSize={12}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            ArcAuth
+          </text>
+        </g>
+
+        {AUTH_NODES.map((node) => {
+          const isActive = hoveredId === "core" || hoveredId === node.id;
+          return (
+            <g
+              key={node.id}
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredId(node.id)}
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              <ScreenPin
+                at={node.at}
+                lift={0}
+                size={40}
+                iconSize={18}
+                active={isActive}
+                label={node.label}
+                labelPos="bottom"
+              >
+                {renderIcon(node.id)}
+              </ScreenPin>
+              <rect
+                x={node.at[0] - 20}
+                y={node.at[1] - 20}
+                width={40}
+                height={40}
+                rx={10}
+                fill="none"
+                stroke={isActive ? "#7950EE" : "transparent"}
+                strokeWidth={1.35}
+                className="pointer-events-none transition-colors duration-200"
+              />
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
 }
 
 /* ============================================================================
- * CHAPTER 4: FRONTEDGE — FLAT 2D LAUNCH RUNWAY (ZIP/GITHUB -> KEY SWAP -> LIVE)
+ * CHAPTER 4: FRONTEDGE — FLAT 2D ANY JS APP -> FRONTEDGE -> LIVE HTTPS
  * ============================================================================ */
 
-const EDGE_RIBBON_ZIP = inkDoubleRibbon(
-  [
-    [176, 116],
-    [212, 134],
-    [244, 166],
-  ],
-  5.8,
-  1.2,
-  [0.35, 0.85],
-  18,
-);
+const FRONTEDGE_APPS = [
+  {
+    id: "vite",
+    label: "Vite / React",
+    y: 86,
+    targetY: 162,
+    active: false,
+    ribbon: inkDoubleRibbon(
+      [
+        [196, 86],
+        [226, 108],
+        [248, 162],
+      ],
+      5.2,
+      1.1,
+      [0.35, 0.85],
+      18,
+    ),
+  },
+  {
+    id: "nextjs",
+    label: "Next.js / Full-stack",
+    y: 190,
+    targetY: 190,
+    active: true,
+    ribbon: inkDoubleRibbon(
+      [
+        [196, 190],
+        [248, 190],
+      ],
+      5.2,
+      1.1,
+      [0.35, 0.85],
+      16,
+    ),
+  },
+  {
+    id: "express",
+    label: "Express / Hono / API",
+    y: 294,
+    targetY: 218,
+    active: false,
+    ribbon: inkDoubleRibbon(
+      [
+        [196, 294],
+        [226, 272],
+        [248, 218],
+      ],
+      5.2,
+      1.1,
+      [0.35, 0.85],
+      18,
+    ),
+  },
+];
 
-const EDGE_RIBBON_GH = inkDoubleRibbon(
+const FRONTEDGE_OUT_RIBBON = inkDoubleRibbon(
   [
-    [176, 264],
-    [212, 246],
-    [244, 214],
+    [388, 190],
+    [436, 190],
   ],
-  5.8,
-  1.2,
-  [0.35, 0.85],
-  18,
-);
-
-const EDGE_RIBBON_LIVE = inkDoubleRibbon(
-  [
-    [356, 190],
-    [424, 190],
-  ],
-  6.4,
-  1.25,
+  5.6,
+  1.15,
   [0.35, 0.85],
   16,
 );
 
 function FrontedgeDiagram({
-  progress,
+  inView,
   reducedMotion,
 }: {
-  progress: MotionValue<number>;
+  inView: boolean;
   reducedMotion: boolean;
 }) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const isAppActive = (id: string) =>
+    hoveredId === id ||
+    hoveredId === "js-group" ||
+    hoveredId === "frontedge" ||
+    hoveredId === "https";
+  const isOutActive = hoveredId !== null;
+  const isHttpsActive = hoveredId !== null;
+
+  const renderIcon = (id: string) => {
+    switch (id) {
+      case "vite":
+        return <SiVite size={16} aria-hidden="true" />;
+      case "nextjs":
+        return <SiNextdotjs size={16} aria-hidden="true" />;
+      default:
+        return <SiExpress size={16} aria-hidden="true" />;
+    }
+  };
+
   return (
     <div className="w-full select-none">
       <svg
         className="block w-full h-auto overflow-visible"
-        viewBox={`0 0 ${CHAP_W} ${CHAP_H}`}
+        viewBox={`-92 0 ${CHAP_W + 92} ${CHAP_H}`}
         role="img"
-        aria-label="Flat 2D Frontedge launch runway running Direct deploy and GitHub repos as the server shifts sandbox access to production over Live HTTPS"
+        aria-label="Flat 2D Frontedge architecture diagram: Any JS App (Vite / React, Next.js / Full-stack, Express / Hono / API) routing into Frontedge Sandbox-to-Prod shift and out to Live HTTPS at app.arcopscloud.tech"
       >
-        {/* Clean 2D Flow Ribbons */}
+        {/* Left -> Center Hub Ribbons + Crisp Arrowheads */}
+        {FRONTEDGE_APPS.map((app, idx) => {
+          const active = isAppActive(app.id);
+          return (
+            <g key={`r-${app.id}`}>
+              <ScrollInkRibbon
+                ribbon={app.ribbon}
+                inView={inView}
+                reducedMotion={reducedMotion}
+                accent={active}
+                delay={idx * 0.05}
+              />
+              <path
+                d={`M ${246} ${app.targetY - 4} L ${253} ${app.targetY} L ${246} ${app.targetY + 4}`}
+                fill="none"
+                stroke={active ? "#7950EE" : "#262626"}
+                strokeWidth={active ? 1.5 : 1.35}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="transition-colors duration-200"
+              />
+            </g>
+          );
+        })}
+
+        {/* Center Hub -> Right Output Ribbon + Crisp Arrowhead */}
         <ScrollInkRibbon
-          ribbon={EDGE_RIBBON_ZIP}
-          progress={progress}
+          ribbon={FRONTEDGE_OUT_RIBBON}
+          inView={inView}
           reducedMotion={reducedMotion}
+          accent={isOutActive}
+          delay={0.18}
         />
-        <ScrollInkRibbon
-          ribbon={EDGE_RIBBON_GH}
-          progress={progress}
-          reducedMotion={reducedMotion}
+        <path
+          d="M 434 185.5 L 441 190 L 434 194.5"
+          fill="none"
+          stroke={isOutActive ? "#7950EE" : "#262626"}
+          strokeWidth={isOutActive ? 1.5 : 1.35}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="transition-colors duration-200"
         />
-        <ScrollInkRibbon
-          ribbon={EDGE_RIBBON_LIVE}
-          progress={progress}
-          reducedMotion={reducedMotion}
-          accent
-        />
-        <circle cx={424} cy={190} r={3} fill="#7950EE" />
 
-        {/* Left Top: Direct Deploy Source Card */}
+        {/* Dashed Boundary Wrapping All 3 JS App Patterns */}
         <rect
-          x={34}
-          y={66}
-          width={142}
-          height={100}
-          rx={14}
-          fill="#0A0A0A"
-          stroke="#262626"
-          strokeWidth={1.1}
+          x={0}
+          y={50}
+          width={206}
+          height={280}
+          rx={16}
+          fill="none"
+          stroke={hoveredId !== null ? "#7950EE" : "#2E2E2E"}
+          strokeWidth={hoveredId !== null ? 1.25 : 1.1}
+          strokeDasharray="5 5"
+          className="transition-colors duration-200"
         />
-        <ScreenPin
-          at={[105, 108]}
-          lift={0}
-          size={38}
-          iconSize={18}
-          label="Direct Deploy"
-          labelPos="bottom"
-        >
-          <FolderArchive size={18} strokeWidth={1.75} aria-hidden="true" />
-        </ScreenPin>
 
-        {/* Left Bottom: GitHub Source Card */}
-        <rect
-          x={34}
-          y={214}
-          width={142}
-          height={100}
-          rx={14}
-          fill="#0A0A0A"
-          stroke="#262626"
-          strokeWidth={1.1}
-        />
-        <ScreenPin
-          at={[105, 256]}
-          lift={0}
-          size={38}
-          iconSize={18}
-          label="GitHub"
-          labelPos="bottom"
+        {/* Left-Side JS Logo (Original Yellow) + Any JS App Anchor (No Arrow) */}
+        <g
+          className="cursor-pointer"
+          onMouseEnter={() => setHoveredId("js-group")}
+          onMouseLeave={() => setHoveredId(null)}
         >
-          <SiGithub size={18} aria-hidden="true" />
-        </ScreenPin>
+          <rect
+            x={-84}
+            y={150}
+            width={84}
+            height={80}
+            rx={12}
+            fill="#0A0A0A"
+            stroke={hoveredId !== null ? "#7950EE" : "#262626"}
+            strokeWidth={hoveredId !== null ? 1.25 : 1}
+            className="transition-colors duration-200"
+          />
+          <g
+            transform="translate(-53, 166)"
+            style={{ color: "#F7DF1E" }}
+          >
+            <SiJavascript size={22} aria-hidden="true" />
+          </g>
+          <text
+            x={-42}
+            y={211}
+            textAnchor="middle"
+            fontSize={11}
+            fontWeight={600}
+            fill={hoveredId !== null ? "#F5F5F5" : "#D4D4D4"}
+            className="transition-colors duration-200"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Any JS App
+          </text>
+        </g>
 
-        {/* Center: Auto Key Swap Gate */}
-        <rect
-          x={244}
-          y={88}
-          width={112}
-          height={204}
-          rx={14}
-          fill="#0A0A0A"
-          stroke="#7950EE"
-          strokeWidth={1.35}
-        />
-        <text
-          x={300}
-          y={116}
-          textAnchor="middle"
-          fontSize={10}
-          fontWeight={500}
-          fill="#F5F5F5"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
-        >
-          Sandbox → Prod
-        </text>
-        <ScreenPin
-          at={[300, 184]}
-          lift={0}
-          size={42}
-          iconSize={19}
-          label="Prod Shift"
-          labelPos="bottom"
-        >
-          <KeyRound size={19} strokeWidth={1.75} aria-hidden="true" />
-        </ScreenPin>
-        <text
-          x={300}
-          y={272}
-          textAnchor="middle"
-          fontSize={10}
-          fontWeight={500}
-          fill="#737373"
-          style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
-        >
-          Prod access
-        </text>
+        {/* Left 3 Clean Monochrome App Nodes */}
+        {FRONTEDGE_APPS.map((app) => {
+          const active = isAppActive(app.id);
+          return (
+            <g
+              key={app.id}
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredId(app.id)}
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              <rect
+                x={10}
+                y={app.y - 25}
+                width={186}
+                height={50}
+                rx={12}
+                fill="#0A0A0A"
+                stroke={active ? "#7950EE" : "#262626"}
+                strokeWidth={active ? 1.35 : 1.1}
+                className="transition-colors duration-200"
+              />
+              <ScreenPin
+                at={[38, app.y]}
+                lift={0}
+                size={32}
+                iconSize={16}
+                active={active}
+              >
+                {renderIcon(app.id)}
+              </ScreenPin>
+              <text
+                x={64}
+                y={app.y + 4}
+                fontSize={11.5}
+                fontWeight={500}
+                fill="#E5E5E5"
+                style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+              >
+                {app.label}
+              </text>
+            </g>
+          );
+        })}
 
-        {/* Right: Live HTTPS Launch Pad */}
-        <rect
-          x={424}
-          y={66}
-          width={142}
-          height={248}
-          rx={14}
-          fill="#0A0A0A"
-          stroke="#262626"
-          strokeWidth={1.1}
-        />
-        <ScreenPin
-          at={[495, 132]}
-          lift={0}
-          size={38}
-          iconSize={18}
-          label="JavaScript"
-          labelPos="bottom"
+        {/* Center Hub: Frontedge (Sandbox -> Prod shift) */}
+        <g
+          className="cursor-pointer"
+          onMouseEnter={() => setHoveredId("frontedge")}
+          onMouseLeave={() => setHoveredId(null)}
         >
-          <SiJavascript size={18} style={{ color: "#F7DF1E" }} aria-hidden="true" />
-        </ScreenPin>
-        <line x1={454} y1={190} x2={536} y2={190} stroke="#222222" strokeWidth={1} />
-        <ScreenPin
-          at={[495, 236]}
-          lift={0}
-          size={38}
-          iconSize={18}
-          label="Live HTTPS"
-          labelPos="bottom"
+          <rect
+            x={256}
+            y={126}
+            width={132}
+            height={128}
+            rx={16}
+            fill="#0A0A0A"
+            stroke="#7950EE"
+            strokeWidth={1.35}
+            className="transition-colors duration-200"
+          />
+          <ScreenPin at={[322, 170]} lift={0} size={40} iconSize={19} active>
+            <RefreshCw size={19} strokeWidth={1.75} aria-hidden="true" />
+          </ScreenPin>
+          <text
+            x={322}
+            y={214}
+            textAnchor="middle"
+            fontSize={12.5}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Frontedge
+          </text>
+          <text
+            x={322}
+            y={233}
+            textAnchor="middle"
+            fontSize={10}
+            fontWeight={500}
+            fill="#737373"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Sandbox → Prod shift
+          </text>
+        </g>
+
+        {/* Right Output: Live HTTPS */}
+        <g
+          className="cursor-pointer"
+          onMouseEnter={() => setHoveredId("https")}
+          onMouseLeave={() => setHoveredId(null)}
         >
-          <Globe size={18} strokeWidth={1.75} aria-hidden="true" />
-        </ScreenPin>
+          <rect
+            x={444}
+            y={126}
+            width={146}
+            height={128}
+            rx={16}
+            fill="#0A0A0A"
+            stroke={isHttpsActive ? "#7950EE" : "#262626"}
+            strokeWidth={isHttpsActive ? 1.35 : 1.1}
+            className="transition-colors duration-200"
+          />
+          <ScreenPin
+            at={[517, 170]}
+            lift={0}
+            size={40}
+            iconSize={19}
+            active={isHttpsActive}
+          >
+            <Globe size={19} strokeWidth={1.75} aria-hidden="true" />
+          </ScreenPin>
+          <text
+            x={517}
+            y={214}
+            textAnchor="middle"
+            fontSize={12.5}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Live HTTPS
+          </text>
+          <text
+            x={517}
+            y={233}
+            textAnchor="middle"
+            fontSize={9.5}
+            fontWeight={500}
+            fill="#737373"
+            style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}
+          >
+            app.arcopscloud.tech
+          </text>
+        </g>
       </svg>
     </div>
   );
 }
 
 /* ============================================================================
- * CHAPTER WRAPPER WITH INDEPENDENT SCROLL-DRIVEN PROGRESS
+ * CHAPTER WRAPPER WITH DIAGRAM-SCOPED IN-VIEW ANIMATION
  * ============================================================================ */
 
 interface StackChapter {
@@ -914,10 +1170,7 @@ interface StackChapter {
   footnote?: React.ReactNode;
   primaryLink: { label: string; href: string };
   artPosition: "left" | "right";
-  renderArt: (
-    progress: MotionValue<number>,
-    reducedMotion: boolean,
-  ) => React.ReactNode;
+  renderArt: (inView: boolean, reducedMotion: boolean) => React.ReactNode;
 }
 
 const STACK_CHAPTERS: StackChapter[] = [
@@ -928,8 +1181,8 @@ const STACK_CHAPTERS: StackChapter[] = [
     copy: "Postgres, MySQL, SQLite, MongoDB, Redis, and Vector ready instantly and separated by API key.",
     primaryLink: { label: "Explore DBMux", href: "/dbmux" },
     artPosition: "right",
-    renderArt: (progress, reducedMotion) => (
-      <DBMuxDiagram progress={progress} reducedMotion={reducedMotion} />
+    renderArt: (inView, reducedMotion) => (
+      <DBMuxDiagram inView={inView} reducedMotion={reducedMotion} />
     ),
   },
   {
@@ -939,8 +1192,8 @@ const STACK_CHAPTERS: StackChapter[] = [
     copy: "Upload and serve images, videos, docs, and private files, scoped cleanly to Sandbox or Production.",
     primaryLink: { label: "Explore BuckStream", href: "/buckstream" },
     artPosition: "left",
-    renderArt: (progress, reducedMotion) => (
-      <BuckStreamDiagram progress={progress} reducedMotion={reducedMotion} />
+    renderArt: (inView, reducedMotion) => (
+      <BuckStreamDiagram inView={inView} reducedMotion={reducedMotion} />
     ),
   },
   {
@@ -964,8 +1217,8 @@ const STACK_CHAPTERS: StackChapter[] = [
     ),
     primaryLink: { label: "Explore ArcAuth", href: "/arcauth" },
     artPosition: "right",
-    renderArt: (progress, reducedMotion) => (
-      <ArcAuthDiagram progress={progress} reducedMotion={reducedMotion} />
+    renderArt: (inView, reducedMotion) => (
+      <ArcAuthDiagram inView={inView} reducedMotion={reducedMotion} />
     ),
   },
   {
@@ -975,40 +1228,40 @@ const STACK_CHAPTERS: StackChapter[] = [
     copy: "Deploy straight to live HTTPS while the server shifts sandbox access to production automatically.",
     primaryLink: { label: "Explore Frontedge", href: "/frontedge" },
     artPosition: "left",
-    renderArt: (progress, reducedMotion) => (
-      <FrontedgeDiagram progress={progress} reducedMotion={reducedMotion} />
+    renderArt: (inView, reducedMotion) => (
+      <FrontedgeDiagram inView={inView} reducedMotion={reducedMotion} />
     ),
   },
 ];
 
-function EditorialChapterBand({ chapter }: { chapter: StackChapter }) {
-  const bandRef = useRef<HTMLDivElement>(null);
+function EditorialChapterBand({
+  chapter,
+  showDivider,
+}: {
+  chapter: StackChapter;
+  showDivider: boolean;
+}) {
+  const diagramRef = useRef<HTMLDivElement>(null);
   const reducedMotion = Boolean(useReducedMotion());
-
-  const { scrollYProgress } = useScroll({
-    target: bandRef,
-    offset: ["start 88%", "center 50%"],
-  });
-
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 26,
-    restDelta: 0.001,
-  });
+  const diagramInView = useInView(diagramRef, { once: true, amount: 0.3 });
 
   const isArtLeft = chapter.artPosition === "left";
 
   return (
-    <div ref={bandRef} className="bg-[#000000]">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+    <div
+      className={`bg-[#000000] ${
+        showDivider ? "border-t border-[#141414]" : ""
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 py-12 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Copy Column */}
           <div
             className={`lg:col-span-5 space-y-5 order-1 ${
               isArtLeft ? "lg:order-2" : "lg:order-1"
             }`}
           >
-            <p className="text-xs font-medium text-[#737373]">
+            <p className="text-base sm:text-lg font-medium tracking-[-0.015em] text-[#D4D4D4]">
               {chapter.eyebrow}
             </p>
 
@@ -1042,11 +1295,12 @@ function EditorialChapterBand({ chapter }: { chapter: StackChapter }) {
 
           {/* Pure Flat 2D Editorial Diagram Column */}
           <div
+            ref={diagramRef}
             className={`lg:col-span-7 order-2 ${
               isArtLeft ? "lg:order-1" : "lg:order-2"
             }`}
           >
-            {chapter.renderArt(smooth, reducedMotion)}
+            {chapter.renderArt(diagramInView, reducedMotion)}
           </div>
         </div>
       </div>
@@ -1061,8 +1315,12 @@ function EditorialChapterBand({ chapter }: { chapter: StackChapter }) {
 export function CloudGlueContrastSection() {
   return (
     <section aria-label="The 1-Click Cloud Stack" className="bg-[#000000]">
-      {STACK_CHAPTERS.map((chapter) => (
-        <EditorialChapterBand key={chapter.id} chapter={chapter} />
+      {STACK_CHAPTERS.map((chapter, idx) => (
+        <EditorialChapterBand
+          key={chapter.id}
+          chapter={chapter}
+          showDivider={idx > 0}
+        />
       ))}
     </section>
   );

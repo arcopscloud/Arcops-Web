@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { KeyRound, Play, ShieldCheck } from "lucide-react";
 
 type WorkbenchTab = "tables" | "query";
@@ -74,7 +75,7 @@ interface QueryPreset {
   sql: string;
   columns: string[];
   rows: Record<DbScope, string[][]>;
-  duration: string;
+  baseLatencyMs: number;
 }
 
 const QUERY_PRESETS: QueryPreset[] = [
@@ -83,7 +84,7 @@ const QUERY_PRESETS: QueryPreset[] = [
     label: "Active users",
     sql: `SELECT id, name, plan\nFROM users\nORDER BY id DESC\nLIMIT 3;`,
     columns: ["id", "name", "plan"],
-    duration: "1.8 ms",
+    baseLatencyMs: 1.8,
     rows: {
       sandbox: [
         ["usr_sbx_01", "Alex Rivera", "Pro"],
@@ -102,7 +103,7 @@ const QUERY_PRESETS: QueryPreset[] = [
     label: "Projects by engine",
     sql: `SELECT name, engine, status\nFROM projects\nORDER BY name ASC;`,
     columns: ["name", "engine", "status"],
-    duration: "2.1 ms",
+    baseLatencyMs: 2.1,
     rows: {
       sandbox: [
         ["agent-chat", "vector", "active"],
@@ -121,7 +122,7 @@ const QUERY_PRESETS: QueryPreset[] = [
     label: "Paid orders",
     sql: `SELECT order_id, customer, total\nFROM orders\nWHERE status = 'paid';`,
     columns: ["order_id", "customer", "total"],
-    duration: "1.4 ms",
+    baseLatencyMs: 1.4,
     rows: {
       sandbox: [
         ["ord_test_91", "Alex Rivera", "$19.00"],
@@ -136,24 +137,92 @@ const QUERY_PRESETS: QueryPreset[] = [
   },
 ];
 
+function renderCellContent(column: string, value: string, isFirst: boolean) {
+  if (column === "engine") {
+    return <span className="text-[#D4D4D4]">{value}</span>;
+  }
+
+  if (column === "status") {
+    const isPositive =
+      value === "active" || value === "live" || value === "paid";
+    return (
+      <span className={isPositive ? "text-[#E5E5E5]" : "text-[#737373]"}>
+        {value}
+      </span>
+    );
+  }
+
+  return (
+    <span className={isFirst ? "text-[#F5F5F5] font-medium" : ""}>{value}</span>
+  );
+}
+
 export function DBMuxWorkbench() {
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("tables");
   const [scope, setScope] = useState<DbScope>("sandbox");
   const [tableId, setTableId] = useState<TableId>("users");
   const [presetId, setPresetId] = useState<string>(QUERY_PRESETS[0].id);
   const [ranPresetId, setRanPresetId] = useState<string>(QUERY_PRESETS[0].id);
+  const [runCount, setRunCount] = useState<number>(0);
+  const [isExecuting, setIsExecuting] = useState<boolean>(false);
+  const [justRan, setJustRan] = useState<boolean>(false);
+  const [lastLatency, setLastLatency] = useState<string>(
+    `${QUERY_PRESETS[0].baseLatencyMs.toFixed(1)} ms`,
+  );
 
-  const currentTable =
-    TABLES.find((t) => t.id === tableId) ?? TABLES[0];
+  const execTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (execTimerRef.current) clearTimeout(execTimerRef.current);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  const currentTable = TABLES.find((t) => t.id === tableId) ?? TABLES[0];
   const currentPreset =
     QUERY_PRESETS.find((p) => p.id === presetId) ?? QUERY_PRESETS[0];
   const resultPreset =
     QUERY_PRESETS.find((p) => p.id === ranPresetId) ?? QUERY_PRESETS[0];
+  const hasPendingPreset = presetId !== ranPresetId;
+
+  const handleRunQuery = () => {
+    if (execTimerRef.current) clearTimeout(execTimerRef.current);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+
+    const targetPreset =
+      QUERY_PRESETS.find((p) => p.id === presetId) ?? QUERY_PRESETS[0];
+    const nextCount = runCount + 1;
+    const jitterOffsets = [0, -0.1, 0.1, 0.2, -0.1];
+    const jitter = jitterOffsets[nextCount % jitterOffsets.length];
+    const computedMs = Math.max(0.8, targetPreset.baseLatencyMs + jitter);
+
+    if (shouldReduceMotion) {
+      setRanPresetId(targetPreset.id);
+      setRunCount(nextCount);
+      setLastLatency(`${computedMs.toFixed(1)} ms`);
+      setJustRan(true);
+      flashTimerRef.current = setTimeout(() => setJustRan(false), 350);
+      return;
+    }
+
+    setIsExecuting(true);
+    execTimerRef.current = setTimeout(() => {
+      setIsExecuting(false);
+      setRanPresetId(targetPreset.id);
+      setRunCount(nextCount);
+      setLastLatency(`${computedMs.toFixed(1)} ms`);
+      setJustRan(true);
+      flashTimerRef.current = setTimeout(() => setJustRan(false), 450);
+    }, 140);
+  };
 
   return (
-    <div className="bg-[#000000]">
-      {/* Top Bar: 2 Tabs (Tables | Quick query) + Sandbox DB / Production DB Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1C1C1C]">
+    <div className="rounded-lg border border-[#1C1C1C] bg-[#09090B] overflow-hidden">
+      {/* Console Top Bar: Tabs + Active Key + Sandbox / Production Toggle */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-5 pt-3.5 bg-[#0A0A0A] border-b border-[#1C1C1C]">
         <div
           role="tablist"
           aria-label="Database preview mode"
@@ -187,57 +256,58 @@ export function DBMuxWorkbench() {
           </button>
         </div>
 
-        {/* Sandbox DB / Production DB Toggle */}
-        <div
-          role="tablist"
-          aria-label="Database environment"
-          className="inline-flex items-center gap-4 pb-3 text-xs"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={scope === "sandbox"}
-            onClick={() => setScope("sandbox")}
-            className={`inline-flex items-center gap-1.5 font-mono transition-colors cursor-pointer ${
-              scope === "sandbox"
-                ? "text-[#F5F5F5] font-medium"
-                : "text-[#737373] hover:text-[#F5F5F5]"
-            }`}
+        <div className="flex flex-wrap items-center gap-4 pb-3">
+          {/* Active API Key */}
+          <span className="text-[11.5px] font-mono text-[#737373]">
+            x-api-key:{" "}
+            <span className="text-[#E5E5E5]">
+              {scope === "sandbox" ? "sbx_..." : "prod_..."}
+            </span>
+          </span>
+
+          {/* Sandbox DB / Production DB Toggle */}
+          <div
+            role="tablist"
+            aria-label="Database environment"
+            className="inline-flex items-center rounded-md border border-[#1C1C1C] bg-[#09090B] p-0.5 text-xs"
           >
-            <KeyRound
-              className={`size-3.5 ${
-                scope === "sandbox" ? "text-[#D4D4D4]" : "text-[#737373]"
+            <button
+              type="button"
+              role="tab"
+              aria-selected={scope === "sandbox"}
+              onClick={() => setScope("sandbox")}
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono transition-colors cursor-pointer ${
+                scope === "sandbox"
+                  ? "bg-[#18181B] text-[#F5F5F5]"
+                  : "text-[#737373] hover:text-[#F5F5F5]"
               }`}
-            />
-            <span>Sandbox DB</span>
-          </button>
-          <span className="text-[#2E2E2E]">/</span>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={scope === "prod"}
-            onClick={() => setScope("prod")}
-            className={`inline-flex items-center gap-1.5 font-mono transition-colors cursor-pointer ${
-              scope === "prod"
-                ? "text-[#F5F5F5] font-medium"
-                : "text-[#737373] hover:text-[#F5F5F5]"
-            }`}
-          >
-            <ShieldCheck
-              className={`size-3.5 ${
-                scope === "prod" ? "text-[#D4D4D4]" : "text-[#737373]"
+            >
+              <KeyRound className="size-3" />
+              <span>Sandbox DB</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={scope === "prod"}
+              onClick={() => setScope("prod")}
+              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono transition-colors cursor-pointer ${
+                scope === "prod"
+                  ? "bg-[#18181B] text-[#F5F5F5]"
+                  : "text-[#737373] hover:text-[#F5F5F5]"
               }`}
-            />
-            <span>Production DB</span>
-          </button>
+            >
+              <ShieldCheck className="size-3" />
+              <span>Production DB</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Tab 1: Tables */}
       {activeTab === "tables" ? (
-        <div className="border-b border-[#1C1C1C]">
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-[#1C1C1C]">
-            <div className="flex items-center gap-5">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5 border-b border-[#1C1C1C]">
+            <div className="flex items-center gap-1">
               {TABLES.map((tbl) => {
                 const isSel = tbl.id === tableId;
                 return (
@@ -245,9 +315,9 @@ export function DBMuxWorkbench() {
                     key={tbl.id}
                     type="button"
                     onClick={() => setTableId(tbl.id)}
-                    className={`text-xs font-mono transition-colors cursor-pointer ${
+                    className={`rounded px-2.5 py-1 text-xs font-mono transition-colors cursor-pointer ${
                       isSel
-                        ? "text-[#F5F5F5] font-medium"
+                        ? "bg-[#18181B] text-[#F5F5F5]"
                         : "text-[#737373] hover:text-[#F5F5F5]"
                     }`}
                   >
@@ -266,9 +336,9 @@ export function DBMuxWorkbench() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
-                <tr className="border-b border-[#1C1C1C] text-[#737373]">
+                <tr className="border-b border-[#1C1C1C] bg-[#0A0A0A] text-[#737373]">
                   {currentTable.columns.map((col) => (
-                    <th key={col} className="py-3 pr-4 font-medium">
+                    <th key={col} className="py-3 px-5 font-medium">
                       {col}
                     </th>
                   ))}
@@ -276,15 +346,17 @@ export function DBMuxWorkbench() {
               </thead>
               <tbody className="divide-y divide-[#1C1C1C]">
                 {currentTable.rows[scope].map((row, rIdx) => (
-                  <tr key={rIdx} className="text-[#A3A3A3]">
+                  <tr
+                    key={rIdx}
+                    className="text-[#A3A3A3] hover:bg-[#111111]/80 transition-colors"
+                  >
                     {row.map((cell, cIdx) => (
-                      <td
-                        key={cIdx}
-                        className={`py-3 pr-4 ${
-                          cIdx === 0 ? "text-[#F5F5F5] font-medium" : ""
-                        }`}
-                      >
-                        {cell}
+                      <td key={cIdx} className="py-3 px-5">
+                        {renderCellContent(
+                          currentTable.columns[cIdx],
+                          cell,
+                          cIdx === 0,
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -295,22 +367,19 @@ export function DBMuxWorkbench() {
         </div>
       ) : (
         /* Tab 2: Quick query */
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#1C1C1C] border-b border-[#1C1C1C]">
-          <div className="lg:col-span-5 py-6 lg:pr-8 space-y-4">
-            <div className="flex flex-wrap items-center gap-4 border-b border-[#1C1C1C] pb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#1C1C1C]">
+          <div className="lg:col-span-5 p-5 space-y-4">
+            <div className="flex flex-wrap items-center gap-1 border-b border-[#1C1C1C] pb-3">
               {QUERY_PRESETS.map((preset) => {
                 const isSel = preset.id === presetId;
                 return (
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => {
-                      setPresetId(preset.id);
-                      setRanPresetId(preset.id);
-                    }}
-                    className={`text-xs transition-colors cursor-pointer ${
+                    onClick={() => setPresetId(preset.id)}
+                    className={`rounded px-2.5 py-1 text-xs transition-colors cursor-pointer ${
                       isSel
-                        ? "text-[#F5F5F5] font-medium"
+                        ? "bg-[#18181B] text-[#F5F5F5] font-medium"
                         : "text-[#737373] hover:text-[#F5F5F5]"
                     }`}
                   >
@@ -320,36 +389,47 @@ export function DBMuxWorkbench() {
               })}
             </div>
 
-            <pre className="text-xs font-mono text-[#F5F5F5] leading-relaxed overflow-x-auto py-1">
+            <pre className="rounded-md bg-[#0A0A0A] border border-[#1C1C1C] p-3.5 text-xs font-mono text-[#F5F5F5] leading-relaxed overflow-x-auto">
               <code>{currentPreset.sql}</code>
             </pre>
 
-            <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#1C1C1C]">
+            <div className="flex items-center justify-between gap-3 pt-1">
               <span className="text-xs text-[#737373]">
-                Target: {scope === "sandbox" ? "Sandbox DB" : "Production DB"}
+                {hasPendingPreset
+                  ? "Preset selected · Ready to run"
+                  : `Target: ${
+                      scope === "sandbox" ? "Sandbox DB" : "Production DB"
+                    }`}
               </span>
               <button
                 type="button"
-                onClick={() => setRanPresetId(presetId)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#7950EE] hover:bg-[#6940DE] text-white text-xs font-semibold transition-colors cursor-pointer"
+                onClick={handleRunQuery}
+                disabled={isExecuting}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#7950EE] hover:bg-[#6940DE] disabled:opacity-70 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Play className="size-3.5" />
-                <span>Run query</span>
+                <span>{isExecuting ? "Running..." : "Run query"}</span>
               </button>
             </div>
           </div>
 
           <div
             aria-live="polite"
-            className="lg:col-span-7 py-6 lg:pl-8 space-y-4"
+            className={`lg:col-span-7 p-5 space-y-4 transition-colors duration-200 ${
+              justRan ? "bg-[#12101A]" : "bg-transparent"
+            }`}
           >
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#1C1C1C] text-xs font-mono">
               <span className="text-[#A3A3A3]">
                 {scope === "sandbox" ? "Sandbox DB" : "Production DB"} ·{" "}
                 {resultPreset.rows[scope].length} rows
               </span>
-              <span className="text-[#A3A3A3]">
-                {resultPreset.duration}
+              <span
+                className={`text-[11.5px] font-mono transition-colors ${
+                  justRan ? "text-[#F5F5F5]" : "text-[#737373]"
+                }`}
+              >
+                {isExecuting ? "..." : lastLatency}
               </span>
             </div>
 
@@ -364,17 +444,23 @@ export function DBMuxWorkbench() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1C1C1C]">
+                <tbody
+                  className={`divide-y divide-[#1C1C1C] transition-opacity duration-150 ${
+                    isExecuting ? "opacity-45" : "opacity-100"
+                  }`}
+                >
                   {resultPreset.rows[scope].map((row, idx) => (
-                    <tr key={idx} className="text-[#A3A3A3]">
+                    <tr
+                      key={`${resultPreset.id}-${scope}-${idx}`}
+                      className="text-[#A3A3A3] hover:bg-[#111111]/80 transition-colors"
+                    >
                       {row.map((cell, cIdx) => (
-                        <td
-                          key={cIdx}
-                          className={`py-2.5 pr-4 ${
-                            cIdx === 0 ? "text-[#F5F5F5] font-medium" : ""
-                          }`}
-                        >
-                          {cell}
+                        <td key={cIdx} className="py-2.5 pr-4">
+                          {renderCellContent(
+                            resultPreset.columns[cIdx],
+                            cell,
+                            cIdx === 0,
+                          )}
                         </td>
                       ))}
                     </tr>
