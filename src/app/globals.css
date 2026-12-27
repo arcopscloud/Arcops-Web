@@ -128,6 +128,25 @@ body {
   }
 }
 
+@keyframes arcops-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.arcops-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: arcops-marquee 38s linear infinite;
+}
+
+.arcops-marquee:hover .arcops-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

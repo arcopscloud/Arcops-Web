@@ -5,9 +5,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   Database,
   Globe,
+  Heart,
   Image as ImageIcon,
   KeyRound,
   Users,
+  Zap,
 } from "lucide-react";
 import { BiLogoPostgresql } from "react-icons/bi";
 import {
@@ -18,7 +20,10 @@ import {
   SiModelcontextprotocol,
   SiMongodb,
   SiRedis,
+  SiReplit,
   SiStripe,
+  SiV0,
+  SiWindsurf,
 } from "react-icons/si";
 
 export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
@@ -101,12 +106,17 @@ const ECOSYSTEM_STRIP = [
   { name: "Cursor", Icon: SiCursor },
   { name: "Claude Code", Icon: SiClaude },
   { name: "Codex / MCP", Icon: SiModelcontextprotocol },
+  { name: "Windsurf", Icon: SiWindsurf },
+  { name: "v0", Icon: SiV0 },
+  { name: "Bolt", Icon: Zap },
+  { name: "Lovable", Icon: Heart },
+  { name: "Replit", Icon: SiReplit },
   { name: "Postgres", Icon: BiLogoPostgresql },
   { name: "MongoDB", Icon: SiMongodb },
   { name: "Redis", Icon: SiRedis },
   { name: "Stripe", Icon: SiStripe },
   { name: "GitHub", Icon: SiGithub },
-  { name: "JavaScript", Icon: SiJavascript, color: "#F7DF1E" },
+  { name: "JavaScript", Icon: SiJavascript },
 ] as const;
 
 export function HeroGatewayCircuitSVG() {
@@ -388,33 +398,36 @@ export function HeroGatewayCircuitSVG() {
         </svg>
       </div>
 
-      {/* Single Ultra-Quiet 1-Line Caption */}
-      <p className="text-center text-xs text-[#737373]">
-        Always-living agent sandbox and clean production deploys, routed to isolated workspaces
-      </p>
+      {/* Quiet Label + Edge-Faded Infinite Logo Marquee */}
+      <div className="space-y-4 pt-2">
+        <p className="text-center text-xs tracking-tight text-[#737373]">
+          Works with the agents and stack you already use
+        </p>
 
-      {/* Clean Monochrome 9-Item Ecosystem Strip */}
-      <div
-        aria-label="Supported coding agents and cloud stack"
-        className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 pt-1 text-[#737373]"
-      >
-        {ECOSYSTEM_STRIP.map((item) => {
-          const Icon = item.Icon;
-          const color = "color" in item ? item.color : undefined;
-          return (
-            <div
-              key={item.name}
-              className="inline-flex items-center gap-2 text-xs font-medium tracking-tight text-[#A3A3A3]"
-            >
-              <Icon
-                className="size-3.5 text-[#737373]"
-                style={color ? { color } : undefined}
-                aria-hidden="true"
-              />
-              <span>{item.name}</span>
-            </div>
-          );
-        })}
+        <div
+          aria-label="Supported coding agents and cloud stack"
+          className="arcops-marquee relative w-full max-w-4xl mx-auto overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]"
+        >
+          <div className="arcops-marquee-track items-center gap-x-10 pr-10">
+            {[...ECOSYSTEM_STRIP, ...ECOSYSTEM_STRIP].map((item, idx) => {
+              const Icon = item.Icon;
+              const isDuplicate = idx >= ECOSYSTEM_STRIP.length;
+              return (
+                <div
+                  key={`${item.name}-${idx}`}
+                  aria-hidden={isDuplicate ? true : undefined}
+                  className="inline-flex shrink-0 items-center gap-2 text-[13px] font-medium tracking-tight text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors"
+                >
+                  <Icon
+                    className="size-4 text-[#737373]"
+                    aria-hidden="true"
+                  />
+                  <span>{item.name}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

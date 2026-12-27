@@ -145,7 +145,7 @@ export function FrontedgeMeridianHero() {
           <span className="font-mono text-[#F5F5F5]">
             {isZip
               ? "https://app-a8f2.arcopscloud.tech"
-              : "https://app.yourdomain.com"}
+              : "https://app.arcopscloud.tech"}
           </span>
           <span className="text-[#404040]">&middot;</span>
           <span className="text-[#737373]">
@@ -539,7 +539,7 @@ export function FrontedgeXRayBladeSculpture({
   return (
     <div className="w-full select-none bg-[#000000]">
       <svg
-        viewBox="0 0 640 310"
+        viewBox="0 0 690 310"
         className="w-full h-auto block"
         role="img"
         aria-label="Flat 2D three-stage security gate: Agent Direct deploy or GitHub deploy enters, server shifts sandbox access to production and scrubs private keys, and clean live production ships over HTTPS"
@@ -564,20 +564,20 @@ export function FrontedgeXRayBladeSculpture({
         {/* Gate -> Blocked Ribbon */}
         <path
           d={ribbons.toBlock.body}
-          fill={isSwap ? "#1D1216" : "#111111"}
+          fill={isSwap ? "#141010" : "#111111"}
         />
         <path
           d={ribbons.toBlock.leftStroke}
           fill="none"
-          stroke={isSwap ? "#FB7185" : "#2D2D2D"}
-          strokeWidth={isSwap ? 1.25 : 0.9}
+          stroke={isSwap ? "#991B1B" : "#2D2D2D"}
+          strokeWidth={isSwap ? 1.2 : 0.9}
           strokeLinecap="round"
         />
         <path
           d={ribbons.toBlock.rightStroke}
           fill="none"
-          stroke={isSwap ? "#FB7185" : "#262626"}
-          strokeWidth={isSwap ? 1.25 : 0.9}
+          stroke={isSwap ? "#991B1B" : "#262626"}
+          strokeWidth={isSwap ? 1.2 : 0.9}
           strokeLinecap="round"
         />
 
@@ -715,23 +715,23 @@ export function FrontedgeXRayBladeSculpture({
         <rect
           x={454}
           y={40}
-          width={162}
+          width={212}
           height={88}
           rx={12}
-          fill={isSwap ? "#1D1216" : "#111111"}
-          stroke={isSwap ? "#FB7185" : "#262626"}
-          strokeWidth={isSwap ? 1.25 : 1}
+          fill={isSwap ? "#141010" : "#111111"}
+          stroke={isSwap ? "#7F1D1D" : "#262626"}
+          strokeWidth={isSwap ? 1.2 : 1}
         />
         <g
           transform="translate(472, 74)"
-          style={{ color: isSwap ? "#FB7185" : "#737373" }}
+          style={{ color: isSwap ? "#DC2626" : "#737373" }}
         >
           <ShieldAlert size={18} strokeWidth={1.75} />
         </g>
         <text
           x={500}
-          y={80}
-          fontSize={12}
+          y={78}
+          fontSize={12.5}
           fontWeight={500}
           fill={isSwap ? "#F5F5F5" : "#A3A3A3"}
           style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
@@ -742,7 +742,7 @@ export function FrontedgeXRayBladeSculpture({
           x={500}
           y={99}
           fontSize={10.5}
-          fill={isSwap ? "#FB7185" : "#737373"}
+          fill={isSwap ? "#DC2626" : "#737373"}
           style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
         >
           sbx_ · admin_ · server
@@ -752,10 +752,10 @@ export function FrontedgeXRayBladeSculpture({
         <rect
           x={454}
           y={172}
-          width={162}
+          width={212}
           height={98}
           rx={12}
-          fill={isLive ? "#161616" : "#111111"}
+          fill={isLive ? "#141414" : "#111111"}
           stroke={isLive ? "#525252" : "#262626"}
           strokeWidth={isLive ? 1.25 : 1}
         />
@@ -779,7 +779,7 @@ export function FrontedgeXRayBladeSculpture({
           x={502}
           y={236}
           fontSize={10.5}
-          fill={isLive ? "#10B981" : "#737373"}
+          fill={isLive ? "#D4D4D4" : "#737373"}
           style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}
         >
           Zero code edits
@@ -822,8 +822,8 @@ const PIPELINE_STEPS = [
     id: 3,
     title: "Live globally over HTTPS",
     badge: "Live",
-    detail: "Instant TLS on app.yourdomain.com",
-    chips: ["https://app.yourdomain.com"],
+    detail: "Instant TLS on app.arcopscloud.tech",
+    chips: ["https://app.arcopscloud.tech"],
     live: true,
     Icon: Globe,
   },
@@ -846,7 +846,7 @@ export function FrontedgeDeploymentViewer() {
           </div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#A3A3A3] truncate">
             <Lock className="size-3 text-[#10B981] shrink-0" aria-hidden="true" />
-            <span className="text-[#F5F5F5] truncate">app.yourdomain.com</span>
+            <span className="text-[#F5F5F5] truncate">app.arcopscloud.tech</span>
             <span className="size-1.5 rounded-full bg-[#10B981] shrink-0" />
           </div>
         </div>
@@ -992,7 +992,7 @@ export function FrontedgeDeploymentViewer() {
                   <span className="size-2 rounded-full bg-[#10B981]" />
                   <span className="text-[11px] font-mono text-[#D4D4D4]">
                     {activeStep >= 3
-                      ? "https://app.yourdomain.com"
+                      ? "https://app.arcopscloud.tech"
                       : "Deploying build..."}
                   </span>
                 </div>
@@ -1093,7 +1093,7 @@ export function FrontedgeDeploymentViewer() {
                   <span>arcops deploy ./dist</span>
                 </div>
                 <div className="text-[#737373]">→ Uploading bundle...</div>
-                <div className="text-[#6EE7B7]">✓ Deployed to app.yourdomain.com</div>
+                <div className="text-[#6EE7B7]">✓ Deployed to app.arcopscloud.tech</div>
               </div>
 
               <div className="flex items-center justify-between text-xs text-[#737373]">
@@ -1128,7 +1128,7 @@ export function FrontedgeDeploymentViewer() {
                 <div className="rounded-md border border-[#222222] bg-[#000000] p-3 space-y-1">
                   <div className="text-[10px] text-[#737373]">Domain</div>
                   <div className="text-xs font-mono text-[#F5F5F5] truncate">
-                    app.yourdomain.com
+                    app.arcopscloud.tech
                   </div>
                 </div>
                 <div className="rounded-md border border-[#222222] bg-[#000000] p-3 space-y-1">

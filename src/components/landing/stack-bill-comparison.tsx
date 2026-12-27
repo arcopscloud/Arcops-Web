@@ -177,7 +177,7 @@ function BillComparisonPanel() {
             ${TOTAL_SEPARATE}/mo down to ${ARCOPS_PRO_ANNUAL}/mo
           </h3>
           <p className="text-[13px] leading-relaxed text-[#9A9A9A]">
-            One predictable bill for Pro annual ($24 monthly). Start free on
+            One predictable bill for Pro ($19/mo). Start free on
             Hobby ($0).
           </p>
         </div>

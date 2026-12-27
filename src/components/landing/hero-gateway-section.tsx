@@ -9,18 +9,23 @@ export function HeroGatewaySection() {
   return (
     <section className="relative bg-[#000000] overflow-x-clip">
       <div className="max-w-6xl mx-auto px-6 lg:px-8 pt-20 sm:pt-24 pb-16 space-y-10">
-        {/* Centered Single-Line Header */}
-        <div className="max-w-5xl mx-auto text-center space-y-5">
-          <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.04em] leading-[1.06] text-[#F5F5F5] lg:whitespace-nowrap">
-            1-Click Cloud for AI agents and humans
-          </h1>
-
-          <p className="text-[15px] sm:text-[17px] leading-[1.6] text-[#A3A3A3] max-w-[56ch] mx-auto">
-            Databases, storage, auth, checkout, and direct production deploys.
-            Always-living agent sandboxes, separated purely by API key.
+        {/* YC-Style 2-Tier Punchy Header */}
+        <div className="max-w-4xl mx-auto text-center space-y-4">
+          <p className="text-lg sm:text-2xl font-medium tracking-[-0.02em] text-[#737373]">
+            Most clouds were built for humans.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <h1 className="text-4xl sm:text-6xl lg:text-[4rem] font-semibold tracking-[-0.04em] leading-[1.04] text-[#F5F5F5]">
+            This one&apos;s built for
+            <br />
+            AI agents and humans.
+          </h1>
+
+          <p className="text-[15px] sm:text-[17px] leading-[1.55] text-[#A3A3A3] max-w-[54ch] mx-auto pt-1">
+            Databases, storage, auth, checkout, and direct deploys — separated purely by API key.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
             <Link
               href="/get-started"
               className="inline-flex items-center gap-2 h-10 px-5 rounded-lg bg-[#F5F5F5] hover:bg-white text-[#000000] text-sm font-medium transition-colors"
