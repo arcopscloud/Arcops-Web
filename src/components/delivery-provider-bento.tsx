@@ -54,6 +54,7 @@ interface DeliveryConfigState {
   vonage_from: string;
   textlocal_api_key: string;
   textlocal_sender: string;
+  mock_otp_enabled: boolean;
 }
 
 interface MaskedSecretMeta {
@@ -98,6 +99,7 @@ const INITIAL_CONFIG: DeliveryConfigState = {
   vonage_from: "",
   textlocal_api_key: "",
   textlocal_sender: "",
+  mock_otp_enabled: false,
 };
 
 const EMAIL_OPTIONS: { id: EmailProvider; label: string; hint: string }[] = [
@@ -239,6 +241,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
         vonage_from: data.vonage_from || "",
         textlocal_api_key: "",
         textlocal_sender: data.textlocal_sender || "",
+        mock_otp_enabled: Boolean(data.mock_otp_enabled),
       }));
       setSavedMeta({
         has_resend_key: Boolean(data.has_resend_key),
@@ -486,6 +489,52 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
               </div>
             </div>
           )}
+
+          {/* Test / Mock OTP Mode (per-tenant) */}
+          <div className="rounded-xl border border-[#262626] bg-[#050505] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-xs font-semibold text-[#F5F5F5]">
+                  Test OTP Mode (424242)
+                </h3>
+                <span className="px-2 py-0.5 rounded-md border border-[#262626] bg-[#0A0A0A] text-[10px] font-mono text-[#A3A3A3]">
+                  {config.mock_otp_enabled ? "ON · ₹0 cost" : "OFF"}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#737373]">
+                When enabled, OTP requests skip Paperplane/SMS/email and only accept{" "}
+                <span className="font-mono text-[#D4D4D4]">424242</span>. Always enabled out of
+                the box for <span className="font-mono text-[#A3A3A3]">sbx_</span> keys. Turn off
+                before real users sign up.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={config.mock_otp_enabled}
+              onClick={() =>
+                setConfig((prev) => ({
+                  ...prev,
+                  mock_otp_enabled: !prev.mock_otp_enabled,
+                }))
+              }
+              className={cn(
+                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer",
+                config.mock_otp_enabled
+                  ? "bg-[#F5F5F5] border-[#F5F5F5]"
+                  : "bg-[#111111] border-[#333333]"
+              )}
+            >
+              <span
+                className={cn(
+                  "inline-block size-4 rounded-full transition-transform",
+                  config.mock_otp_enabled
+                    ? "translate-x-6 bg-[#000000]"
+                    : "translate-x-1 bg-[#737373]"
+                )}
+              />
+            </button>
+          </div>
 
           {/* 2-Column Channel Config */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

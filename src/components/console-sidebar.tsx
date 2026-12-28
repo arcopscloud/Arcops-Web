@@ -11,6 +11,8 @@ import {
   Workflow,
   Zap,
   HardDrive,
+  CreditCard,
+  Send,
   Key,
   Layers,
   ChevronLeft,
@@ -76,6 +78,16 @@ const NAV_ITEMS: NavItem[] = [
     title: "BuckStream Storage",
     href: "/buckstream-console",
     icon: HardDrive,
+  },
+  {
+    title: "Payments",
+    href: "/payments",
+    icon: CreditCard,
+  },
+  {
+    title: "OTP & Delivery",
+    href: "/delivery",
+    icon: Send,
   },
   {
     title: "Settings & Keys",
