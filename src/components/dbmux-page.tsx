@@ -53,8 +53,9 @@ export function DBMuxPage() {
 
             <p className="text-[15px] sm:text-base leading-[1.65] text-[#A3A3A3] max-w-[54ch]">
               Managed Postgres &amp; Redis KV are included with your plan out of
-              the box. Bring your own MongoDB, MySQL, SQLite, external Postgres,
-              or Vector anytime, separated by API key.
+              the box, alongside built-in Queue, Pub/Sub, State, Secrets, and
+              Cron. Bring your own MongoDB, MySQL, SQLite, external Postgres, or
+              Vector anytime, separated by API key.
             </p>
 
             <div className="flex flex-wrap items-center gap-5 pt-1">
@@ -77,6 +78,24 @@ export function DBMuxPage() {
           <div className="lg:col-span-7">
             <DBMuxManifoldHeroDiagram />
           </div>
+        </div>
+
+        {/* Built-in Messaging & Coordination Primitives */}
+        <div className="mt-14 pt-8 border-t border-[#1C1C1C] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+          {[
+            { name: "Queue", desc: "Background jobs & retries" },
+            { name: "Pub/Sub", desc: "Realtime topic streaming" },
+            { name: "State", desc: "Persistent key-value state" },
+            { name: "Secrets", desc: "Scoped runtime env config" },
+            { name: "Cron", desc: "Scheduled tasks & triggers" },
+          ].map((item) => (
+            <div key={item.name} className="space-y-1">
+              <p className="text-sm font-medium text-[#F5F5F5]">{item.name}</p>
+              <p className="text-xs text-[#737373] leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
