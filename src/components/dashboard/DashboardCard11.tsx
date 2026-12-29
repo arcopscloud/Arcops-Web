@@ -47,7 +47,7 @@ export function DashboardCard11() {
       <div className="px-5 pb-2">
         <div className="w-full h-2 bg-[#0A0A0A] border border-[#222222] rounded-full overflow-hidden flex">
           <div
-            className="bg-[#7950EE] h-full transition-all duration-500"
+            className="bg-[#EDEDED] h-full transition-all duration-500"
             style={{ width: `${Math.max(pgPct > 0 ? 2 : 0, pgPct)}%` }}
             title={`PostgreSQL: ${pgPct}%`}
           />
@@ -68,11 +68,8 @@ export function DashboardCard11() {
         ) : (
           quotas.map((q) => (
             <div key={q.name} className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className={`size-2 rounded-full ${q.dotColor} shrink-0`} />
-                <span className="font-medium text-[#F5F5F5] truncate">{q.name}</span>
-              </div>
-              <span className="font-mono text-[#A3A3A3] shrink-0 ml-2 whitespace-nowrap">
+              <span className="font-medium text-[#F5F5F5] truncate min-w-0">{q.name}</span>
+              <span className="font-mono text-[#A3A3A3] shrink-0 ml-2 whitespace-nowrap tabular-nums">
                 {q.used} / {q.total} ({q.pct}%)
               </span>
             </div>

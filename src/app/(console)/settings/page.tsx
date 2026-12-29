@@ -7,25 +7,19 @@ import {
   ArrowRight,
   Check,
   Copy,
-  CreditCard,
   Download,
   FileCode2,
   KeyRound,
-  Send,
 } from "lucide-react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { ApiKeyBento } from "@/components/api-key-bento";
-import { DeliveryProviderBento } from "@/components/delivery-provider-bento";
-import { PaymentProviderBento } from "@/components/payment-provider-bento";
 import { buildAgentsMd, buildMcpConfig, getRecentSbxKey, MCP_URL } from "@/lib/agents-md";
 import { cn } from "@/lib/utils";
 
-type SettingsTab = "keys" | "delivery" | "payments" | "agents";
+type SettingsTab = "keys" | "agents";
 
 const TABS: { id: SettingsTab; label: string; Icon: React.ElementType }[] = [
   { id: "keys", label: "API Keys", Icon: KeyRound },
-  { id: "delivery", label: "OTP & Delivery", Icon: Send },
-  { id: "payments", label: "Payments", Icon: CreditCard },
   { id: "agents", label: "MCP & Agents", Icon: FileCode2 },
 ];
 
@@ -152,13 +146,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
-    if (
-      tab === "keys" ||
-      tab === "delivery" ||
-      tab === "payments" ||
-      tab === "agents" ||
-      tab === "mcp"
-    ) {
+    if (tab === "keys" || tab === "agents" || tab === "mcp") {
       const targetTab: SettingsTab = tab === "mcp" ? "agents" : tab;
       const id = requestAnimationFrame(() => setActiveTab(targetTab));
       return () => cancelAnimationFrame(id);
@@ -185,7 +173,7 @@ export default function SettingsPage() {
               Workspace Settings
             </h1>
             <p className="text-xs text-[#A3A3A3] mt-1">
-              Manage API keys, OTP delivery providers, and your AGENTS.md spec in separate sections.
+              Manage API keys and your MCP &amp; AGENTS.md setup.
             </p>
           </div>
 
@@ -233,8 +221,6 @@ export default function SettingsPage() {
             <ApiKeyBento />
           </div>
         )}
-        {activeTab === "delivery" && <DeliveryProviderBento />}
-        {activeTab === "payments" && <PaymentProviderBento />}
         {activeTab === "agents" && <AgentsMdSection />}
       </div>
     </ProtectedRoute>

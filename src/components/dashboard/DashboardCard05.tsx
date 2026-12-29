@@ -40,12 +40,9 @@ export function DashboardCard05() {
   return (
     <div className="flex flex-col col-span-full xl:col-span-6 bg-[#000000] border border-[#262626] rounded-xl transition-colors hover:border-[#3A3A3A]">
       <header className="px-5 py-3.5 border-b border-[#1C1C1C] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-emerald-500" />
-          <h2 className="font-semibold text-[#F5F5F5] tracking-tight text-sm">
-            Gateway Throughput
-          </h2>
-        </div>
+        <h2 className="font-semibold text-[#F5F5F5] tracking-tight text-sm">
+          Gateway Throughput
+        </h2>
         <span className="text-xs font-mono text-[#737373]">
           HTTP/2
         </span>
@@ -57,13 +54,7 @@ export function DashboardCard05() {
             {latest ? `${latest.reqs} req/s` : loading ? "..." : "0 req/s"}
           </div>
           {latest && prev2 && (
-            <div
-              className={`text-xs font-medium px-2 py-0.5 rounded-md ${
-                reqsDiff >= 0
-                  ? "text-emerald-400 bg-[#0A0A0A] border border-[#262626]"
-                  : "text-rose-400 bg-[#0A0A0A] border border-[#262626]"
-              }`}
-            >
+            <div className="text-xs font-mono text-[#A3A3A3] px-2 py-0.5 rounded-md bg-[#0A0A0A] border border-[#262626] tabular-nums">
               {reqsDiff >= 0 ? "+" : ""}{reqsDiff.toFixed(1)}%
             </div>
           )}
@@ -90,14 +81,14 @@ export function DashboardCard05() {
               <AreaChart data={data} margin={{ top: 10, right: 10, left: -26, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gwGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7950EE" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#7950EE" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#EDEDED" stopOpacity={0.18} />
+                    <stop offset="100%" stopColor="#EDEDED" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="time" stroke="#737373" fontSize={10} tickLine={false} axisLine={false} />
                 <YAxis stroke="#737373" fontSize={10} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Area type="monotone" dataKey="reqs" stroke="#7950EE" strokeWidth={1.75} fill="url(#gwGrad)" />
+                <Area type="monotone" dataKey="reqs" stroke="#EDEDED" strokeWidth={1.5} fill="url(#gwGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           )}

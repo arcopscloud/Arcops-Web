@@ -40,7 +40,6 @@ const NAV_ITEMS: NavItem[] = [
     title: "Get Started",
     href: "/get-started",
     icon: PlayCircle,
-    badge: "Setup",
   },
   {
     title: "Dashboard",
@@ -51,7 +50,6 @@ const NAV_ITEMS: NavItem[] = [
     title: "Database Quotas",
     href: "/database-config",
     icon: Database,
-    badge: "Managed",
   },
   {
     title: "DB Tables Browser",
@@ -72,7 +70,6 @@ const NAV_ITEMS: NavItem[] = [
     title: "Frontedge Deploys",
     href: "/frontedge-console",
     icon: Zap,
-    badge: "Edge",
   },
   {
     title: "BuckStream Storage",
@@ -208,12 +205,6 @@ export function ConsoleSidebar() {
 
       {/* Navigation Links */}
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-1 scrollbar-thin scrollbar-thumb-zinc-800">
-        {expanded && (
-          <p className="px-2.5 mb-1.5 text-[11px] font-medium text-[#737373]">
-            Services
-          </p>
-        )}
-
         {NAV_ITEMS.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -242,14 +233,7 @@ export function ConsoleSidebar() {
               />
 
               {expanded && (
-                <div className="flex items-center justify-between flex-1 min-w-0">
-                  <span className="truncate">{item.title}</span>
-                  {item.badge && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#0A0A0A] text-[#A3A3A3] border border-[#262626]">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
+                <span className="truncate flex-1 min-w-0">{item.title}</span>
               )}
             </Link>
           );

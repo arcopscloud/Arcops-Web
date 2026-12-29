@@ -165,7 +165,7 @@ function SecretInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={isSaved ? "Leave blank to keep saved secret" : placeholder}
-          className="w-full px-3 py-2 pr-9 rounded-lg bg-[#000000] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE] transition-colors"
+          className="w-full px-3 py-2 pr-9 rounded-lg bg-[#000000] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252] transition-colors"
         />
         <button
           type="button"
@@ -435,7 +435,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                     onChange={(e) =>
                       setConfig((prev) => ({ ...prev, paperplane_url: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE] transition-colors"
+                    className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252] transition-colors"
                   />
                 </div>
 
@@ -464,7 +464,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, paperplane_from_email: e.target.value }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE] transition-colors"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252] transition-colors"
                     />
                   </div>
                 )}
@@ -482,7 +482,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, paperplane_from_phone: e.target.value }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE] transition-colors"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252] transition-colors"
                     />
                   </div>
                 )}
@@ -565,7 +565,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       className={cn(
                         "p-3 rounded-lg border text-left transition-colors cursor-pointer",
                         active
-                          ? "border-[#7950EE] bg-[#161616] text-white"
+                          ? "border-[#525252] bg-[#141414] text-white"
                           : "border-[#262626] bg-[#111111] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                       )}
                     >
@@ -610,7 +610,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           resend_from_address: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                 </div>
@@ -631,7 +631,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, smtp_host: e.target.value }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -650,7 +650,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           smtp_port: parseInt(e.target.value || "587", 10),
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -665,7 +665,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, smtp_username: e.target.value }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                   <SecretInput
@@ -694,7 +694,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           smtp_from_address: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                 </div>
@@ -728,7 +728,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       className={cn(
                         "p-3 rounded-lg border text-left transition-colors cursor-pointer",
                         active
-                          ? "border-[#7950EE] bg-[#161616] text-white"
+                          ? "border-[#525252] bg-[#141414] text-white"
                           : "border-[#262626] bg-[#111111] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                       )}
                     >
@@ -764,7 +764,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           twilio_account_sid: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                   <SecretInput
@@ -794,7 +794,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                             twilio_from_phone: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                        className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                       />
                     </div>
                   ) : (
@@ -814,7 +814,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                             twilio_service_sid: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                        className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                       />
                     </div>
                   )}
@@ -852,7 +852,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           messagebird_originator: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                 </div>
@@ -876,7 +876,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           vonage_api_key: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                   <SecretInput
@@ -902,7 +902,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                       onChange={(e) =>
                         setConfig((prev) => ({ ...prev, vonage_from: e.target.value }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                 </div>
@@ -936,7 +936,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
                           textlocal_sender: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#7950EE]"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-[#262626] text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-[#525252]"
                     />
                   </div>
                 </div>
@@ -967,7 +967,7 @@ export function DeliveryProviderBento({ className }: { className?: string }) {
               role="status"
               className="rounded-lg border border-[#2E2E2E] bg-[#0A0A0A] px-4 py-3 flex items-center gap-2 text-xs text-[#F5F5F5]"
             >
-              <Check className="size-4 shrink-0 text-emerald-400" />
+              <Check className="size-4 shrink-0 text-[#EDEDED]" />
               <span>{statusMessage}</span>
             </div>
           )}

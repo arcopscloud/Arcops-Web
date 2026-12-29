@@ -30,7 +30,7 @@ export default function Dashboard() {
         {showPaymentSuccess && (
           <div className="p-4 rounded-xl bg-[#0A0A0A] border border-[#2E2E2E] text-[#F5F5F5] text-sm flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="p-2 bg-[#141414] border border-[#262626] rounded-lg text-emerald-400 shrink-0">
+              <span className="p-2 bg-[#141414] border border-[#262626] rounded-lg text-[#EDEDED] shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
               <div>

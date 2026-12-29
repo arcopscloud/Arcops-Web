@@ -227,14 +227,14 @@ function KVConsoleInner() {
           value={newKey}
           onChange={(e) => setNewKey(e.target.value)}
           placeholder="Key (e.g. session:user_1)"
-          className="md:col-span-4 px-3 py-2 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#7950EE]"
+          className="md:col-span-4 px-3 py-2 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#525252]"
         />
         <input
           type="text"
           value={newValue}
           onChange={(e) => setNewValue(e.target.value)}
           placeholder="Value"
-          className="md:col-span-4 px-3 py-2 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#7950EE]"
+          className="md:col-span-4 px-3 py-2 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#525252]"
         />
         <input
           type="number"
@@ -243,7 +243,7 @@ function KVConsoleInner() {
           onChange={(e) => setNewTTL(e.target.value)}
           placeholder="TTL (s)"
           title="TTL in seconds (0 = no expiry)"
-          className="md:col-span-2 px-3 py-2 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#7950EE]"
+          className="md:col-span-2 px-3 py-2 rounded-md border border-[#262626] bg-[#000000] text-xs font-mono text-[#F5F5F5] placeholder-[#525252] focus:outline-none focus:border-[#525252]"
         />
         <button
           type="submit"
@@ -304,7 +304,7 @@ function KVConsoleInner() {
                     </td>
                     <td className="py-2.5 px-4">
                       {entry.found ? (
-                        <span className="inline-flex px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-900/60 text-emerald-400 text-[10px]">
+                        <span className="inline-flex px-2 py-0.5 rounded bg-[#0A0A0A] border border-[#262626] text-[#EDEDED] text-[10px]">
                           {entry.ttlSeconds ? `${entry.ttlSeconds}s` : "active"}
                         </span>
                       ) : (
@@ -322,7 +322,7 @@ function KVConsoleInner() {
                             title="Copy value"
                           >
                             {copiedKey === entry.key ? (
-                              <Check className="size-3.5 text-emerald-400" />
+                              <Check className="size-3.5 text-[#EDEDED]" />
                             ) : (
                               <Copy className="size-3.5" />
                             )}

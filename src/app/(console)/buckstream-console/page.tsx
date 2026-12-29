@@ -195,7 +195,7 @@ export default function BuckstreamConsolePage() {
                     </td>
                     <td className="py-3 px-4 font-mono text-[#737373]">{asset.size}</td>
                     <td className="py-3 px-4 font-mono">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-[#0A0A0A] text-emerald-400 border border-[#262626]">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-[#0A0A0A] text-[#EDEDED] border border-[#262626]">
                         {asset.time}
                       </span>
                     </td>
@@ -211,7 +211,7 @@ export default function BuckstreamConsolePage() {
                         </button>
                         <button
                           onClick={() => handleDelete(asset.rawKey)}
-                          className="p-1.5 rounded-md text-[#737373] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-md text-[#737373] hover:text-red-400 hover:bg-white/[0.04] transition-colors cursor-pointer"
                           title="Delete File"
                         >
                           <Trash2 className="size-3.5" />

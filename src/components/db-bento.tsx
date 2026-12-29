@@ -502,7 +502,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                     className={cn(
                       "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer shrink-0",
                       isManaged
-                        ? "bg-[#000000] text-emerald-400 border-[#262626] hover:border-[#404040]"
+                        ? "bg-[#000000] text-[#EDEDED] border-[#262626] hover:border-[#404040]"
                         : isByodActive
                           ? "bg-[#000000] text-[#D4D4D4] border-[#262626] hover:border-[#404040]"
                           : "bg-[#000000] text-[#D4D4D4] border-[#262626] hover:border-[#404040]"
@@ -531,7 +531,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-[#1C1C1C] overflow-hidden">
                     <div
-                      className="h-full bg-[#7950EE] rounded-full"
+                      className="h-full bg-[#EDEDED] rounded-full"
                       style={{ width: `${Math.min(100, Math.max(1, (db.quotaUsedMb / db.quotaMaxMb) * 100))}%` }}
                     />
                   </div>
@@ -605,8 +605,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
                 <ArrowRightLeft className="size-4 text-[#A3A3A3] shrink-0" />
                 <span className="text-xs font-medium text-[#A3A3A3] font-sans">Current Mode:</span>
                 {activeDb.status === "managed" ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans font-medium bg-[#0A0A0A] border border-[#262626] text-emerald-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-sans font-medium bg-[#0A0A0A] border border-[#262626] text-[#EDEDED]">
                     Managed Cloud Pool
                   </span>
                 ) : (
@@ -630,9 +629,9 @@ CREATE TABLE IF NOT EXISTS tenant_records (
               <h4 className="text-xs font-medium text-[#A3A3A3] font-sans">
                 Connection Endpoint &amp; Schemas
               </h4>
-              <div className="p-3.5 rounded-lg bg-[#000000] border border-[#222222] font-mono text-xs text-emerald-400 flex items-center justify-between">
+              <div className="p-3.5 rounded-lg bg-[#000000] border border-[#222222] font-mono text-xs text-[#EDEDED] flex items-center justify-between">
                 <span className="truncate">{activeDb.endpoint}</span>
-                <ShieldCheck className="size-4 text-emerald-400 shrink-0 ml-2" />
+                <ShieldCheck className="size-4 text-[#A3A3A3] shrink-0 ml-2" />
               </div>
 
               <div className="grid grid-cols-2 gap-3 mt-1">
@@ -705,8 +704,8 @@ CREATE TABLE IF NOT EXISTS tenant_records (
             </button>
 
             <div className="flex items-center gap-3.5">
-              <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-700 text-emerald-400">
-                <Terminal className="size-6" />
+              <div className="p-3 rounded-lg bg-[#0A0A0A] border border-[#262626] text-[#EDEDED]">
+                <Terminal className="size-5" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-white font-sans">Execute SQL Migration Script</h3>
@@ -719,7 +718,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
               value={sqlScriptInput}
               onChange={(e) => setSqlScriptInput(e.target.value)}
               placeholder="Paste SQL statements (e.g. CREATE TABLE my_table (id SERIAL PRIMARY KEY, name TEXT);)"
-              className="w-full p-4 bg-zinc-900 border border-zinc-800 rounded-xl text-xs sm:text-sm font-mono text-emerald-300 focus:outline-none focus:border-zinc-600 transition-all"
+              className="w-full p-4 bg-[#050505] border border-[#222222] rounded-md text-xs sm:text-sm font-mono text-[#EDEDED] focus:outline-none focus:border-[#525252] transition-colors"
             />
 
             {sqlMessage && (
@@ -738,7 +737,7 @@ CREATE TABLE IF NOT EXISTS tenant_records (
               <button
                 onClick={handleExecuteSqlScript}
                 disabled={isExecutingSql || !sqlScriptInput.trim()}
-                className="h-10 px-6 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold font-sans transition-all shadow-md shadow-emerald-600/25 cursor-pointer flex items-center gap-2"
+                className="h-9 px-4 bg-[#EDEDED] hover:bg-white disabled:opacity-50 text-[#000000] rounded-md text-xs sm:text-sm font-medium font-sans transition-colors cursor-pointer flex items-center gap-2"
               >
                 {isExecutingSql ? (
                   <>

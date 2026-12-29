@@ -188,7 +188,7 @@ export function TablesPage() {
 
           <button
             onClick={() => setIsCreateTableOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#7950ee] hover:bg-[#6940de] text-white shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-medium bg-[#EDEDED] hover:bg-white text-[#000000] transition-colors cursor-pointer"
           >
             <Plus className="size-3.5" />
             <span>New Table</span>
@@ -255,7 +255,7 @@ export function TablesPage() {
                   <td className="py-3 px-4 text-zinc-400">{t.size}</td>
                   <td className="py-3 px-4">
                     {t.realtime ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-400 text-[11px] bg-zinc-900 px-2 py-0.5 rounded-full border border-zinc-700 font-sans">
+                      <span className="inline-flex items-center gap-1 text-[#EDEDED] text-[11px] bg-[#0A0A0A] px-2 py-0.5 rounded border border-[#262626] font-sans">
                         <Check className="size-3" /> Enabled
                       </span>
                     ) : (

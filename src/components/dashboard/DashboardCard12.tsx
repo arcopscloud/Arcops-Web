@@ -39,17 +39,10 @@ function timeAgo(iso?: string): string {
 }
 
 function statusColor(s: string): string {
-  if (s === "success" || s === "ready") return "text-emerald-400";
-  if (s === "failed" || s === "error") return "text-rose-400";
-  if (s === "building" || s === "pending") return "text-amber-400";
-  return "text-[#A3A3A3]";
-}
-
-function statusDot(s: string): string {
-  if (s === "success" || s === "ready") return "bg-emerald-400";
-  if (s === "failed" || s === "error") return "bg-rose-400";
-  if (s === "building" || s === "pending") return "bg-amber-400";
-  return "bg-[#737373]";
+  if (s === "success" || s === "ready") return "text-[#EDEDED]";
+  if (s === "failed" || s === "error") return "text-red-400";
+  if (s === "building" || s === "pending") return "text-[#A3A3A3]";
+  return "text-[#737373]";
 }
 
 export function DashboardCard12() {
@@ -165,11 +158,8 @@ export function DashboardCard12() {
                               {name}
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 text-[11px] font-mono ${statusColor(status)}`}
+                              className={`text-[11px] font-mono ${statusColor(status)}`}
                             >
-                              <span
-                                className={`size-1.5 rounded-full ${statusDot(status)}`}
-                              />
                               {status}
                             </span>
                           </div>

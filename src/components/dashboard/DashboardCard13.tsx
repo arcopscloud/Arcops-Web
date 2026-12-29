@@ -81,8 +81,8 @@ export function DashboardCard13() {
                       >
                         {copiedId === k.id ? (
                           <>
-                            <Check className="size-3 text-emerald-400" />
-                            <span className="text-emerald-400">Copied</span>
+                            <Check className="size-3 text-[#EDEDED]" />
+                            <span className="text-[#EDEDED]">Copied</span>
                           </>
                         ) : (
                           <>

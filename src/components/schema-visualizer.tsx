@@ -55,62 +55,62 @@ function formatPgDataType(rawType: string): string {
 // Arcops themed Table Node Component
 function SupabaseTableNode({ data }: NodeProps<SupabaseNode>) {
   return (
-    <div className="w-96 rounded-lg bg-black border border-zinc-700 shadow-[0_12px_40px_rgba(0,0,0,0.9)] overflow-hidden font-sans select-none hover:border-zinc-600 hover: transition-all ">
+    <div className="w-96 rounded-md bg-black border border-[#262626] overflow-hidden font-sans select-none hover:border-[#404040] transition-colors">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 bg-black border-b border-zinc-800">
-        <div className="flex items-center gap-3">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 ">
-            <Table2 className="size-4" />
+      <div className="flex items-center justify-between px-4 py-3 bg-black border-b border-[#1F1F1F]">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-7 items-center justify-center rounded-md bg-[#0A0A0A] border border-[#262626] text-[#D4D4D4]">
+            <Table2 className="size-3.5" />
           </div>
-          <span className="font-bold text-white text-base font-['Outfit'] tracking-tight truncate max-w-[230px]">{data.label}</span>
+          <span className="font-medium text-[#EDEDED] text-sm tracking-tight truncate max-w-[230px]">{data.label}</span>
         </div>
-        <button type="button" className="text-zinc-400 hover:text-white transition-colors p-1 rounded-md hover:bg-white/10 cursor-pointer">
+        <button type="button" className="text-[#666666] hover:text-[#EDEDED] transition-colors p-1 rounded-md hover:bg-white/5 cursor-pointer">
           <MoreVertical className="size-4" />
         </button>
       </div>
 
       {/* Columns */}
-      <div className="flex flex-col divide-y divide-white/5 bg-zinc-950/70 font-sans">
+      <div className="flex flex-col divide-y divide-[#161616] bg-[#050505] font-sans">
         {data.columns.map((col) => (
           <div
             key={col.name}
-            className="relative flex items-center justify-between px-5 py-3 hover:bg-zinc-900 transition-colors group"
+            className="relative flex items-center justify-between px-4 py-2.5 hover:bg-white/[0.02] transition-colors group"
           >
             {/* Left Connect Handle */}
             <Handle
               type="target"
               position={Position.Left}
               id={`${col.name}-left`}
-              className="!w-3 !h-3 !bg-purple-500 !border-none !-left-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="!w-2.5 !h-2.5 !bg-[#737373] !border-none !-left-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
             />
 
             {/* Icon + Column Name */}
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
               {col.isPk ? (
                 <span title="Primary Key" className="flex items-center justify-center shrink-0">
-                  <Key className="size-4 text-amber-400" />
+                  <Key className="size-3.5 text-[#EDEDED]" />
                 </span>
               ) : col.isUnique ? (
                 <span title="Unique" className="flex items-center justify-center shrink-0">
-                  <Fingerprint className="size-4 text-emerald-400" />
+                  <Fingerprint className="size-3.5 text-[#A3A3A3]" />
                 </span>
               ) : col.isNullable ? (
-                <span className="inline-block size-2 rounded-full border border-zinc-500 shrink-0 ml-0.5" title="Nullable" />
+                <span className="text-[10px] font-mono text-[#555555] w-3.5 text-center shrink-0" title="Nullable">?</span>
               ) : (
-                <span className="inline-block size-2 rounded-full bg-zinc-300 shrink-0 ml-0.5" title="Non-Nullable" />
+                <span className="text-[10px] font-mono text-[#A3A3A3] w-3.5 text-center shrink-0" title="Non-Nullable">!</span>
               )}
-              <span className="font-semibold text-zinc-100 group-hover:text-white transition-colors truncate font-sans text-xs sm:text-sm">{col.name}</span>
+              <span className="font-medium text-[#D4D4D4] group-hover:text-white transition-colors truncate text-xs">{col.name}</span>
             </div>
 
-            {/* Data Type Pill */}
-            <span className="text-[11px] text-zinc-200 font-mono font-bold shrink-0 bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded-md">{col.type}</span>
+            {/* Data Type */}
+            <span className="text-[11px] text-[#888888] font-mono shrink-0">{col.type}</span>
 
             {/* Right Connect Handle */}
             <Handle
               type="source"
               position={Position.Right}
               id={`${col.name}-right`}
-              className="!w-3 !h-3 !bg-purple-500 !border-none !-right-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="!w-2.5 !h-2.5 !bg-[#737373] !border-none !-right-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
             />
           </div>
         ))}
@@ -269,7 +269,7 @@ export function SchemaVisualizerPage() {
             disabled={rawTables.length === 0}
             className="h-9 py-0 px-3.5 text-xs font-mono gap-1.5"
           >
-            {copiedSql ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-[#A3A3A3]" />}
+            {copiedSql ? <Check className="size-3.5 text-[#EDEDED]" /> : <Copy className="size-3.5 text-[#A3A3A3]" />}
             <span>{copiedSql ? "Copied" : "Copy DDL"}</span>
           </PopButton>
 
@@ -320,22 +320,22 @@ export function SchemaVisualizerPage() {
 
             {/* Dark Legend Panel */}
             <Panel position="bottom-center" className="!mb-4">
-              <div className="flex items-center gap-6 px-5 py-2.5 rounded-lg bg-[#000000] border border-[#262626] text-xs font-mono text-[#D4D4D4]">
+              <div className="flex items-center gap-6 px-4 py-2 rounded-md bg-[#000000] border border-[#222222] text-xs font-mono text-[#888888]">
                 <div className="flex items-center gap-1.5">
-                  <Key className="size-3.5 text-amber-400" />
-                  <span className="text-zinc-200 font-medium">Primary key</span>
+                  <Key className="size-3 text-[#EDEDED]" />
+                  <span>Primary key</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Fingerprint className="size-3.5 text-emerald-400" />
-                  <span className="text-zinc-200 font-medium">Unique</span>
+                  <Fingerprint className="size-3 text-[#A3A3A3]" />
+                  <span>Unique</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-block size-2 rounded-full border border-zinc-400" />
-                  <span className="text-zinc-200 font-medium">Nullable</span>
+                  <span className="text-[#555555]">?</span>
+                  <span>Nullable</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-block size-2 rounded-full bg-zinc-300" />
-                  <span className="text-zinc-200 font-medium">Non-Nullable</span>
+                  <span className="text-[#A3A3A3]">!</span>
+                  <span>Required</span>
                 </div>
               </div>
             </Panel>
