@@ -34,37 +34,13 @@ export function PaperplaneVectorMark({
   className?: string;
 }) {
   return (
-    <svg
+    <image
+      href="/paperplane.png"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
+      preserveAspectRatio="xMidYMid meet"
       className={className}
-    >
-      <path
-        d="M21.25 3.25L2.75 10.65L9.9 13.6L21.25 3.25Z"
-        fill="#F5F5F5"
-        fillOpacity={0.14}
-        stroke="#F5F5F5"
-        strokeWidth={1.35}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M21.25 3.25L14.35 20.75L9.9 13.6L21.25 3.25Z"
-        fill="#141414"
-        stroke="#F5F5F5"
-        strokeWidth={1.35}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.9 13.6V19.1L12.85 16.05"
-        stroke="#A3A3A3"
-        strokeWidth={1.25}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    />
   );
 }
 

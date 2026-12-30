@@ -76,28 +76,44 @@ const SERVICE_NODES: ServiceNode[] = [
     id: "dbmux",
     title: "Database",
     href: "/dbmux",
-    y: 45,
+    y: 35,
     renderIcon: () => <Database size={16} strokeWidth={1.75} aria-hidden="true" />,
   },
   {
     id: "buckstream",
     title: "Media & Files",
     href: "/buckstream",
-    y: 105,
+    y: 95,
     renderIcon: () => <ImageIcon size={16} strokeWidth={1.75} aria-hidden="true" />,
   },
   {
     id: "arcauth",
     title: "Auth & Checkout",
     href: "/arcauth",
-    y: 165,
+    y: 155,
     renderIcon: () => <Users size={16} strokeWidth={1.75} aria-hidden="true" />,
   },
   {
+    id: "paperplane",
+    title: "Email / Mobile OTP",
+    href: "/paperplane",
+    y: 215,
+    renderIcon: () => (
+      <image
+        href="/paperplane.png"
+        x={-1}
+        y={-1}
+        width={18}
+        height={18}
+        preserveAspectRatio="xMidYMid meet"
+      />
+    ),
+  },
+  {
     id: "frontedge",
-    title: "Direct Deploy",
+    title: "App Deploy",
     href: "/frontedge",
-    y: 225,
+    y: 275,
     renderIcon: () => <Globe size={16} strokeWidth={1.75} aria-hidden="true" />,
   },
 ];
@@ -133,13 +149,13 @@ export function HeroGatewayCircuitSVG() {
       <div className="w-full max-w-5xl mx-auto select-none">
         <svg
           className="block w-full h-auto overflow-visible"
-          viewBox="0 0 960 270"
+          viewBox="0 0 960 310"
           role="img"
-          aria-label="Arcops 1-Click Cloud architecture connecting AI Agent on Sandbox key and Your App on Prod keys through one Arcops hub to Database, Media & Files, Auth & Checkout, and Direct Deploy"
+          aria-label="Arcops 1-Click Cloud architecture connecting AI Agent on Sandbox key and Your App on Prod keys through one Arcops hub to Database, Media & Files, Auth & Checkout, Email / Mobile OTP, and App Deploy"
         >
           {/* Left -> Center Smooth 2D Bézier Curves (Both Visible Together) */}
           <motion.path
-            d="M 244 82 C 338 82, 338 135, 432 135"
+            d="M 244 82 C 338 82, 338 155, 432 155"
             fill="none"
             stroke={sandboxAccent ? "#7950EE" : "#2E2E2E"}
             strokeWidth={sandboxAccent ? 1.55 : 1.2}
@@ -149,7 +165,7 @@ export function HeroGatewayCircuitSVG() {
             transition={{ duration: reducedMotion ? 0 : 0.45, ease: SMOOTH_EASE }}
           />
           <motion.path
-            d="M 244 188 C 338 188, 338 135, 432 135"
+            d="M 244 228 C 338 228, 338 155, 432 155"
             fill="none"
             stroke={prodAccent ? "#7950EE" : "#484848"}
             strokeWidth={prodAccent ? 1.55 : 1.25}
@@ -159,13 +175,13 @@ export function HeroGatewayCircuitSVG() {
             transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.06, ease: SMOOTH_EASE }}
           />
 
-          {/* Center -> Right 4 Smooth Fan-Out 2D Bézier Curves */}
+          {/* Center -> Right 5 Smooth Fan-Out 2D Bézier Curves */}
           {SERVICE_NODES.map((node, idx) => {
             const isHighlighted = hoveredService === node.id;
             return (
               <motion.path
                 key={`curve-${node.id}`}
-                d={`M 528 135 C 628 135, 628 ${node.y}, 728 ${node.y}`}
+                d={`M 528 155 C 628 155, 628 ${node.y}, 728 ${node.y}`}
                 fill="none"
                 stroke={isHighlighted ? "#7950EE" : "#2E2E2E"}
                 strokeWidth={isHighlighted ? 1.6 : 1.2}
@@ -183,9 +199,9 @@ export function HeroGatewayCircuitSVG() {
 
           {/* Crisp Terminal Dots (Zero Arrowheads, Zero Dashes) */}
           <circle cx={244} cy={82} r={2.5} fill={sandboxAccent ? "#7950EE" : "#444444"} />
-          <circle cx={244} cy={188} r={2.5} fill={prodAccent ? "#7950EE" : "#525252"} />
-          <circle cx={432} cy={135} r={2.5} fill="#7950EE" />
-          <circle cx={528} cy={135} r={2.5} fill="#7950EE" />
+          <circle cx={244} cy={228} r={2.5} fill={prodAccent ? "#7950EE" : "#525252"} />
+          <circle cx={432} cy={155} r={2.5} fill="#7950EE" />
+          <circle cx={528} cy={155} r={2.5} fill="#7950EE" />
           {SERVICE_NODES.map((node) => (
             <circle
               key={`dot-${node.id}`}
@@ -246,6 +262,18 @@ export function HeroGatewayCircuitSVG() {
             </text>
           </g>
 
+          <text
+            x={150}
+            y={159}
+            textAnchor="middle"
+            fontSize={11}
+            fontWeight={500}
+            fill="#666666"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+          >
+            Identical workspaces
+          </text>
+
           <g
             onMouseEnter={() => setHoveredIngress("production")}
             onMouseLeave={() => setHoveredIngress(null)}
@@ -253,7 +281,7 @@ export function HeroGatewayCircuitSVG() {
           >
             <rect
               x={56}
-              y={158}
+              y={198}
               width={188}
               height={60}
               rx={12}
@@ -263,7 +291,7 @@ export function HeroGatewayCircuitSVG() {
             />
             <rect
               x={68}
-              y={171}
+              y={211}
               width={34}
               height={34}
               rx={8}
@@ -271,12 +299,12 @@ export function HeroGatewayCircuitSVG() {
               stroke="#262626"
               strokeWidth={1}
             />
-            <g transform="translate(77, 180)" style={{ color: "#F7DF1E" }}>
+            <g transform="translate(77, 220)" style={{ color: "#F7DF1E" }}>
               <SiJavascript size={16} aria-hidden="true" />
             </g>
             <text
               x={114}
-              y={184}
+              y={224}
               fontSize={13}
               fontWeight={500}
               fill="#F5F5F5"
@@ -286,7 +314,7 @@ export function HeroGatewayCircuitSVG() {
             </text>
             <text
               x={114}
-              y={201}
+              y={241}
               fontSize={11}
               fill="#737373"
               style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
@@ -299,7 +327,7 @@ export function HeroGatewayCircuitSVG() {
           <g>
             <rect
               x={432}
-              y={87}
+              y={107}
               width={96}
               height={96}
               rx={20}
@@ -309,7 +337,7 @@ export function HeroGatewayCircuitSVG() {
             />
             <rect
               x={461}
-              y={104}
+              y={124}
               width={38}
               height={38}
               rx={10}
@@ -317,12 +345,12 @@ export function HeroGatewayCircuitSVG() {
               stroke="#262626"
               strokeWidth={1}
             />
-            <g transform="translate(471, 114)" style={{ color: "#F5F5F5" }}>
+            <g transform="translate(471, 134)" style={{ color: "#F5F5F5" }}>
               <KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />
             </g>
             <text
               x={480}
-              y={165}
+              y={185}
               textAnchor="middle"
               fontSize={12.5}
               fontWeight={500}
@@ -333,7 +361,7 @@ export function HeroGatewayCircuitSVG() {
             </text>
             <text
               x={480}
-              y={204}
+              y={224}
               textAnchor="middle"
               fontSize={11}
               fontWeight={500}
@@ -344,7 +372,7 @@ export function HeroGatewayCircuitSVG() {
             </text>
           </g>
 
-          {/* RIGHT COLUMN: 4 Minimal Upright Clickable Icon Rows */}
+          {/* RIGHT COLUMN: 5 Minimal Upright Clickable Icon Rows */}
           {SERVICE_NODES.map((node) => {
             const isHovered = hoveredService === node.id;
             return (
@@ -359,7 +387,7 @@ export function HeroGatewayCircuitSVG() {
                 <rect
                   x={728}
                   y={node.y - 22}
-                  width={184}
+                  width={196}
                   height={44}
                   rx={10}
                   fill="#0A0A0A"

@@ -21,8 +21,8 @@ export function HeroGatewaySection() {
             AI agents and humans.
           </h1>
 
-          <p className="text-[15px] sm:text-[17px] leading-[1.55] text-[#A3A3A3] max-w-[54ch] mx-auto pt-1">
-            Databases, storage, auth, checkout, and direct deploys — separated purely by API key.
+          <p className="text-[13px] sm:text-[15px] leading-[1.55] text-[#A3A3A3] max-w-3xl mx-auto pt-1 sm:whitespace-nowrap">
+            Databases, storage, auth, OTP, payments, and app deploys isolated by API key.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
