@@ -5,6 +5,8 @@ import { Tabs } from "@base-ui/react/tabs";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Check,
+  CheckCircle2,
+  Clock,
   Cloud,
   Code2,
   Copy,
@@ -124,166 +126,263 @@ function FlatPin({
  * Zero outer border box, zero toggle bar.
  */
 export function PaperplaneOrigamiHero() {
-  const [hoveredRoute, setHoveredRoute] = useState<RouteId | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
-  const scene = useMemo(() => {
-    const emailRibbon = inkDoubleRibbon(
-      [
-        [148, 144],
-        [286, 86],
-        [422, 84],
-      ],
-      6.4,
-      1.2,
-      [0.35, 0.85],
-      22
-    );
+  const leftNodes = [
+    { id: "send", label: "Send", sub: "pp.send()", y: 66 },
+    { id: "verify", label: "Verify", sub: "$0 fee", y: 150 },
+    { id: "logs", label: "Logs", sub: "pp.logs()", y: 234 },
+  ];
 
-    const mobileRibbon = inkDoubleRibbon(
-      [
-        [148, 156],
-        [286, 214],
-        [422, 216],
-      ],
-      6.4,
-      1.2,
-      [0.35, 0.85],
-      22
-    );
+  const rightNodes = [
+    {
+      id: "email",
+      label: "Email OTP",
+      sub: "AWS SES",
+      y: 102,
+      icon: <Mail size={15} strokeWidth={1.75} aria-hidden="true" />,
+    },
+    {
+      id: "mobile",
+      label: "WhatsApp / SMS",
+      sub: "Meta · SNS",
+      y: 198,
+      icon: <Smartphone size={15} strokeWidth={1.75} aria-hidden="true" />,
+    },
+  ];
 
-    return { emailRibbon, mobileRibbon };
-  }, []);
-
-  const emailLit = hoveredRoute === "all" || hoveredRoute === "email";
-  const mobileLit = hoveredRoute === "all" || hoveredRoute === "mobile";
+  const isLit = (id: string) =>
+    hovered === "hub" ||
+    hovered === id ||
+    ((hovered === "send" || hovered === "verify") && (id === "email" || id === "mobile"));
 
   return (
     <div className="w-full select-none">
       <svg
-        viewBox="0 0 580 300"
+        viewBox="0 0 600 300"
         className="block w-full h-auto"
         role="img"
-        aria-label="Paperplane dispatch diagram routing OTP verification codes to Email OTP and WhatsApp or SMS"
+        aria-label="Paperplane flow diagram connecting Send, Verify, and Logs through Paperplane to Email OTP and WhatsApp or SMS"
       >
-        {/* Two Calm Double-Stroke Ink Trajectories */}
-        {[
-          { id: "email", rib: scene.emailRibbon, on: emailLit },
-          { id: "mobile", rib: scene.mobileRibbon, on: mobileLit },
-        ].map((arc) => (
-          <g key={arc.id}>
+        {/* Subtle Dashed Outer Group on Left (Matches Frontedge Diagram Language) */}
+        <rect
+          x={14}
+          y={24}
+          width={168}
+          height={252}
+          rx={14}
+          fill="none"
+          stroke="#1F1F1F"
+          strokeWidth={1}
+          strokeDasharray="4 4"
+        />
+
+        {/* Left -> Hub Bezier Curves */}
+        {leftNodes.map((n) => {
+          const lit = isLit(n.id);
+          return (
             <path
-              d={arc.rib.body}
-              fill={arc.on ? "#141414" : "#0A0A0A"}
-              className="transition-colors duration-200"
-            />
-            <path
-              d={arc.rib.leftStroke}
+              key={`in-${n.id}`}
+              d={`M 170 ${n.y} C 210 ${n.y}, 210 150, 248 150`}
               fill="none"
-              stroke={arc.on ? "#7950EE" : "#262626"}
-              strokeWidth={arc.on ? 1.3 : 0.95}
+              stroke={lit ? "#7950EE" : "#262626"}
+              strokeWidth={lit ? 1.5 : 1.1}
               strokeLinecap="round"
               className="transition-colors duration-200"
             />
+          );
+        })}
+
+        {/* Hub -> Right Bezier Curves */}
+        {rightNodes.map((n) => {
+          const lit = isLit(n.id);
+          return (
             <path
-              d={arc.rib.rightStroke}
+              key={`out-${n.id}`}
+              d={`M 352 150 C 390 150, 390 ${n.y}, 424 ${n.y}`}
               fill="none"
-              stroke={arc.on ? "#7950EE" : "#1F1F1F"}
-              strokeWidth={arc.on ? 1.3 : 0.95}
+              stroke={lit ? "#7950EE" : "#262626"}
+              strokeWidth={lit ? 1.5 : 1.1}
               strokeLinecap="round"
               className="transition-colors duration-200"
             />
-          </g>
-        ))}
+          );
+        })}
 
-        {/* Left Dispatch Hub */}
+        {/* Left Column: Send / Verify / Logs */}
+        {leftNodes.map((n) => {
+          const lit = isLit(n.id);
+          return (
+            <g
+              key={n.id}
+              onMouseEnter={() => setHovered(n.id)}
+              onMouseLeave={() => setHovered(null)}
+              className="cursor-pointer"
+            >
+              <rect
+                x={26}
+                y={n.y - 26}
+                width={144}
+                height={52}
+                rx={10}
+                fill="#0A0A0A"
+                stroke={lit ? "#7950EE" : "#262626"}
+                strokeWidth={lit ? 1.35 : 1.1}
+                className="transition-colors duration-200"
+              />
+              <rect
+                x={36}
+                y={n.y - 15}
+                width={30}
+                height={30}
+                rx={7}
+                fill={lit ? "#141414" : "#111111"}
+                stroke={lit ? "#525252" : "#262626"}
+                strokeWidth={1}
+                className="transition-colors duration-200"
+              />
+              <g
+                transform={`translate(44, ${n.y - 7})`}
+                style={{ color: lit ? "#F5F5F5" : "#A3A3A3" }}
+              >
+                {n.id === "send" ? (
+                  <Code2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                ) : n.id === "verify" ? (
+                  <CheckCircle2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </g>
+              <text
+                x={76}
+                y={n.y - 2}
+                fontSize={12}
+                fontWeight={500}
+                fill="#F5F5F5"
+                style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+              >
+                {n.label}
+              </text>
+              <text
+                x={76}
+                y={n.y + 13}
+                fontSize={10}
+                fill="#666666"
+                style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}
+              >
+                {n.sub}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Center Hub: Paperplane (Real paperplane.png mark) */}
         <g
-          onMouseEnter={() => setHoveredRoute("all")}
-          onMouseLeave={() => setHoveredRoute(null)}
-          className="cursor-pointer outline-none"
+          onMouseEnter={() => setHovered("hub")}
+          onMouseLeave={() => setHovered(null)}
+          className="cursor-pointer"
         >
           <rect
-            x={28}
-            y={90}
-            width={120}
-            height={120}
-            rx={14}
-            fill={hoveredRoute === "all" ? "#101010" : "#0A0A0A"}
-            stroke={hoveredRoute === "all" ? "#7950EE" : "#2E2E2E"}
-            strokeWidth={1.25}
-            className="transition-colors duration-200"
+            x={248}
+            y={94}
+            width={104}
+            height={112}
+            rx={16}
+            fill="#0A0A0A"
+            stroke="#7950EE"
+            strokeWidth={1.3}
           />
-          <FlatPin
-            at={[88, 134]}
-            size={42}
-            iconSize={22}
-            active
-            accent={hoveredRoute === "all"}
-            label="Paperplane"
-            microLabel="$0 verify fee"
+          <image
+            href="/paperplane.png"
+            x={282}
+            y={112}
+            width={36}
+            height={36}
+            preserveAspectRatio="xMidYMid meet"
+          />
+          <text
+            x={300}
+            y={169}
+            textAnchor="middle"
+            fontSize={10.5}
+            fontWeight={500}
+            fill="#F5F5F5"
+            style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
           >
-            <PaperplaneVectorMark size={22} />
-          </FlatPin>
+            Paperplane
+          </text>
+          <text
+            x={300}
+            y={183}
+            textAnchor="middle"
+            fontSize={8.75}
+            fill="#737373"
+            style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}
+          >
+            SQS · DynamoDB
+          </text>
         </g>
 
-        {/* Top-Right Email OTP Station */}
-        <g
-          onMouseEnter={() => setHoveredRoute("email")}
-          onMouseLeave={() => setHoveredRoute(null)}
-          className="cursor-pointer outline-none"
-        >
-          <rect
-            x={422}
-            y={26}
-            width={130}
-            height={110}
-            rx={14}
-            fill={emailLit ? "#101010" : "#0A0A0A"}
-            stroke={emailLit ? "#7950EE" : "#262626"}
-            strokeWidth={emailLit ? 1.25 : 1}
-            className="transition-colors duration-200"
-          />
-          <FlatPin
-            at={[487, 65]}
-            size={38}
-            iconSize={18}
-            active={emailLit}
-            accent={emailLit}
-            label="Email OTP"
-            microLabel="AWS SES"
-          >
-            <Mail size={18} strokeWidth={1.75} />
-          </FlatPin>
-        </g>
-
-        {/* Bottom-Right Mobile OTP Station */}
-        <g
-          onMouseEnter={() => setHoveredRoute("mobile")}
-          onMouseLeave={() => setHoveredRoute(null)}
-          className="cursor-pointer outline-none"
-        >
-          <rect
-            x={422}
-            y={164}
-            width={130}
-            height={110}
-            rx={14}
-            fill={mobileLit ? "#101010" : "#0A0A0A"}
-            stroke={mobileLit ? "#7950EE" : "#262626"}
-            strokeWidth={mobileLit ? 1.25 : 1}
-            className="transition-colors duration-200"
-          />
-          <FlatPin
-            at={[487, 203]}
-            size={38}
-            iconSize={18}
-            active={mobileLit}
-            accent={mobileLit}
-            label="WhatsApp / SMS"
-            microLabel="Meta API · SNS"
-          >
-            <Smartphone size={18} strokeWidth={1.75} />
-          </FlatPin>
-        </g>
+        {/* Right Column: Email OTP / WhatsApp & SMS / Delivery Logs */}
+        {rightNodes.map((n) => {
+          const lit = isLit(n.id);
+          return (
+            <g
+              key={n.id}
+              onMouseEnter={() => setHovered(n.id)}
+              onMouseLeave={() => setHovered(null)}
+              className="cursor-pointer"
+            >
+              <rect
+                x={424}
+                y={n.y - 26}
+                width={162}
+                height={52}
+                rx={10}
+                fill="#0A0A0A"
+                stroke={lit ? "#7950EE" : "#262626"}
+                strokeWidth={lit ? 1.35 : 1.1}
+                className="transition-colors duration-200"
+              />
+              <rect
+                x={434}
+                y={n.y - 15}
+                width={30}
+                height={30}
+                rx={7}
+                fill={lit ? "#141414" : "#111111"}
+                stroke={lit ? "#525252" : "#262626"}
+                strokeWidth={1}
+                className="transition-colors duration-200"
+              />
+              <g
+                transform={`translate(441.5, ${n.y - 7.5})`}
+                style={{ color: lit ? "#F5F5F5" : "#A3A3A3" }}
+              >
+                {n.icon}
+              </g>
+              <text
+                x={474}
+                y={n.y - 2}
+                fontSize={12}
+                fontWeight={500}
+                fill="#F5F5F5"
+                style={{ fontFamily: "var(--font-sans, system-ui, sans-serif)" }}
+              >
+                {n.label}
+              </text>
+              <text
+                x={474}
+                y={n.y + 13}
+                fontSize={10}
+                fill="#666666"
+                style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}
+              >
+                {n.sub}
+              </text>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );

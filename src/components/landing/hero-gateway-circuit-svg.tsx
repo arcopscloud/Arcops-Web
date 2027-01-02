@@ -7,7 +7,6 @@ import {
   Globe,
   Heart,
   Image as ImageIcon,
-  KeyRound,
   Users,
   Zap,
 } from "lucide-react";
@@ -335,19 +334,14 @@ export function HeroGatewayCircuitSVG() {
               stroke="#7950EE"
               strokeWidth={1.25}
             />
-            <rect
+            <image
+              href="/favicon.ico"
               x={461}
-              y={124}
+              y={127}
               width={38}
-              height={38}
-              rx={10}
-              fill="#161616"
-              stroke="#262626"
-              strokeWidth={1}
+              height={32}
+              preserveAspectRatio="xMidYMid meet"
             />
-            <g transform="translate(471, 134)" style={{ color: "#F5F5F5" }}>
-              <KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />
-            </g>
             <text
               x={480}
               y={185}
@@ -426,10 +420,10 @@ export function HeroGatewayCircuitSVG() {
         </svg>
       </div>
 
-      {/* Quiet Label + Edge-Faded Infinite Logo Marquee */}
-      <div className="space-y-4 pt-2">
-        <p className="text-center text-xs tracking-tight text-[#737373]">
-          Works with the agents and stack you already use
+      {/* Label + Edge-Faded Infinite Logo Marquee */}
+      <div className="space-y-5 pt-4">
+        <p className="text-center text-[15px] sm:text-base font-medium tracking-[-0.015em] text-[#D4D4D4]">
+          Works with the agents and stack you daily use
         </p>
 
         <div
